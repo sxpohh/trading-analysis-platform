@@ -3,7 +3,8 @@
 > **状态**: 待评审  
 > **日期**: 2026-07-06  
 > **流程**: Superpowers brainstorming → writing-plans → executing-plans  
-> **对标**: [TradingAgents](https://github.com/tauricresearch/tradingagents)（引擎能力全覆盖 + 自有 Web 差异化）
+> **对标**: [TradingAgents](https://github.com/tauricresearch/tradingagents)（引擎能力全覆盖 + 自有 Web 差异化）  
+> **对标报告**: [`references/2026-07-06-tradingagents-benchmark-analysis.md`](../references/2026-07-06-tradingagents-benchmark-analysis.md)
 
 ---
 
