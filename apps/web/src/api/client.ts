@@ -1,0 +1,50 @@
+import type { AgentEvent, AnalyzeResponse, ReportResponse } from '../types/api'
+
+const API_BASE = '/api'
+
+export async function startAnalysis(ticker: string, date: string): Promise<AnalyzeResponse> {
+  const res = await fetch(`${API_BASE}/analyze`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticker, date }),
+  })
+  if (!res.ok) throw new Error(`分析请求失败: ${res.status}`)
+  return res.json()
+}
+
+export async function fetchReport(jobId: string): Promise<ReportResponse> {
+  const res = await fetch(`${API_BASE}/reports/${jobId}`)
+  if (!res.ok) throw new Error(`获取报告失败: ${res.status}`)
+  return res.json()
+}
+
+export function subscribeToStream(
+  jobId: string,
+  onEvent: (event: AgentEvent) => void,
+  onComplete: () => void,
+  onError: (err: Error) => void,
+): () => void {
+  const source = new EventSource(`${API_BASE}/stream/${jobId}`)
+
+  source.onmessage = (e) => {
+    try {
+      const data = JSON.parse(e.data) as AgentEvent
+      onEvent(data)
+      if (data.type === 'complete') onComplete()
+    } catch {
+      /* ignore parse errors */
+    }
+  }
+
+  source.addEventListener('complete', () => {
+    onComplete()
+    source.close()
+  })
+
+  source.onerror = () => {
+    onError(new Error('SSE 连接中断'))
+    source.close()
+  }
+
+  return () => source.close()
+}
