@@ -5,6 +5,8 @@ type AgentProgressProps = {
   ticker: string
   events: AgentEvent[]
   status: 'connecting' | 'running' | 'done' | 'error'
+  errorMessage?: string | null
+  onBack?: () => void
 }
 
 const AGENT_COLORS: Record<string, string> = {
@@ -17,7 +19,7 @@ const AGENT_COLORS: Record<string, string> = {
   System: '#94a3b8',
 }
 
-export function AgentProgress({ ticker, events, status }: AgentProgressProps) {
+export function AgentProgress({ ticker, events, status, errorMessage, onBack }: AgentProgressProps) {
   const logRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -38,6 +40,17 @@ export function AgentProgress({ ticker, events, status }: AgentProgressProps) {
           {status === 'error' && '异常'}
         </span>
       </header>
+
+      {errorMessage && (
+        <div className="error-banner" role="alert">
+          {errorMessage}
+          {onBack && (
+            <button type="button" className="btn-ghost" onClick={onBack}>
+              返回
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="theater">
         <div className="theater-stage">

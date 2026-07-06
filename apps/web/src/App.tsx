@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchReport, startAnalysis, subscribeToStream } from './api/client'
+import { checkApiHealth, fetchReport, startAnalysis, subscribeToStream } from './api/client'
 import { AgentProgress } from './components/AgentProgress'
 import { Home } from './components/Home'
 import { ReportViewer } from './components/ReportViewer'
@@ -14,20 +14,35 @@ function App() {
   const [events, setEvents] = useState<AgentEvent[]>([])
   const [streamStatus, setStreamStatus] = useState<'connecting' | 'running' | 'done' | 'error'>('connecting')
   const [report, setReport] = useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [apiReady, setApiReady] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    checkApiHealth().then(setApiReady)
+  }, [])
 
   const handleStart = useCallback(async (t: string, date: string) => {
     setLoading(true)
+    setErrorMessage(null)
     setTicker(t)
     setEvents([])
     setReport(null)
     setStreamStatus('connecting')
 
     try {
+      const healthy = await checkApiHealth()
+      if (!healthy) {
+        throw new Error(
+          '交易分析 API 未启动或端口不对。请在 apps/api 运行：uvicorn main:app --host 127.0.0.1 --port 8001',
+        )
+      }
       const res = await startAnalysis(t, date)
       setJobId(res.job_id)
       setView('progress')
     } catch (err) {
+      const msg = err instanceof Error ? err.message : '分析启动失败'
       console.error(err)
+      setErrorMessage(msg)
       setStreamStatus('error')
     } finally {
       setLoading(false)
@@ -42,6 +57,10 @@ function App() {
       jobId,
       (ev) => {
         setEvents((prev) => [...prev, ev])
+        if (ev.type === 'error') {
+          setErrorMessage(ev.message)
+          setStreamStatus('error')
+        }
       },
       async () => {
         setStreamStatus('done')
@@ -50,12 +69,20 @@ function App() {
           if (data.report) {
             setReport(data.report)
             setView('report')
+          } else if (data.status === 'failed') {
+            setErrorMessage('分析失败，请查看事件日志')
+            setStreamStatus('error')
           }
         } catch (err) {
-          console.error(err)
+          const msg = err instanceof Error ? err.message : '获取报告失败'
+          setErrorMessage(msg)
+          setStreamStatus('error')
         }
       },
-      () => setStreamStatus('error'),
+      () => {
+        setErrorMessage('SSE 连接中断，请确认 API 在 8001 端口运行')
+        setStreamStatus('error')
+      },
     )
 
     return unsubscribe
@@ -67,6 +94,7 @@ function App() {
     setEvents([])
     setReport(null)
     setTicker('')
+    setErrorMessage(null)
     setStreamStatus('connecting')
   }
 
@@ -75,12 +103,26 @@ function App() {
       <nav className="topbar">
         <span className="logo">TradingAgents</span>
         <span className="logo-sub">Web</span>
+        {apiReady === false && <span className="api-warning">API 未连接 :8001</span>}
+        {apiReady === true && <span className="api-ok">API 已连接</span>}
       </nav>
+
+      {errorMessage && view === 'home' && (
+        <div className="error-banner" role="alert">
+          {errorMessage}
+        </div>
+      )}
 
       <main className="main">
         {view === 'home' && <Home onStart={handleStart} loading={loading} />}
         {view === 'progress' && (
-          <AgentProgress ticker={ticker} events={events} status={streamStatus} />
+          <AgentProgress
+            ticker={ticker}
+            events={events}
+            status={streamStatus}
+            errorMessage={errorMessage}
+            onBack={handleReset}
+          />
         )}
         {view === 'report' && report && (
           <ReportViewer ticker={ticker} report={report} onReset={handleReset} />
@@ -89,7 +131,7 @@ function App() {
 
       <footer className="footer">
         <span>A股 · 港股 · 美股</span>
-        <span>Phase 1 MVP</span>
+        <span>API :8001</span>
       </footer>
     </div>
   )

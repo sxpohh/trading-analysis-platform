@@ -47,7 +47,7 @@ python -m venv .venv
 pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 copy .env.example .env
 # 编辑 .env，填入 DEEPSEEK_API_KEY 等
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --host 127.0.0.1 --port 8001
 ```
 
 ### 2. 前端 Web
@@ -58,7 +58,7 @@ npm install
 npm run dev
 ```
 
-浏览器访问 http://localhost:5173 ，Vite 已将 `/api` 代理至 `:8000`。
+浏览器访问 http://localhost:5173 ，Vite 已将 `/api` 代理至 **:8001**（避免与占用 8000 的其他服务冲突）。
 
 ### 3. Docker（可选）
 

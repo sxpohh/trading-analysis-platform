@@ -2,13 +2,36 @@ import type { AgentEvent, AnalyzeResponse, ReportResponse } from '../types/api'
 
 const API_BASE = '/api'
 
+async function parseError(res: Response): Promise<string> {
+  try {
+    const body = await res.json()
+    if (body.detail) {
+      return typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail)
+    }
+  } catch {
+    /* ignore */
+  }
+  return `请求失败 (${res.status})`
+}
+
+export async function checkApiHealth(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/health`)
+    if (!res.ok) return false
+    const body = await res.json()
+    return body.service === 'trading-analysis-api'
+  } catch {
+    return false
+  }
+}
+
 export async function startAnalysis(ticker: string, date: string): Promise<AnalyzeResponse> {
   const res = await fetch(`${API_BASE}/analyze`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ticker, date }),
   })
-  if (!res.ok) throw new Error(`分析请求失败: ${res.status}`)
+  if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
