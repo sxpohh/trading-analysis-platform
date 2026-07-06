@@ -1,5 +1,7 @@
 # Trading Analysis Platform
 
+[![GitHub](https://img.shields.io/badge/GitHub-sxpohh%2Ftrading--analysis--platform-blue)](https://github.com/sxpohh/trading-analysis-platform)
+
 基于 [TradingAgents](https://pypi.org/project/tradingagents/) 多智能体引擎的 **A 股 / 港股 / 美股** 智能投研分析平台。TradingAgents 负责多 Agent 协作分析，本仓库 Web 层提供差异化用户体验：实时 Agent 剧场、Markdown 报告、后续 K 线可视化等。
 
 ## 产品愿景
@@ -24,7 +26,15 @@
 apps/
 ├── web/     # Vite + React + TypeScript 前端
 └── api/     # FastAPI + TradingAgents 后端
+docs/
+└── superpowers/   # Superpowers 设计 spec + 实现计划
 ```
+
+## 开发流程（Superpowers）
+
+1. 阅读 `docs/superpowers/specs/` 设计规格
+2. 按 `docs/superpowers/plans/` 实现计划执行（TDD，每 Task 一 commit）
+3. 详见 [docs/superpowers/README.md](./docs/superpowers/README.md)
 
 ## Windows 本地启动
 
