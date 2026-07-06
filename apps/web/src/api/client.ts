@@ -89,9 +89,7 @@ export function subscribeToStream(
   for (const type of SSE_EVENT_TYPES) {
     source.addEventListener(type, onSseEvent)
   }
-
-  // 默认 message 事件（无 event: 字段时）
-  source.onmessage = onSseEvent
+  // 勿再设 source.onmessage —— 与 addEventListener('message') 重复触发
 
   source.onerror = () => {
     if (finished || source.readyState === EventSource.CONNECTING) return

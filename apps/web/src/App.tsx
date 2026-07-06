@@ -56,7 +56,18 @@ function App() {
     const unsubscribe = subscribeToStream(
       jobId,
       (ev) => {
-        setEvents((prev) => [...prev, ev])
+        setEvents((prev) => {
+          const last = prev[prev.length - 1]
+          if (
+            last &&
+            last.type === ev.type &&
+            last.agent === ev.agent &&
+            last.message === ev.message
+          ) {
+            return prev
+          }
+          return [...prev, ev]
+        })
         if (ev.type === 'error') {
           setErrorMessage(ev.message)
           setStreamStatus('error')
