@@ -31,26 +31,31 @@ def get_analysis_mode() -> str:
 
 
 def setup_llm_env() -> None:
-    """Ensure LiteLLM can reach DeepSeek when DEEPSEEK_API_KEY is set."""
+    """Map DEEPSEEK_API_KEY to OpenAI-compatible env for LangChain openai provider."""
     deepseek_key = os.getenv("DEEPSEEK_API_KEY")
-    if deepseek_key and not os.getenv("OPENAI_API_KEY"):
-        # LiteLLM deepseek routes accept DEEPSEEK_API_KEY natively.
-        pass
+    if not deepseek_key:
+        return
+    # DeepSeek 官方 OpenAI 兼容接口
+    os.environ["OPENAI_API_KEY"] = deepseek_key
+    os.environ.setdefault("OPENAI_API_BASE", "https://api.deepseek.com")
+
+
+def _strip_model_prefix(model: str) -> str:
+    if model.startswith("deepseek/"):
+        return model.split("/", 1)[1]
+    return model
 
 
 def build_trading_config(job_id: str) -> TradingAgentsConfig:
     setup_llm_env()
-    provider = os.getenv("LLM_PROVIDER", "litellm").lower()
-    if provider == "deepseek":
-        provider = "litellm"
 
-    deep_model = os.getenv("DEEP_THINK_MODEL", "deepseek/deepseek-reasoner")
-    quick_model = os.getenv("QUICK_THINK_MODEL", "deepseek/deepseek-chat")
+    # openai provider + DeepSeek base URL 比 litellm 路由更稳定
+    provider = os.getenv("LLM_PROVIDER", "openai").lower()
+    if provider in ("deepseek", "litellm"):
+        provider = "openai"
 
-    if provider == "litellm" and not deep_model.startswith("deepseek/"):
-        deep_model = f"deepseek/{deep_model}"
-    if provider == "litellm" and not quick_model.startswith("deepseek/"):
-        quick_model = f"deepseek/{quick_model}"
+    deep_model = _strip_model_prefix(os.getenv("DEEP_THINK_MODEL", "deepseek-reasoner"))
+    quick_model = _strip_model_prefix(os.getenv("QUICK_THINK_MODEL", "deepseek-chat"))
 
     language = os.getenv("RESPONSE_LANGUAGE", "zh-CN")
     if language not in ("zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR", "de-DE"):

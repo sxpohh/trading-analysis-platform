@@ -166,10 +166,14 @@ class AnalyzerService:
                 return
             except Exception as exc:
                 logger.exception("TradingAgents propagate failed")
-                job.events.append(
-                    {"type": "error", "agent": "System", "message": f"分析失败: {exc}"}
-                )
-                job.error = str(exc)
+                msg = str(exc)
+                if "401" in msg or "Authentication" in msg or "api key" in msg.lower():
+                    msg = (
+                        "DeepSeek API Key 无效或被系统环境变量覆盖。"
+                        "请确认 apps/api/.env 中的 DEEPSEEK_API_KEY 正确，并重启 API。"
+                    )
+                job.events.append({"type": "error", "agent": "System", "message": f"分析失败: {msg}"})
+                job.error = msg
                 job.status = "failed"
                 return
 

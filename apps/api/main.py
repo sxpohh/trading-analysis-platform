@@ -19,8 +19,8 @@ from services.llm_config import get_analysis_mode, has_llm_key
 from services.ticker import DEFAULT_TICKER, normalize_ticker, normalize_trade_date
 
 _API_DIR = Path(__file__).resolve().parent
-load_dotenv(_API_DIR / ".env")
-load_dotenv()
+# override=True: 本地 apps/api/.env 优先于系统环境里可能存在的旧 Key
+load_dotenv(_API_DIR / ".env", override=True)
 
 
 @asynccontextmanager
@@ -109,12 +109,20 @@ async def stream(job_id: str):
                     yield {
                         "event": "error",
                         "data": json.dumps(
-                            {"type": "error", "agent": "System", "message": job.error or "分析失败"},
+                            {
+                                "type": "error",
+                                "agent": "System",
+                                "message": job.error or "分析失败",
+                            },
                             ensure_ascii=False,
                         ),
                     }
                 break
 
+            # 长分析期间保持 SSE 连接（避免代理超时）
+            yield {
+                "comment": "keepalive",
+            }
             await asyncio.sleep(0.3)
 
     return EventSourceResponse(event_generator())
