@@ -1,14 +1,13 @@
 import { useState } from 'react'
+import { DEFAULT_TICKER, TICKER_HINT } from '../constants'
 
 type HomeProps = {
   onStart: (ticker: string, date: string) => void
   loading?: boolean
 }
 
-const TICKER_HINT = 'AAPL · 600519.SS · 0700.HK · TSLA'
-
 export function Home({ onStart, loading }: HomeProps) {
-  const [ticker, setTicker] = useState('')
+  const [ticker, setTicker] = useState(DEFAULT_TICKER)
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
 
   const handleSubmit = (e: React.FormEvent) => {

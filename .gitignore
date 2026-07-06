@@ -22,3 +22,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Runtime data
+apps/api/data/

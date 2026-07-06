@@ -1,6 +1,6 @@
 # 交易分析平台 — 产品设计规格书（Brainstorming）
 
-> **状态**: 待评审  
+> **状态**: 已批准（2026-07-06）  
 > **日期**: 2026-07-06  
 > **流程**: Superpowers brainstorming → writing-plans → executing-plans  
 > **对标**: [TradingAgents](https://github.com/tauricresearch/tradingagents)  

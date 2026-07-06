@@ -6,6 +6,7 @@ import asyncio
 import json
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -14,7 +15,11 @@ from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from services.analyzer import analyzer_service
+from services.llm_config import get_analysis_mode, has_llm_key
+from services.ticker import DEFAULT_TICKER, normalize_ticker, normalize_trade_date
 
+_API_DIR = Path(__file__).resolve().parent
+load_dotenv(_API_DIR / ".env")
 load_dotenv()
 
 
@@ -40,7 +45,7 @@ app.add_middleware(
 
 
 class AnalyzeRequest(BaseModel):
-    ticker: str = Field(..., examples=["AAPL", "600519.SS", "0700.HK"])
+    ticker: str = Field(default=DEFAULT_TICKER, examples=["000021.SZ", "AAPL", "0700.HK"])
     date: str = Field(..., examples=["2026-07-06"])
 
 
@@ -48,19 +53,32 @@ class AnalyzeResponse(BaseModel):
     job_id: str
     ticker: str
     date: str
+    mode: str
 
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "trading-analysis-api"}
+    return {
+        "status": "ok",
+        "service": "trading-analysis-api",
+        "mode": get_analysis_mode(),
+        "llm_configured": has_llm_key(),
+        "default_ticker": DEFAULT_TICKER,
+    }
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
 async def analyze(req: AnalyzeRequest, background_tasks: BackgroundTasks):
+    try:
+        ticker = normalize_ticker(req.ticker)
+        date = normalize_trade_date(req.date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
     job_id = str(uuid.uuid4())
-    job = analyzer_service.create_job(job_id, req.ticker.strip(), req.date)
+    job = analyzer_service.create_job(job_id, ticker, date)
     background_tasks.add_task(analyzer_service.run_analysis, job)
-    return AnalyzeResponse(job_id=job_id, ticker=job.ticker, date=job.date)
+    return AnalyzeResponse(job_id=job_id, ticker=job.ticker, date=job.date, mode=job.mode)
 
 
 @app.get("/stream/{job_id}")
@@ -76,13 +94,24 @@ async def stream(job_id: str):
                 event = job.events[sent]
                 sent += 1
                 yield {"event": event.get("type", "message"), "data": json.dumps(event, ensure_ascii=False)}
-                await asyncio.sleep(0.15)
+                await asyncio.sleep(0.05)
 
-            if job.status == "completed":
-                if sent >= len(job.events):
+            if job.status in ("completed", "failed"):
+                if job.status == "completed" and sent >= len(job.events):
                     yield {
                         "event": "complete",
-                        "data": json.dumps({"type": "complete", "agent": "System", "message": "分析完成"}, ensure_ascii=False),
+                        "data": json.dumps(
+                            {"type": "complete", "agent": "System", "message": "分析完成"},
+                            ensure_ascii=False,
+                        ),
+                    }
+                if job.status == "failed" and sent >= len(job.events):
+                    yield {
+                        "event": "error",
+                        "data": json.dumps(
+                            {"type": "error", "agent": "System", "message": job.error or "分析失败"},
+                            ensure_ascii=False,
+                        ),
                     }
                 break
 
@@ -96,6 +125,13 @@ async def get_report(job_id: str):
     job = analyzer_service.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
+    if job.status == "failed":
+        return {"job_id": job_id, "status": job.status, "report": None, "error": job.error}
     if job.status != "completed" or not job.report:
         return {"job_id": job_id, "status": job.status, "report": None}
-    return {"job_id": job_id, "status": job.status, "report": job.report}
+    return {
+        "job_id": job_id,
+        "status": job.status,
+        "report": job.report_markdown,
+        "data": job.report,
+    }
