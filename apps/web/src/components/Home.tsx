@@ -1,9 +1,15 @@
 import { useState } from 'react'
 import { DEFAULT_TICKER, TICKER_HINT } from '../constants'
-import type { WatchlistItem } from '../types/api'
+import type { AnalysisPreset, WatchlistItem } from '../types/api'
+
+const PRESETS: { id: AnalysisPreset; label: string; hint: string }[] = [
+  { id: 'quick', label: '快速', hint: '少轮辩论，约 2–5 分钟' },
+  { id: 'standard', label: '标准', hint: '完整流程，约 8–15 分钟' },
+  { id: 'deep', label: '深度', hint: '全阶段辩论，约 15–25 分钟' },
+]
 
 type HomeProps = {
-  onStart: (ticker: string, date: string) => void
+  onStart: (ticker: string, date: string, preset: AnalysisPreset) => void
   loading?: boolean
   watchlist?: WatchlistItem[]
 }
@@ -19,11 +25,12 @@ function todayLocal(): string {
 export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
   const [ticker, setTicker] = useState(DEFAULT_TICKER)
   const [date, setDate] = useState(todayLocal)
+  const [preset, setPreset] = useState<AnalysisPreset>('standard')
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!ticker.trim()) return
-    onStart(ticker.trim().toUpperCase(), date)
+    onStart(ticker.trim().toUpperCase(), date, preset)
   }
 
   return (
@@ -74,6 +81,25 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
           <span>分析日期</span>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
+
+        <fieldset className="preset-fieldset">
+          <legend>分析预设</legend>
+          <div className="preset-options">
+            {PRESETS.map((p) => (
+              <label key={p.id} className={`preset-option${preset === p.id ? ' active' : ''}`}>
+                <input
+                  type="radio"
+                  name="preset"
+                  value={p.id}
+                  checked={preset === p.id}
+                  onChange={() => setPreset(p.id)}
+                />
+                <span className="preset-label">{p.label}</span>
+                <span className="preset-hint">{p.hint}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <button type="submit" className="btn-primary" disabled={loading || !ticker.trim()}>
           {loading ? '启动中…' : '开始分析'}

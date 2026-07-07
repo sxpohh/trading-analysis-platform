@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { checkApiHealth, fetchDashboard, startAnalysis } from '../api/client'
 import { Home } from '../components/Home'
 import { humanizeError } from '../utils/errors'
-import type { DashboardResponse } from '../types/api'
+import type { AnalysisPreset, DashboardResponse } from '../types/api'
 
 function verdictLabel(v: string | null | undefined): string {
   if (v === 'adopt') return '已采纳'
@@ -29,7 +29,7 @@ export function DashboardPage() {
     return () => clearInterval(t)
   }, [])
 
-  const handleStart = async (ticker: string, date: string) => {
+  const handleStart = async (ticker: string, date: string, preset: AnalysisPreset) => {
     setLoading(true)
     setError(null)
     try {
@@ -37,7 +37,7 @@ export function DashboardPage() {
       if (!healthy) {
         throw new Error('API 未连接')
       }
-      const res = await startAnalysis(ticker, date)
+      const res = await startAnalysis(ticker, date, preset)
       navigate(`/run/${res.job_id}`)
     } catch (err) {
       const msg = err instanceof Error ? err.message : '分析启动失败'
@@ -91,6 +91,50 @@ export function DashboardPage() {
                   )}
                   <span className="text-muted">{verdictLabel(j.verdict)}</span>
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data && data.watchlist.length > 0 && (
+        <section className="dashboard-section">
+          <h2 className="section-title">自选快照</h2>
+          <ul className="watchlist-snapshot">
+            {data.watchlist.map((item) => (
+              <li key={item.id} className="watchlist-snapshot-row">
+                <div className="watchlist-snapshot-main">
+                  <span className="mono">{item.ticker}</span>
+                  {item.note && <span className="text-muted">{item.note}</span>}
+                  {item.last_signal ? (
+                    <span
+                      className={`signal-pill signal-${item.last_signal.toLowerCase()}`}
+                    >
+                      {item.last_signal}
+                    </span>
+                  ) : (
+                    <span className="text-muted">未分析</span>
+                  )}
+                </div>
+                <div className="watchlist-snapshot-actions">
+                  {item.last_job_id && (
+                    <Link to={`/report/${item.last_job_id}`} className="table-link">
+                      上次报告
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    disabled={loading}
+                    onClick={() => {
+                      const d = new Date()
+                      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+                      handleStart(item.ticker, date, 'standard')
+                    }}
+                  >
+                    再分析
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

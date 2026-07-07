@@ -12,7 +12,7 @@ from services.llm_config import build_trading_config, get_analysis_mode, get_llm
 from services import db as job_db
 from services.report_builder import build_report_payload
 from services.stream_mapper import PhaseTracker, message_to_event
-from services.ticker import normalize_trade_date
+from services.presets import DEFAULT_PRESET, PRESET_SLEEP_SEC, normalize_preset
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +35,7 @@ class AnalysisJob:
     date: str
     status: str = "pending"
     mode: str = "mock"
+    preset: str = DEFAULT_PRESET
     batch_id: str | None = None
     events: list[dict] = field(default_factory=list)
     report: dict | None = None
@@ -47,10 +48,13 @@ class AnalysisJob:
         return self.report.get("exports", {}).get("markdown")
 
 
-def _mock_report(ticker: str, date: str) -> dict:
+def _mock_report(ticker: str, date: str, preset: str = DEFAULT_PRESET) -> dict:
+    from services.presets import PRESET_LABELS
+
+    label = PRESET_LABELS.get(preset, preset)
     markdown = f"""# {ticker} 智能分析报告（演示）
 
-> 分析日期：{date} | 模式：Mock Demo（未配置 LLM API Key）
+> 分析日期：{date} | 模式：Mock Demo | 预设：{label}
 
 ## 摘要
 
@@ -69,6 +73,7 @@ def _mock_report(ticker: str, date: str) -> dict:
             "ticker": ticker,
             "date": date,
             "mode": "mock",
+            "preset": preset,
             "duration_sec": 12,
             "usage": {
                 "estimated_tokens": 9600,
@@ -96,7 +101,25 @@ def _mock_report(ticker: str, date: str) -> dict:
     }
 
 
-def _mock_events(ticker: str) -> list[dict]:
+def _mock_events(ticker: str, preset: str = DEFAULT_PRESET) -> list[dict]:
+    if preset == "quick":
+        return [
+            {"type": "phase", "phase_id": "market", "status": "running", "label": "市场分析", "progress_pct": 20, "agent": "Market Analyst", "message": f"快速扫描 {ticker}…"},
+            {"type": "phase", "phase_id": "market", "status": "completed", "label": "市场分析", "progress_pct": 50, "agent": "Market Analyst", "message": "市场快照完成"},
+            {"type": "phase", "phase_id": "decision", "status": "completed", "label": "最终决策", "progress_pct": 100, "agent": "Risk Judge", "message": "快速分析完成"},
+            {"type": "complete", "agent": "System", "message": "分析完成，报告已就绪"},
+        ]
+    if preset == "deep":
+        return [
+            {"type": "phase", "phase_id": "market", "status": "running", "label": "市场分析", "progress_pct": 8, "agent": "Market Analyst", "message": f"深度分析 {ticker}…"},
+            {"type": "phase", "phase_id": "market", "status": "completed", "label": "市场分析", "progress_pct": 15, "agent": "Market Analyst", "message": "市场分析完成"},
+            {"type": "phase", "phase_id": "fundamentals", "status": "completed", "label": "基本面分析", "progress_pct": 30, "agent": "Fundamentals Analyst", "message": "基本面完成"},
+            {"type": "phase", "phase_id": "news", "status": "completed", "label": "新闻分析", "progress_pct": 45, "agent": "News Analyst", "message": "新闻归纳完成"},
+            {"type": "phase", "phase_id": "debate", "status": "running", "label": "多空辩论", "progress_pct": 65, "agent": "Research Manager", "message": "多空辩论中…"},
+            {"type": "phase", "phase_id": "risk_debate", "status": "completed", "label": "风控辩论", "progress_pct": 85, "agent": "Risk Manager", "message": "风控合议完成"},
+            {"type": "phase", "phase_id": "decision", "status": "completed", "label": "最终决策", "progress_pct": 100, "agent": "Risk Judge", "message": "深度分析完成"},
+            {"type": "complete", "agent": "System", "message": "分析完成，报告已就绪"},
+        ]
     return [
         {"type": "phase", "phase_id": "market", "status": "running", "label": "市场分析", "progress_pct": 10, "agent": "Market Analyst", "message": f"开始分析 {ticker}…"},
         {"type": "message", "agent": "Market Analyst", "message": "拉取 OHLCV 与成交量…", "role": "assistant"},
@@ -169,15 +192,17 @@ class AnalyzerService:
     def __init__(self) -> None:
         self._jobs: dict[str, AnalysisJob] = {}
 
-    def create_job(self, job_id: str, ticker: str, date: str) -> AnalysisJob:
+    def create_job(self, job_id: str, ticker: str, date: str, preset: str = DEFAULT_PRESET) -> AnalysisJob:
+        preset = normalize_preset(preset)
         job = AnalysisJob(
             job_id=job_id,
             ticker=ticker.upper(),
             date=date,
             mode=get_analysis_mode(),
+            preset=preset,
         )
         self._jobs[job_id] = job
-        job_db.insert_job(job_id, job.ticker, job.date, job.mode)
+        job_db.insert_job(job_id, job.ticker, job.date, job.mode, job.preset)
         return job
 
     def get_job(self, job_id: str) -> AnalysisJob | None:
@@ -192,6 +217,7 @@ class AnalyzerService:
             date=row["trade_date"],
             status=row["status"],
             mode=row["mode"],
+            preset=row.get("preset") or DEFAULT_PRESET,
             batch_id=row.get("batch_id"),
             report=row.get("report"),
             error=row.get("error"),
@@ -236,10 +262,11 @@ class AnalyzerService:
                 self._persist_job(job)
                 return
 
-        for event in _mock_events(job.ticker):
+        sleep_sec = PRESET_SLEEP_SEC.get(job.preset, PRESET_SLEEP_SEC[DEFAULT_PRESET])
+        for event in _mock_events(job.ticker, job.preset):
             job.events.append(event)
-            await asyncio.sleep(0.35)
-        job.report = _mock_report(job.ticker, job.date)
+            await asyncio.sleep(sleep_sec)
+        job.report = _mock_report(job.ticker, job.date, job.preset)
         job.status = "completed"
         self._persist_job(job)
 

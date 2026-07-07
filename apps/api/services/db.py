@@ -45,6 +45,7 @@ def init_db() -> None:
             """
         )
         _ensure_jobs_batch_column(conn)
+        _ensure_jobs_preset_column(conn)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS user_verdicts (
@@ -64,18 +65,24 @@ def _ensure_jobs_batch_column(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE jobs ADD COLUMN batch_id TEXT")
 
 
+def _ensure_jobs_preset_column(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+    if "preset" not in cols:
+        conn.execute("ALTER TABLE jobs ADD COLUMN preset TEXT NOT NULL DEFAULT 'standard'")
+
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def insert_job(job_id: str, ticker: str, trade_date: str, mode: str) -> None:
+def insert_job(job_id: str, ticker: str, trade_date: str, mode: str, preset: str = "standard") -> None:
     with sqlite3.connect(_DB_PATH) as conn:
         conn.execute(
             """
-            INSERT INTO jobs (id, ticker, trade_date, status, mode, created_at)
-            VALUES (?, ?, ?, 'pending', ?, ?)
+            INSERT INTO jobs (id, ticker, trade_date, status, mode, preset, created_at)
+            VALUES (?, ?, ?, 'pending', ?, ?, ?)
             """,
-            (job_id, ticker, trade_date, mode, _now_iso()),
+            (job_id, ticker, trade_date, mode, preset, _now_iso()),
         )
         conn.commit()
 
@@ -184,12 +191,65 @@ def list_watchlist() -> list[dict[str, Any]]:
                      SELECT MAX(j.created_at)
                      FROM jobs j
                      WHERE j.ticker = w.ticker AND j.status = 'completed'
-                   ) AS last_analyzed_at
+                   ) AS last_analyzed_at,
+                   (
+                     SELECT j.id
+                     FROM jobs j
+                     WHERE j.ticker = w.ticker AND j.status = 'completed'
+                     ORDER BY j.completed_at DESC, j.created_at DESC
+                     LIMIT 1
+                   ) AS last_job_id,
+                   (
+                     SELECT j.report_json
+                     FROM jobs j
+                     WHERE j.ticker = w.ticker AND j.status = 'completed'
+                     ORDER BY j.completed_at DESC, j.created_at DESC
+                     LIMIT 1
+                   ) AS last_report_json
             FROM watchlist w
             ORDER BY w.created_at DESC
             """
         ).fetchall()
-    return [dict(r) for r in rows]
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        item = dict(row)
+        item["last_signal"] = _signal_from_report_json(item.pop("last_report_json", None))
+        result.append(item)
+    return result
+
+
+def list_ticker_timeline(ticker: str, limit: int = 20) -> list[dict[str, Any]]:
+    normalized = ticker.strip().upper()
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT j.id, j.ticker, j.trade_date, j.preset, j.completed_at, j.created_at,
+                   j.report_json, v.verdict, v.note AS verdict_note
+            FROM jobs j
+            LEFT JOIN user_verdicts v ON v.job_id = j.id
+            WHERE j.ticker = ? AND j.status = 'completed'
+            ORDER BY COALESCE(j.completed_at, j.created_at) DESC
+            LIMIT ?
+            """,
+            (normalized, limit),
+        ).fetchall()
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        result.append(
+            {
+                "id": row["id"],
+                "ticker": row["ticker"],
+                "trade_date": row["trade_date"],
+                "preset": row["preset"] or "standard",
+                "completed_at": row["completed_at"],
+                "created_at": row["created_at"],
+                "signal": _signal_from_report_json(row["report_json"]),
+                "verdict": row["verdict"],
+                "verdict_note": row["verdict_note"],
+            }
+        )
+    return result
 
 
 def add_watchlist(ticker: str, note: str = "") -> dict[str, Any]:

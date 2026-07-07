@@ -20,7 +20,7 @@ brainstorming → design spec → writing-plans → executing-plans (TDD) → co
 
 - **设计规格 (v1)**: [2026-07-06-trading-analysis-platform-design.md](./specs/2026-07-06-trading-analysis-platform-design.md)
 - **PRD v2（第一性原理 · 已批准）**: [2026-07-07-trading-analysis-platform-prd-v2.md](./specs/2026-07-07-trading-analysis-platform-prd-v2.md)
-- **Phase 4 计划**: [2026-07-07-phase4-decision-workbench.md](./plans/2026-07-07-phase4-decision-workbench.md)（✅ 已完成）
+- **Phase 5 计划**: [2026-07-07-phase5-research-depth.md](./plans/2026-07-07-phase5-research-depth.md)（Task 1–3 ✅）
 - **Phase 1 计划**: [2026-07-06-phase1-trading-platform.md](./plans/2026-07-06-phase1-trading-platform.md)（✅ 已完成）
 - **Phase 3 计划**: [2026-07-07-phase3-trading-platform.md](./plans/2026-07-07-phase3-trading-platform.md)
 - **Phase 1 执行状态**: [2026-07-06-phase1-execution-status.md](./plans/2026-07-06-phase1-execution-status.md)

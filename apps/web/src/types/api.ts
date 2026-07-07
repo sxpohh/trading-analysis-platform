@@ -14,7 +14,10 @@ export type AnalyzeResponse = {
   ticker: string
   date: string
   mode?: string
+  preset?: string
 }
+
+export type AnalysisPreset = 'quick' | 'standard' | 'deep'
 
 export type ReportMeta = {
   ticker?: string
@@ -22,6 +25,7 @@ export type ReportMeta = {
   created_at?: string
   duration_sec?: number | null
   mode?: string
+  preset?: string
   engine?: string
   provider?: string
   quick_think_llm?: string
@@ -137,6 +141,25 @@ export type WatchlistItem = {
   note?: string | null
   created_at: string
   last_analyzed_at?: string | null
+  last_job_id?: string | null
+  last_signal?: string | null
+}
+
+export type TickerTimelineItem = {
+  id: string
+  ticker: string
+  trade_date: string
+  preset?: string
+  completed_at?: string | null
+  created_at: string
+  signal?: string | null
+  verdict?: string | null
+  verdict_note?: string | null
+}
+
+export type TickerTimelineResponse = {
+  ticker: string
+  items: TickerTimelineItem[]
 }
 
 export type WatchlistResponse = {

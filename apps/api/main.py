@@ -17,6 +17,7 @@ from sse_starlette.sse import EventSourceResponse
 from services.analyzer import analyzer_service
 from services.llm_config import get_analysis_mode, has_llm_key
 from services.market import fetch_market
+from services.presets import DEFAULT_PRESET, normalize_preset
 from services.queue import job_queue, new_batch_id
 from services.ticker import DEFAULT_TICKER, normalize_ticker, normalize_trade_date
 
@@ -52,6 +53,7 @@ app.add_middleware(
 class AnalyzeRequest(BaseModel):
     ticker: str = Field(default=DEFAULT_TICKER, examples=["000021.SZ", "AAPL", "0700.HK"])
     date: str = Field(..., examples=["2026-07-06"])
+    preset: str = Field(default=DEFAULT_PRESET, examples=["quick", "standard", "deep"])
 
 
 class AnalyzeResponse(BaseModel):
@@ -59,6 +61,7 @@ class AnalyzeResponse(BaseModel):
     ticker: str
     date: str
     mode: str
+    preset: str
 
 
 class WatchlistRequest(BaseModel):
@@ -77,6 +80,7 @@ class VerdictRequest(BaseModel):
 
 
 VALID_VERDICTS = frozenset({"adopt", "doubt", "ignore"})
+VALID_PRESETS = frozenset({"quick", "standard", "deep"})
 
 
 @app.get("/health")
@@ -96,13 +100,16 @@ async def analyze(req: AnalyzeRequest):
     try:
         ticker = normalize_ticker(req.ticker)
         date = normalize_trade_date(req.date)
+        preset = normalize_preset(req.preset)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     job_id = str(uuid.uuid4())
-    job = analyzer_service.create_job(job_id, ticker, date)
+    job = analyzer_service.create_job(job_id, ticker, date, preset)
     await job_queue.enqueue(analyzer_service, job)
-    return AnalyzeResponse(job_id=job_id, ticker=job.ticker, date=job.date, mode=job.mode)
+    return AnalyzeResponse(
+        job_id=job_id, ticker=job.ticker, date=job.date, mode=job.mode, preset=job.preset
+    )
 
 
 @app.post("/analyze/batch")
@@ -124,7 +131,7 @@ async def analyze_batch(req: BatchAnalyzeRequest):
             continue
         seen.add(ticker)
         job_id = str(uuid.uuid4())
-        jobs.append(analyzer_service.create_job(job_id, ticker, date))
+        jobs.append(analyzer_service.create_job(job_id, ticker, date, DEFAULT_PRESET))
 
     if not jobs:
         raise HTTPException(status_code=422, detail="无有效 ticker")
@@ -257,6 +264,17 @@ async def dashboard():
         "watchlist": job_db.list_watchlist()[:8],
         "queue": job_queue.stats(),
     }
+
+
+@app.get("/tickers/{ticker}/timeline")
+async def ticker_timeline(ticker: str, limit: int = 20):
+    from services import db as job_db
+
+    try:
+        normalized = normalize_ticker(ticker)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"ticker": normalized, "items": job_db.list_ticker_timeline(normalized, limit=min(limit, 50))}
 
 
 @app.get("/jobs")

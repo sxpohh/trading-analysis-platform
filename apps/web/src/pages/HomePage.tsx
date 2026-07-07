@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { checkApiHealth, fetchWatchlist, startAnalysis } from '../api/client'
 import { Home } from '../components/Home'
 import { humanizeError } from '../utils/errors'
-import type { WatchlistItem } from '../types/api'
+import type { AnalysisPreset, WatchlistItem } from '../types/api'
 
 export function HomePage() {
   const navigate = useNavigate()
@@ -17,7 +17,7 @@ export function HomePage() {
       .catch(() => setWatchlist([]))
   }, [])
 
-  const handleStart = async (ticker: string, date: string) => {
+  const handleStart = async (ticker: string, date: string, preset: AnalysisPreset) => {
     setLoading(true)
     setErrorMessage(null)
 
@@ -28,7 +28,7 @@ export function HomePage() {
           '交易分析 API 未启动或端口不对。请在 apps/api 运行：uvicorn main:app --host 127.0.0.1 --port 8001',
         )
       }
-      const res = await startAnalysis(ticker, date)
+      const res = await startAnalysis(ticker, date, preset)
       navigate(`/run/${res.job_id}`, { state: { ticker: res.ticker, date: res.date } })
     } catch (err) {
       const msg = err instanceof Error ? err.message : '分析启动失败'

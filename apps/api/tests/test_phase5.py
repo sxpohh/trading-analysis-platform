@@ -1,0 +1,64 @@
+"""Phase 5: preset, watchlist snapshot, ticker timeline."""
+
+
+def test_analyze_accepts_preset(api_client):
+    r = api_client.post(
+        "/analyze",
+        json={"ticker": "AAPL", "date": "2026-07-04", "preset": "quick"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["preset"] == "quick"
+
+
+def test_analyze_rejects_invalid_preset(api_client):
+    r = api_client.post(
+        "/analyze",
+        json={"ticker": "AAPL", "date": "2026-07-04", "preset": "turbo"},
+    )
+    assert r.status_code == 422
+
+
+def test_dashboard_watchlist_snapshot(api_client):
+    from services import db as job_db
+    from services.analyzer import analyzer_service
+
+    job_db.add_watchlist("000021.SZ", "深科技")
+    job = analyzer_service.create_job("snap-job", "000021.SZ", "2026-07-04", "standard")
+    mock_report = {
+        "status": "completed",
+        "decision": {"signal": "BUY"},
+        "meta": {"ticker": "000021.SZ"},
+    }
+    job_db.update_job(job.job_id, status="completed", report=mock_report)
+
+    r = api_client.get("/dashboard")
+    assert r.status_code == 200
+    wl = r.json()["watchlist"]
+    assert len(wl) >= 1
+    item = next(x for x in wl if x["ticker"] == "000021.SZ")
+    assert item["last_signal"] == "BUY"
+    assert item["last_job_id"] == "snap-job"
+
+
+def test_ticker_timeline(api_client):
+    from services import db as job_db
+    from services.analyzer import analyzer_service
+
+    job = analyzer_service.create_job("tl-1", "AAPL", "2026-07-01", "deep")
+    job_db.update_job(
+        job.job_id,
+        status="completed",
+        report={"decision": {"signal": "BUY"}, "meta": {}},
+    )
+    job_db.save_verdict("tl-1", "adopt", "逻辑清晰")
+
+    r = api_client.get("/tickers/AAPL/timeline")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["ticker"] == "AAPL"
+    assert len(body["items"]) >= 1
+    first = body["items"][0]
+    assert first["signal"] == "BUY"
+    assert first["verdict"] == "adopt"
+    assert first["preset"] == "deep"

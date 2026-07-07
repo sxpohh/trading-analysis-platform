@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CostPanel } from './CostPanel'
 import { DebateTimeline } from './DebateTimeline'
+import { DecisionTrajectory } from './DecisionTrajectory'
 import { EvidenceCards } from './EvidenceCards'
 import { HeroDecision } from './HeroDecision'
 import { MarketChartPanel } from './MarketChartPanel'
@@ -152,6 +153,8 @@ export function ReportViewer({
               onSave={(v, n) => onSaveVerdict(v, n)}
             />
           )}
+
+          <DecisionTrajectory ticker={ticker} currentJobId={jobId} />
         </aside>
 
         <div className="report-main">

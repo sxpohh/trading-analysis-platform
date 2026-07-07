@@ -8,6 +8,7 @@ import type {
   MarketResponse,
   QueueResponse,
   ReportResponse,
+  TickerTimelineResponse,
   WatchlistResponse,
 } from '../types/api'
 
@@ -48,11 +49,15 @@ export async function checkApiHealth(): Promise<boolean> {
   }
 }
 
-export async function startAnalysis(ticker: string, date: string): Promise<AnalyzeResponse> {
+export async function startAnalysis(
+  ticker: string,
+  date: string,
+  preset: string = 'standard',
+): Promise<AnalyzeResponse> {
   const res = await fetch(`${API_BASE}/analyze`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ticker, date }),
+    body: JSON.stringify({ ticker, date, preset }),
   })
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
@@ -119,6 +124,12 @@ export async function startBatchAnalysis(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tickers, date }),
   })
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function fetchTickerTimeline(ticker: string): Promise<TickerTimelineResponse> {
+  const res = await fetch(`${API_BASE}/tickers/${encodeURIComponent(ticker)}/timeline`)
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
