@@ -73,7 +73,7 @@ export function ReportViewer({
   onSaveVerdict,
 }: ReportViewerProps) {
   const [detailMode, setDetailMode] = useState(false)
-  const [readingLight, setReadingLight] = useState(false)
+  const [readingLight, setReadingLight] = useState(true)
   const [tab, setTab] = useState<ReportTab>('market')
   const [watchMsg, setWatchMsg] = useState<string | null>(null)
 
@@ -106,15 +106,21 @@ export function ReportViewer({
   }
 
   return (
-    <section className="panel report-panel-v2">
-      <header className="panel-header">
-        <div>
-          <h2>{ticker} · 研究报告</h2>
-          <p className="subtitle-sm">
-            {analysisDate ?? '—'} · {isLive ? '真实分析' : 'Mock 演示'}
-          </p>
-        </div>
-        <div className="panel-actions">
+    <article className="panel report-panel-v2 report-page">
+      <header className="report-masthead">
+        <p className="eyebrow">Research Report</p>
+        <h1>
+          {ticker}
+          <span className="report-masthead-meta"> · {analysisDate ?? '—'}</span>
+        </h1>
+        <p className="deck">
+          {insights?.thesis?.trim() ||
+            `多智能体协作结论 — ${isLive ? '真实分析模式' : '演示模式'}，请先阅读决策摘要再查看证据。`}
+        </p>
+      </header>
+
+      <div className="report-toolbar">
+        <div className="report-toolbar-group">
           <ReportExportMenu
             jobId={jobId}
             ticker={ticker}
@@ -126,27 +132,29 @@ export function ReportViewer({
             riskDebate={sections.risk_debate}
           />
           {!readOnly && <ShareLinkButton resourceType="report" resourceId={jobId} />}
+        </div>
+        <div className="report-toolbar-group">
           <button
             type="button"
             className={`btn-ghost${readingLight ? ' active' : ''}`}
             onClick={() => setReadingLight((v) => !v)}
             title="切换报告阅读区配色"
           >
-            {readingLight ? '纸感亮' : '终端暗'}
+            {readingLight ? '纸感阅读' : '深色阅读'}
           </button>
           <button
             type="button"
             className={`btn-ghost${detailMode ? '' : ' active'}`}
             onClick={() => setDetailMode(false)}
           >
-            简版
+            摘要
           </button>
           <button
             type="button"
             className={`btn-ghost${detailMode ? ' active' : ''}`}
             onClick={() => setDetailMode(true)}
           >
-            详版
+            章节
           </button>
           {onAddWatchlist && !readOnly && (
             <button type="button" className="btn-ghost" onClick={handleWatchlist}>
@@ -159,7 +167,7 @@ export function ReportViewer({
             </button>
           )}
         </div>
-      </header>
+      </div>
 
       {watchMsg && <p className="subtitle-sm">{watchMsg}</p>}
 
@@ -251,7 +259,10 @@ export function ReportViewer({
                   />
                 )}
                 {tab === 'full' && (
-                  <div dangerouslySetInnerHTML={{ __html: renderMarkdown(report) }} />
+                  <div
+                    className="report-prose report-content"
+                    dangerouslySetInnerHTML={{ __html: renderMarkdown(report) }}
+                  />
                 )}
               </article>
             </>
@@ -262,6 +273,6 @@ export function ReportViewer({
       <footer className="report-disclaimer">
         本报告由 TradingAgents 多智能体引擎生成，仅供学术研究，不构成投资建议。Job {jobId.slice(0, 8)}
       </footer>
-    </section>
+    </article>
   )
 }

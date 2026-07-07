@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { addToWatchlist, fetchReport, saveVerdict } from '../api/client'
+import { ReportSkeleton } from '../components/ReportSkeleton'
 import { ReportViewer } from '../components/ReportViewer'
 import type { ReportData, ReportMeta, UserVerdict } from '../types/api'
 
@@ -42,7 +43,7 @@ export function ReportPage() {
   if (!jobId) return null
 
   if (loading) {
-    return <p className="empty">加载报告中…</p>
+    return <ReportSkeleton />
   }
 
   if (errorMessage || !report) {

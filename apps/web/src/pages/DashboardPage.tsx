@@ -45,7 +45,7 @@ export function DashboardPage() {
   return (
     <div className="dashboard" ref={dashboardRef}>
       <header className="dashboard-hero" data-reveal>
-        <p className="subtitle-sm">Morning Brief</p>
+        <p className="eyebrow">Morning Brief</p>
         <h1>投研工作台</h1>
         <p className="subtitle">进行中任务、最近结论与自选一览 — 三分钟内判断该不该动</p>
       </header>

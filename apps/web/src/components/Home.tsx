@@ -36,7 +36,7 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
   return (
     <section className="panel home-panel">
       <header className="hero-header">
-        <p className="subtitle-sm">Multi-Agent Analysis</p>
+        <p className="eyebrow">Multi-Agent Research</p>
         <h1>智能投研分析</h1>
         <p className="subtitle">
           TradingAgents 多智能体协作引擎 — 输入代码，获取结构化研报与决策摘要。

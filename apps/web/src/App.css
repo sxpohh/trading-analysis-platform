@@ -967,18 +967,15 @@
 }
 
 .report-panel-v2 .report-layout {
-  display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr;
-  gap: var(--space-6);
-  align-items: start;
+  /* layout defined in styles/read.css */
 }
 
 .report-sidebar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   position: sticky;
-  top: calc(var(--space-8) + 3rem);
+  top: calc(5rem + var(--space-4));
 }
 
 .report-main {
