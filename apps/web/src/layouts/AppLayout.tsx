@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { checkApiHealth, fetchQueue } from '../api/client'
+import { OnboardingGuide } from '../components/OnboardingGuide'
 
 const NAV = [
   { to: '/', label: '工作台' },
@@ -69,6 +70,8 @@ export function AppLayout() {
       <main className="main">
         <Outlet />
       </main>
+
+      <OnboardingGuide />
 
       <footer className="footer">
         <span>A股 · 港股 · 美股 · AKShare</span>

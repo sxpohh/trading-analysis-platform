@@ -4,9 +4,15 @@ type HeroDecisionProps = {
   decision: TradeDecision
   thesis?: string | null
   counterThesis?: string | null
+  confidenceExplanation?: string | null
 }
 
-export function HeroDecision({ decision, thesis, counterThesis }: HeroDecisionProps) {
+export function HeroDecision({
+  decision,
+  thesis,
+  counterThesis,
+  confidenceExplanation,
+}: HeroDecisionProps) {
   const signal = decision.signal ?? 'HOLD'
   const signalClass =
     signal === 'BUY' ? 'signal-buy' : signal === 'SELL' ? 'signal-sell' : 'signal-hold'
@@ -17,7 +23,14 @@ export function HeroDecision({ decision, thesis, counterThesis }: HeroDecisionPr
     <section className={`hero-decision ${signalClass}`} aria-label="决策摘要">
       <div className="hero-decision-top">
         <span className="hero-signal">{signal}</span>
-        <span className="hero-confidence">置信度 {conf}</span>
+        <span
+          className="hero-confidence confidence-tip"
+          title={confidenceExplanation ?? undefined}
+          tabIndex={confidenceExplanation ? 0 : undefined}
+        >
+          置信度 {conf}
+          {confidenceExplanation && <span className="confidence-tip-icon" aria-hidden="true">?</span>}
+        </span>
       </div>
       {(thesis || decision.rationale) && (
         <p className="hero-thesis">{thesis || decision.rationale}</p>

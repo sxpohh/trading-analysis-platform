@@ -59,4 +59,37 @@ def build_insights(sections: dict[str, Any], decision: dict[str, Any] | None) ->
         "thesis": thesis,
         "counter_thesis": counter,
         "evidence": evidence[:6],
+        "confidence_explanation": _build_confidence_explanation(sections, decision, evidence),
     }
+
+
+def _build_confidence_explanation(
+    sections: dict[str, Any],
+    decision: dict[str, Any] | None,
+    evidence: list[dict[str, str]],
+) -> str:
+    factors: list[str] = []
+    count = len(evidence)
+    if count >= 3:
+        factors.append(f"证据覆盖 {count} 个维度")
+    elif count > 0:
+        factors.append(f"仅覆盖 {count} 个证据维度")
+    else:
+        factors.append("可用证据较少")
+
+    invest = sections.get("investment_debate") or {}
+    if invest.get("history") or invest.get("judge"):
+        factors.append("已完成多空辩论")
+    else:
+        factors.append("辩论链不完整")
+
+    conf = decision.get("confidence") if decision else None
+    if isinstance(conf, (int, float)):
+        if conf >= 0.7:
+            factors.append("多空观点相对一致")
+        elif conf <= 0.4:
+            factors.append("多空分歧较大")
+        else:
+            factors.append("多空观点部分一致")
+
+    return "；".join(factors) + "。置信度为模型综合估计，非精确概率。"

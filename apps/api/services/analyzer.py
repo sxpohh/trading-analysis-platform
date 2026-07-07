@@ -87,6 +87,7 @@ def _mock_report(ticker: str, date: str, preset: str = DEFAULT_PRESET) -> dict:
         "insights": {
             "thesis": "演示模式：多智能体尚未接入真实 LLM，建议配置 API Key 后重新分析。",
             "counter_thesis": "演示数据不代表真实市场观点，不可作为投资依据。",
+            "confidence_explanation": "演示模式；证据覆盖 3 个维度；辩论链不完整。置信度为模型综合估计，非精确概率。",
             "evidence": [
                 {"source": "market", "label": "市场技术面", "claim": "演示：价量结构需真实引擎拉取后生成。", "polarity": "support"},
                 {"source": "fundamentals", "label": "基本面", "claim": "演示：财务与估值摘要占位。", "polarity": "support"},

@@ -69,6 +69,7 @@ export type EvidenceItem = {
 export type ReportInsights = {
   thesis?: string | null
   counter_thesis?: string | null
+  confidence_explanation?: string | null
   evidence?: EvidenceItem[]
 }
 

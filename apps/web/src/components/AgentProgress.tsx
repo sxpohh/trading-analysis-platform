@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import type { AgentEvent } from '../types/api'
 import { ANALYSIS_PHASES, derivePhaseStates, estimateEtaMinutes } from '../utils/phases'
@@ -88,8 +89,14 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
       </div>
       <p className="eta-hint">
         {runningPhase ? `当前：${runningPhase.label} — ${runningPhase.hint}` : '智能体正在准备…'}
-        {' · '}
-        可先离开，完成后在历史或工作台查看
+      </p>
+      <p className="resume-hint">
+        可关闭本页，分析会在后台继续。
+        <Link to="/queue">查看队列</Link>
+        <span aria-hidden="true"> · </span>
+        <Link to="/history">历史记录</Link>
+        <span aria-hidden="true"> · </span>
+        <Link to="/">工作台</Link>
       </p>
 
       <div className="theater-layout">

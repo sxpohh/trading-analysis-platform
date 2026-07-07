@@ -142,6 +142,7 @@ export function ReportViewer({
               decision={decision}
               thesis={insights?.thesis}
               counterThesis={insights?.counter_thesis}
+              confidenceExplanation={insights?.confidence_explanation}
             />
           ) : (
             <p className="empty">暂无结构化决策</p>
