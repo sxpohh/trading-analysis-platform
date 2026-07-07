@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchQueue } from '../api/client'
-import type { QueueJob, QueueStats } from '../types/api'
+import { fetchQueue } from '@/api/client'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import type { QueueJob, QueueStats } from '@/types/api'
 
 function statusLabel(status: string): string {
   const map: Record<string, string> = {
@@ -34,50 +37,55 @@ export function QueuePage() {
   }, [])
 
   return (
-    <section className="panel queue-panel">
-      <header className="panel-header">
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
-          <h2>任务队列</h2>
-          <p className="subtitle-sm">
+          <CardTitle>任务队列</CardTitle>
+          <CardDescription>
             {stats
               ? `运行中 ${stats.running} · 排队 ${stats.queued}`
               : '批量分析按顺序执行'}
-          </p>
+          </CardDescription>
         </div>
-        <button type="button" className="btn-ghost" onClick={() => reload()}>
+        <Button variant="outline" size="sm" onClick={() => reload()}>
           刷新
-        </button>
-      </header>
+        </Button>
+      </CardHeader>
 
-      {error && <p className="empty">{error}</p>}
+      <CardContent className="space-y-3">
+        {error && <p className="text-sm text-muted-foreground">{error}</p>}
 
-      {jobs.length === 0 && !error && (
-        <p className="empty">当前没有进行中的任务。可在自选股页发起批量分析。</p>
-      )}
+        {jobs.length === 0 && !error && (
+          <p className="text-sm text-muted-foreground">
+            当前没有进行中的任务。可在自选股页发起批量分析。
+          </p>
+        )}
 
-      {jobs.length > 0 && (
-        <ul className="queue-list">
-          {jobs.map((job) => (
-            <li key={job.id} className="queue-row">
-              <div>
-                <span className="mono">{job.ticker}</span>
-                <span className="text-muted"> · {job.trade_date}</span>
-                {job.batch_id && (
-                  <span className="batch-tag">批次</span>
-                )}
-              </div>
-              <span className={`status-pill status-${job.status}`}>
-                {statusLabel(job.status)}
-              </span>
-              {(job.status === 'running' || job.status === 'pending') && (
-                <Link to={`/run/${job.id}`} className="table-link">
-                  查看
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+        {jobs.length > 0 && (
+          <ul className="divide-y rounded-lg border">
+            {jobs.map((job) => (
+              <li
+                key={job.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-sm font-medium">{job.ticker}</span>
+                  <span className="text-sm text-muted-foreground">· {job.trade_date}</span>
+                  {job.batch_id && <Badge variant="secondary">批次</Badge>}
+                </div>
+                <div className="flex items-center gap-3">
+                  <Badge variant="outline">{statusLabel(job.status)}</Badge>
+                  {(job.status === 'running' || job.status === 'pending') && (
+                    <Button variant="link" size="sm" render={<Link to={`/run/${job.id}`} />}>
+                      查看
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   )
 }

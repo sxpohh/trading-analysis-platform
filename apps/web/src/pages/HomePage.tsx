@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { fetchWatchlist } from '../api/client'
-import { EthicsDisclaimer } from '../components/EthicsDisclaimer'
-import { Home } from '../components/Home'
-import { useLaunchAnalysis } from '../hooks/useLaunchAnalysis'
-import { humanizeError } from '../utils/errors'
-import type { AnalysisPreset, WatchlistItem } from '../types/api'
+import { fetchWatchlist } from '@/api/client'
+import { EthicsDisclaimer } from '@/components/EthicsDisclaimer'
+import { Home } from '@/components/Home'
+import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
+import { humanizeError } from '@/utils/errors'
+import type { AnalysisPreset, WatchlistItem } from '@/types/api'
 
 export function HomePage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -29,14 +29,17 @@ export function HomePage() {
   }
 
   return (
-    <>
+    <div className="space-y-6">
       {errorMessage && (
-        <div className="error-banner page-error" role="alert">
+        <div
+          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          role="alert"
+        >
           {errorMessage}
         </div>
       )}
       <Home onStart={handleStart} loading={launching} watchlist={watchlist} />
       <EthicsDisclaimer open={ethicsOpen} onConfirm={confirmEthics} onCancel={cancelEthics} />
-    </>
+    </div>
   )
 }

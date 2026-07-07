@@ -1,18 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchDashboard } from '../api/client'
-import { EthicsDisclaimer } from '../components/EthicsDisclaimer'
-import { Home } from '../components/Home'
-import { useLaunchAnalysis } from '../hooks/useLaunchAnalysis'
-import { useGsapReveal } from '../hooks/useGsapReveal'
-import { humanizeError } from '../utils/errors'
-import type { AnalysisPreset, DashboardResponse } from '../types/api'
+import { fetchDashboard } from '@/api/client'
+import { EthicsDisclaimer } from '@/components/EthicsDisclaimer'
+import { Home } from '@/components/Home'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
+import { useGsapReveal } from '@/hooks/useGsapReveal'
+import { humanizeError } from '@/utils/errors'
+import type { AnalysisPreset, DashboardResponse } from '@/types/api'
 
 function verdictLabel(v: string | null | undefined): string {
   if (v === 'adopt') return '已采纳'
   if (v === 'doubt') return '存疑'
   if (v === 'ignore') return '已忽略'
   return '—'
+}
+
+function signalVariant(signal: string | null | undefined): 'default' | 'secondary' | 'destructive' | 'outline' {
+  const s = (signal ?? 'hold').toLowerCase()
+  if (s === 'buy') return 'default'
+  if (s === 'sell') return 'destructive'
+  return 'secondary'
 }
 
 export function DashboardPage() {
@@ -43,28 +53,40 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="dashboard" ref={dashboardRef}>
-      <header className="dashboard-hero" data-reveal>
-        <p className="eyebrow">Morning Brief</p>
-        <h1>投研工作台</h1>
-        <p className="subtitle">进行中任务、最近结论与自选一览 — 三分钟内判断该不该动</p>
+    <div className="space-y-8" ref={dashboardRef}>
+      <header className="space-y-2" data-reveal>
+        <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          Morning Brief
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">投研工作台</h1>
+        <p className="max-w-2xl text-muted-foreground">
+          进行中任务、最近结论与自选一览 — 三分钟内判断该不该动
+        </p>
       </header>
 
       {error && (
-        <div className="error-banner page-error" role="alert" data-reveal>
+        <div
+          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          role="alert"
+          data-reveal
+        >
           {error}
         </div>
       )}
 
       {data && data.active_jobs.length > 0 && (
-        <section className="dashboard-section" data-reveal>
-          <h2 className="section-title">进行中</h2>
-          <ul className="dashboard-cards">
+        <section className="space-y-3" data-reveal>
+          <h2 className="text-sm font-medium">进行中</h2>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.active_jobs.map((j) => (
               <li key={j.id}>
-                <Link to={`/run/${j.id}`} className="dashboard-card">
-                  <span className="mono">{j.ticker}</span>
-                  <span className="status-pill status-running">{j.status}</span>
+                <Link to={`/run/${j.id}`}>
+                  <Card className="transition-colors hover:bg-muted/40">
+                    <CardContent className="flex items-center justify-between py-4">
+                      <span className="font-mono text-sm font-medium">{j.ticker}</span>
+                      <Badge variant="outline">{j.status}</Badge>
+                    </CardContent>
+                  </Card>
                 </Link>
               </li>
             ))}
@@ -73,19 +95,21 @@ export function DashboardPage() {
       )}
 
       {data && data.recent_jobs.length > 0 && (
-        <section className="dashboard-section" data-reveal>
-          <h2 className="section-title">最近结论</h2>
-          <ul className="dashboard-cards">
+        <section className="space-y-3" data-reveal>
+          <h2 className="text-sm font-medium">最近结论</h2>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.recent_jobs.map((j) => (
               <li key={j.id}>
-                <Link to={`/report/${j.id}`} className="dashboard-card">
-                  <span className="mono">{j.ticker}</span>
-                  {j.signal && (
-                    <span className={`signal-pill signal-${(j.signal ?? 'hold').toLowerCase()}`}>
-                      {j.signal}
-                    </span>
-                  )}
-                  <span className="text-muted">{verdictLabel(j.verdict)}</span>
+                <Link to={`/report/${j.id}`}>
+                  <Card className="transition-colors hover:bg-muted/40">
+                    <CardContent className="flex flex-wrap items-center gap-2 py-4">
+                      <span className="font-mono text-sm font-medium">{j.ticker}</span>
+                      {j.signal && (
+                        <Badge variant={signalVariant(j.signal)}>{j.signal}</Badge>
+                      )}
+                      <span className="text-xs text-muted-foreground">{verdictLabel(j.verdict)}</span>
+                    </CardContent>
+                  </Card>
                 </Link>
               </li>
             ))}
@@ -94,31 +118,32 @@ export function DashboardPage() {
       )}
 
       {data && data.watchlist.length > 0 && (
-        <section className="dashboard-section" data-reveal>
-          <h2 className="section-title">自选快照</h2>
-          <ul className="watchlist-snapshot">
+        <section className="space-y-3" data-reveal>
+          <h2 className="text-sm font-medium">自选快照</h2>
+          <ul className="divide-y rounded-xl border bg-card/80">
             {data.watchlist.map((item) => (
-              <li key={item.id} className="watchlist-snapshot-row">
-                <div className="watchlist-snapshot-main">
-                  <span className="mono">{item.ticker}</span>
-                  {item.note && <span className="text-muted">{item.note}</span>}
+              <li
+                key={item.id}
+                className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-sm font-medium">{item.ticker}</span>
+                  {item.note && <span className="text-sm text-muted-foreground">{item.note}</span>}
                   {item.last_signal ? (
-                    <span className={`signal-pill signal-${item.last_signal.toLowerCase()}`}>
-                      {item.last_signal}
-                    </span>
+                    <Badge variant={signalVariant(item.last_signal)}>{item.last_signal}</Badge>
                   ) : (
-                    <span className="text-muted">未分析</span>
+                    <span className="text-xs text-muted-foreground">未分析</span>
                   )}
                 </div>
-                <div className="watchlist-snapshot-actions">
+                <div className="flex items-center gap-2">
                   {item.last_job_id && (
-                    <Link to={`/report/${item.last_job_id}`} className="table-link">
+                    <Button variant="link" size="sm" render={<Link to={`/report/${item.last_job_id}`} />}>
                       上次报告
-                    </Link>
+                    </Button>
                   )}
-                  <button
-                    type="button"
-                    className="btn-ghost"
+                  <Button
+                    variant="outline"
+                    size="sm"
                     disabled={launching}
                     onClick={() => {
                       const d = new Date()
@@ -127,7 +152,7 @@ export function DashboardPage() {
                     }}
                   >
                     再分析
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}
@@ -135,8 +160,8 @@ export function DashboardPage() {
         </section>
       )}
 
-      <section className="dashboard-section" data-reveal>
-        <h2 className="section-title">发起分析</h2>
+      <section className="space-y-3" data-reveal>
+        <h2 className="text-sm font-medium">发起分析</h2>
         <Home onStart={handleStart} loading={launching} watchlist={data?.watchlist ?? []} />
       </section>
 
