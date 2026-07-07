@@ -2042,3 +2042,35 @@
     grid-template-columns: 1fr;
   }
 }
+
+.share-page .main {
+  max-width: 72rem;
+}
+
+.share-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-info-dim);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.82rem;
+  color: var(--color-ink-secondary);
+}
+
+.share-banner a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.share-link-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.share-link-msg {
+  font-size: 0.72rem;
+  color: var(--color-accent);
+}

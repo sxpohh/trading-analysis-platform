@@ -74,6 +74,16 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS share_links (
+                token TEXT PRIMARY KEY,
+                resource_type TEXT NOT NULL,
+                resource_id TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
         conn.commit()
 
 
@@ -537,3 +547,22 @@ def list_backtests(limit: int = 20) -> list[dict[str, Any]]:
             }
         )
     return result
+
+
+def insert_share_link(token: str, resource_type: str, resource_id: str) -> None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.execute(
+            """
+            INSERT INTO share_links (token, resource_type, resource_id, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (token, resource_type, resource_id, _now_iso()),
+        )
+        conn.commit()
+
+
+def get_share_link(token: str) -> dict[str, Any] | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM share_links WHERE token = ?", (token,)).fetchone()
+    return dict(row) if row else None

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createBacktest, fetchBacktest, fetchBacktests } from '../api/client'
 import { BacktestMetrics, formatSignedPercent } from '../components/BacktestMetrics'
+import { ShareLinkButton } from '../components/ShareLinkButton'
 import { DEFAULT_TICKER } from '../constants'
 import { humanizeError } from '../utils/errors'
 import type { BacktestDetail, BacktestListItem } from '../types/api'
@@ -158,6 +159,9 @@ export function BacktestsPage() {
               <span className={`status-pill status-${detail.status}`}>
                 {statusLabel(detail.status)}
               </span>
+              {detail.status === 'completed' && (
+                <ShareLinkButton resourceType="backtest" resourceId={detail.id} />
+              )}
             </header>
 
             {detail.error && <p className="empty">{detail.error}</p>}

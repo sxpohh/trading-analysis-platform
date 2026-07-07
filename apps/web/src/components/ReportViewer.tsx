@@ -10,6 +10,7 @@ import { MemoryReflectionPanel } from './MemoryReflectionPanel'
 import { NewsSummaryCards } from './NewsSummaryCards'
 import { PriceContext } from './PriceContext'
 import { ReportExportMenu } from './ReportExportMenu'
+import { ShareLinkButton } from './ShareLinkButton'
 import { VerdictBar } from './VerdictBar'
 import type { ReportData, ReportMeta, ReportTab, UserVerdict } from '../types/api'
 
@@ -21,6 +22,7 @@ type ReportViewerProps = {
   data?: ReportData | null
   tradeDate?: string | null
   verdict?: UserVerdict | null
+  readOnly?: boolean
   onReset: () => void
   onAddWatchlist?: () => Promise<void>
   onSaveVerdict?: (verdict: string, note: string) => Promise<void>
@@ -65,6 +67,7 @@ export function ReportViewer({
   data,
   tradeDate,
   verdict,
+  readOnly = false,
   onReset,
   onAddWatchlist,
   onSaveVerdict,
@@ -120,6 +123,7 @@ export function ReportViewer({
             data={data}
             verdict={verdict}
           />
+          {!readOnly && <ShareLinkButton resourceType="report" resourceId={jobId} />}
           <button
             type="button"
             className={`btn-ghost${readingLight ? ' active' : ''}`}
@@ -142,14 +146,16 @@ export function ReportViewer({
           >
             详版
           </button>
-          {onAddWatchlist && (
+          {onAddWatchlist && !readOnly && (
             <button type="button" className="btn-ghost" onClick={handleWatchlist}>
               加入自选
             </button>
           )}
-          <button type="button" className="btn-ghost" onClick={onReset}>
-            新分析
-          </button>
+          {!readOnly && (
+            <button type="button" className="btn-ghost" onClick={onReset}>
+              新分析
+            </button>
+          )}
         </div>
       </header>
 
@@ -171,14 +177,14 @@ export function ReportViewer({
           <PriceContext ticker={ticker} decision={decision} />
           <CostPanel meta={meta} />
 
-          {onSaveVerdict && (
+          {onSaveVerdict && !readOnly && (
             <VerdictBar
               initial={verdict}
               onSave={(v, n) => onSaveVerdict(v, n)}
             />
           )}
 
-          <DecisionTrajectory ticker={ticker} currentJobId={jobId} />
+          {!readOnly && <DecisionTrajectory ticker={ticker} currentJobId={jobId} />}
           <MemoryReflectionPanel context={memoryContext} />
         </aside>
 

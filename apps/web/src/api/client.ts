@@ -11,6 +11,8 @@ import type {
   MarketResponse,
   QueueResponse,
   ReportResponse,
+  ShareLinkResponse,
+  SharePayload,
   TickerTimelineResponse,
   WatchlistResponse,
 } from '../types/api'
@@ -186,6 +188,24 @@ export async function fetchBacktests(): Promise<BacktestsResponse> {
 
 export async function fetchBacktest(id: string): Promise<BacktestDetail> {
   const res = await fetch(`${API_BASE}/backtests/${id}`)
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function createReportShare(jobId: string): Promise<ShareLinkResponse> {
+  const res = await fetch(`${API_BASE}/reports/${jobId}/share`, { method: 'POST' })
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function createBacktestShare(backtestId: string): Promise<ShareLinkResponse> {
+  const res = await fetch(`${API_BASE}/backtests/${backtestId}/share`, { method: 'POST' })
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function fetchShare(token: string): Promise<SharePayload> {
+  const res = await fetch(`${API_BASE}/share/${token}`)
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }

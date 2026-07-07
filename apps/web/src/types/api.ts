@@ -333,3 +333,33 @@ export type CreateBacktestResponse = {
   dry_run: boolean
   status: string
 }
+
+export type ShareLinkResponse = {
+  token: string
+  path: string
+}
+
+type ShareBase = {
+  resource_id: string
+  shared_at: string
+}
+
+export type ReportSharePayload = ShareBase & {
+  type: 'report'
+  ticker?: string
+  trade_date?: string
+  report: string
+  data?: ReportData | null
+}
+
+export type BacktestSharePayload = ShareBase & {
+  type: 'backtest'
+  tickers?: string[]
+  start_date?: string
+  end_date?: string
+  frequency?: string
+  dry_run?: boolean
+  report: BacktestReport
+}
+
+export type SharePayload = ReportSharePayload | BacktestSharePayload

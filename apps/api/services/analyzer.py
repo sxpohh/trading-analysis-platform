@@ -237,7 +237,15 @@ class AnalyzerService:
 
     def get_job(self, job_id: str) -> AnalysisJob | None:
         if job_id in self._jobs:
-            return self._jobs[job_id]
+            job = self._jobs[job_id]
+            row = job_db.get_job_row(job_id)
+            if row:
+                job.status = row["status"]
+                job.report = row.get("report")
+                job.error = row.get("error")
+                if row.get("batch_id") is not None:
+                    job.batch_id = row.get("batch_id")
+            return job
         row = job_db.get_job_row(job_id)
         if row is None:
             return None

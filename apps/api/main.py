@@ -437,3 +437,36 @@ async def get_backtest(backtest_id: str):
         "duration_sec": row.get("duration_sec"),
         "report": row.get("report"),
     }
+
+
+@app.post("/reports/{job_id}/share")
+async def create_report_share(job_id: str):
+    from services.share_service import create_share_link
+
+    job = analyzer_service.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    try:
+        return create_share_link("report", job_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/backtests/{backtest_id}/share")
+async def create_backtest_share(backtest_id: str):
+    from services.share_service import create_share_link
+
+    try:
+        return create_share_link("backtest", backtest_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/share/{token}")
+async def get_shared_resource(token: str):
+    from services.share_service import resolve_share_payload
+
+    try:
+        return resolve_share_payload(token)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

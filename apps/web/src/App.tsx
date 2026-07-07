@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage'
 import { QueuePage } from './pages/QueuePage'
 import { ReportPage } from './pages/ReportPage'
 import { RunPage } from './pages/RunPage'
+import { SharePage } from './pages/SharePage'
 import { WatchlistPage } from './pages/WatchlistPage'
 import './App.css'
 
@@ -15,6 +16,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/s/:token" element={<SharePage />} />
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="analyze" element={<HomePage />} />
