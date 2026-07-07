@@ -68,8 +68,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           tooltip={item.label}
                           render={<Link to={item.to} />}
                           className={cn(
+                            item.cta && 'rounded-full font-bold',
                             item.cta &&
-                              'rounded-full bg-primary font-bold text-primary-foreground hover:bg-[var(--spotify-green-hover)]',
+                              active &&
+                              'bg-primary text-primary-foreground hover:bg-[var(--spotify-green-hover)] data-active:bg-primary data-active:text-primary-foreground',
                           )}
                         >
                           <item.icon />

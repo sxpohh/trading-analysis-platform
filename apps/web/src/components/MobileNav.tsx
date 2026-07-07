@@ -18,17 +18,13 @@ export function MobileNav() {
             to={item.to}
             className={cn(
               'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[0.625rem] transition-colors',
-              item.cta
-                ? 'text-primary-foreground'
-                : active
-                  ? 'font-bold text-white'
-                  : 'font-normal text-muted-foreground hover:text-white',
+              active ? 'font-bold text-white' : 'font-normal text-muted-foreground hover:text-white',
             )}
           >
             <span
               className={cn(
                 'flex size-8 items-center justify-center rounded-full',
-                item.cta && 'bg-primary text-primary-foreground',
+                item.cta && active && 'bg-primary text-primary-foreground',
                 !item.cta && active && 'bg-secondary',
               )}
             >
