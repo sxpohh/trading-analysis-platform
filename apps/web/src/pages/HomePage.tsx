@@ -1,12 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { checkApiHealth, startAnalysis } from '../api/client'
+import { checkApiHealth, fetchWatchlist, startAnalysis } from '../api/client'
 import { Home } from '../components/Home'
+import type { WatchlistItem } from '../types/api'
 
 export function HomePage() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([])
+
+  useEffect(() => {
+    fetchWatchlist()
+      .then((res) => setWatchlist(res.items))
+      .catch(() => setWatchlist([]))
+  }, [])
 
   const handleStart = async (ticker: string, date: string) => {
     setLoading(true)
@@ -37,7 +45,7 @@ export function HomePage() {
           {errorMessage}
         </div>
       )}
-      <Home onStart={handleStart} loading={loading} />
+      <Home onStart={handleStart} loading={loading} watchlist={watchlist} />
     </>
   )
 }

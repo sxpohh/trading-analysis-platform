@@ -4,6 +4,7 @@ import { checkApiHealth } from '../api/client'
 
 const NAV = [
   { to: '/', label: '首页' },
+  { to: '/watchlist', label: '自选' },
   { to: '/history', label: '历史' },
 ] as const
 
@@ -30,7 +31,15 @@ export function AppLayout() {
             <Link
               key={item.to}
               to={item.to}
-              className={`nav-link${location.pathname === item.to ? ' active' : ''}`}
+              className={`nav-link${
+                item.to === '/'
+                  ? location.pathname === '/'
+                    ? ' active'
+                    : ''
+                  : location.pathname.startsWith(item.to)
+                    ? ' active'
+                    : ''
+              }`}
             >
               {item.label}
             </Link>

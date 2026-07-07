@@ -1,4 +1,12 @@
-import type { AgentEvent, AnalyzeResponse, JobSummary, JobsResponse, ReportResponse } from '../types/api'
+import type {
+  AgentEvent,
+  AnalyzeResponse,
+  JobSummary,
+  JobsResponse,
+  MarketResponse,
+  ReportResponse,
+  WatchlistResponse,
+} from '../types/api'
 
 const API_BASE = '/api'
 
@@ -66,6 +74,37 @@ export async function fetchJob(jobId: string): Promise<JobSummary> {
   const res = await fetch(`${API_BASE}/jobs/${jobId}`)
   if (!res.ok) throw new Error(`获取任务失败: ${res.status}`)
   return res.json()
+}
+
+export async function fetchMarket(ticker: string, date?: string): Promise<MarketResponse> {
+  const params = new URLSearchParams()
+  if (date) params.set('date', date)
+  const qs = params.toString()
+  const res = await fetch(`${API_BASE}/market/${encodeURIComponent(ticker)}${qs ? `?${qs}` : ''}`)
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function fetchWatchlist(): Promise<WatchlistResponse> {
+  const res = await fetch(`${API_BASE}/watchlist`)
+  if (!res.ok) throw new Error(`获取自选股失败: ${res.status}`)
+  return res.json()
+}
+
+export async function addToWatchlist(ticker: string, note = ''): Promise<void> {
+  const res = await fetch(`${API_BASE}/watchlist`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticker, note }),
+  })
+  if (!res.ok) throw new Error(await parseError(res))
+}
+
+export async function removeFromWatchlist(ticker: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/watchlist/${encodeURIComponent(ticker)}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) throw new Error(await parseError(res))
 }
 
 export function subscribeToStream(

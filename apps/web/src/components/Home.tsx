@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { DEFAULT_TICKER, TICKER_HINT } from '../constants'
+import type { WatchlistItem } from '../types/api'
 
 type HomeProps = {
   onStart: (ticker: string, date: string) => void
   loading?: boolean
+  watchlist?: WatchlistItem[]
 }
 
 function todayLocal(): string {
@@ -14,7 +16,7 @@ function todayLocal(): string {
   return `${y}-${m}-${day}`
 }
 
-export function Home({ onStart, loading }: HomeProps) {
+export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
   const [ticker, setTicker] = useState(DEFAULT_TICKER)
   const [date, setDate] = useState(todayLocal)
 
@@ -37,6 +39,23 @@ export function Home({ onStart, loading }: HomeProps) {
           <li>结构化研报输出</li>
         </ul>
       </header>
+
+      {watchlist.length > 0 && (
+        <div className="watchlist-chips" aria-label="自选股快捷入口">
+          <span className="chips-label">自选股</span>
+          {watchlist.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="watchlist-chip"
+              onClick={() => setTicker(item.ticker)}
+            >
+              {item.ticker}
+              {item.note ? ` · ${item.note}` : ''}
+            </button>
+          ))}
+        </div>
+      )}
 
       <form className="analysis-form" onSubmit={handleSubmit}>
         <label className="field">

@@ -11,7 +11,7 @@
 | 用户批准 | ✅ |
 | writing-plans | ✅ |
 | executing-plans Phase 1 | ✅ **完成** |
-| executing-plans Phase 2 | 🔄 **进行中** |
+| executing-plans Phase 2 | ✅ **完成** |
 
 ## Phase 1 Task 完成度
 
@@ -30,11 +30,11 @@
 | 1 | React Router + 导航 | ✅ |
 | 2 | `/history` + jobs API 增强 | ✅ |
 | 3 | 报告深链 `/report/:jobId` | ✅ |
-| 4+ | K 线 / watchlist / 对比 | ⏳ |
+| 4+ | K 线 / watchlist / 对比 | ✅ |
 
 ## 测试
 
 ```bash
-cd apps/api && .venv\Scripts\pytest tests/ -v
+cd apps/api && .venv\Scripts\pytest tests/ -v   # 14 passed
 cd apps/web && npm run test && npm run build
 ```

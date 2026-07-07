@@ -1,9 +1,11 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
+import { ComparePage } from './pages/ComparePage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { ReportPage } from './pages/ReportPage'
 import { RunPage } from './pages/RunPage'
+import { WatchlistPage } from './pages/WatchlistPage'
 import './App.css'
 
 function App() {
@@ -15,6 +17,8 @@ function App() {
           <Route path="run/:jobId" element={<RunPage />} />
           <Route path="report/:jobId" element={<ReportPage />} />
           <Route path="history" element={<HistoryPage />} />
+          <Route path="history/compare" element={<ComparePage />} />
+          <Route path="watchlist" element={<WatchlistPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

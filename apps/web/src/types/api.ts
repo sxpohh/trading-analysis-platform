@@ -84,3 +84,32 @@ export type JobSummary = {
 export type JobsResponse = {
   jobs: JobSummary[]
 }
+
+export type MarketCandle = {
+  time: string
+  open: number
+  high: number
+  low: number
+  close: number
+}
+
+export type MarketResponse = {
+  ticker: string
+  name: string
+  currency: string
+  last_price: number | null
+  marker_date?: string | null
+  candles: MarketCandle[]
+}
+
+export type WatchlistItem = {
+  id: number
+  ticker: string
+  note?: string | null
+  created_at: string
+  last_analyzed_at?: string | null
+}
+
+export type WatchlistResponse = {
+  items: WatchlistItem[]
+}

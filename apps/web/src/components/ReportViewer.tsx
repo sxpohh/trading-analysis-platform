@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import type { ReportData, ReportMeta, ReportTab, TradeDecision } from '../types/api'
+import { DecisionCard } from './DecisionCard'
+import { MarketChartPanel } from './MarketChartPanel'
+import type { ReportData, ReportMeta, ReportTab } from '../types/api'
 
 type ReportViewerProps = {
   ticker: string
   report: string
   meta?: ReportMeta | null
   data?: ReportData | null
+  tradeDate?: string | null
   onReset: () => void
+  onAddWatchlist?: () => Promise<void>
 }
 
 const TABS: { id: ReportTab; label: string }[] = [
@@ -50,48 +54,21 @@ function renderMarkdown(md: string): string {
     .replace(/^(?!<[hubl])/gm, (line) => (line.trim() ? `<p>${line}</p>` : ''))
 }
 
-function DecisionCard({ decision }: { decision: TradeDecision }) {
-  const signal = decision.signal ?? 'HOLD'
-  const signalClass =
-    signal === 'BUY' ? 'signal-buy' : signal === 'SELL' ? 'signal-sell' : 'signal-hold'
-  const conf =
-    decision.confidence != null ? `${Math.round(decision.confidence * 100)}%` : '—'
-
-  return (
-    <div className={`decision-card ${signalClass}`}>
-      <div className="decision-signal">{signal}</div>
-      <div className="decision-grid">
-        <div>
-          <span className="meta-label">置信度</span>
-          <span className="meta-value">{conf}</span>
-        </div>
-        <div>
-          <span className="meta-label">建议仓位</span>
-          <span className="meta-value">
-            {decision.size_fraction != null
-              ? `${Math.round(decision.size_fraction * 100)}%`
-              : '—'}
-          </span>
-        </div>
-        <div>
-          <span className="meta-label">目标价</span>
-          <span className="meta-value">{decision.target_price ?? '—'}</span>
-        </div>
-        <div>
-          <span className="meta-label">止损</span>
-          <span className="meta-value">{decision.stop_loss ?? '—'}</span>
-        </div>
-      </div>
-      {decision.rationale && <p className="decision-rationale">{decision.rationale}</p>}
-    </div>
-  )
-}
-
-export function ReportViewer({ ticker, report, meta, data, onReset }: ReportViewerProps) {
+export function ReportViewer({
+  ticker,
+  report,
+  meta,
+  data,
+  tradeDate,
+  onReset,
+  onAddWatchlist,
+}: ReportViewerProps) {
   const [tab, setTab] = useState<ReportTab>('summary')
+  const [watchMsg, setWatchMsg] = useState<string | null>(null)
   const isLive = meta?.mode === 'live'
   const sections = data?.sections ?? {}
   const decision = data?.decision
+  const analysisDate = tradeDate ?? meta?.date ?? null
 
   const sectionMd = (key: string) => sections[key]?.markdown ?? ''
 
@@ -104,16 +81,37 @@ export function ReportViewer({ ticker, report, meta, data, onReset }: ReportView
     return renderMarkdown(parts.join('\n\n'))
   }
 
+  const handleWatchlist = async () => {
+    if (!onAddWatchlist) return
+    try {
+      await onAddWatchlist()
+      setWatchMsg('已加入自选股')
+    } catch (err) {
+      setWatchMsg(err instanceof Error ? err.message : '添加失败')
+    }
+  }
+
   return (
     <section className="panel report-panel">
       <header className="panel-header">
         <div>
           <h2>{ticker} · 分析报告</h2>
         </div>
-        <button type="button" className="btn-ghost" onClick={onReset}>
-          新分析
-        </button>
+        <div className="panel-actions">
+          {onAddWatchlist && (
+            <button type="button" className="btn-ghost" onClick={handleWatchlist}>
+              加入自选
+            </button>
+          )}
+          <button type="button" className="btn-ghost" onClick={onReset}>
+            新分析
+          </button>
+        </div>
       </header>
+
+      {watchMsg && <p className="subtitle-sm">{watchMsg}</p>}
+
+      <MarketChartPanel ticker={ticker} tradeDate={analysisDate} />
 
       {meta && (
         <div className="report-meta">
@@ -165,9 +163,7 @@ export function ReportViewer({ ticker, report, meta, data, onReset }: ReportView
         {tab === 'summary' && (
           <>
             {decision && <DecisionCard decision={decision} />}
-            {!decision && (
-              <p className="empty">暂无结构化决策，请查看全文 Tab。</p>
-            )}
+            {!decision && <p className="empty">暂无结构化决策，请查看全文 Tab。</p>}
           </>
         )}
         {tab === 'market' && (

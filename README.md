@@ -16,7 +16,7 @@
 | 阶段 | 目标 |
 |------|------|
 | **Phase 1** | MVP：ticker 输入 → SSE Agent 进度 → Markdown 报告（Mock / 真实 LLM） ✅ |
-| **Phase 2** | React Router、分析历史、K 线图表（lightweight-charts）、自选股 |
+| **Phase 2** | React Router、分析历史、K 线图表、自选股、历史对比 ✅ |
 | **Phase 3** | 用户账户、订阅计费、报告分享 |
 | **Phase 4** | 多 ticker 对比、自定义 Agent 配置、移动端适配 |
 
@@ -99,6 +99,8 @@ QUICK_THINK_MODEL=deepseek-chat
 | GET | `/stream/{job_id}` | SSE Agent 事件流 |
 | GET | `/jobs` | 分析历史列表（可选 `?ticker=`） |
 | GET | `/jobs/{job_id}` | 单条任务摘要 |
+| GET | `/market/{ticker}` | K 线行情（可选 `?date=` 分析日标记） |
+| GET/POST/DELETE | `/watchlist` | 自选股管理 |
 | GET | `/reports/{job_id}` | 获取 Markdown 报告 |
 
 ## 技术栈

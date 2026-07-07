@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { fetchJobs } from '../api/client'
 import type { JobSummary } from '../types/api'
 
@@ -35,9 +35,14 @@ function signalClass(signal: string | null | undefined): string {
   return 'signal-hold'
 }
 
+const SIGNAL_FILTERS = ['ALL', 'BUY', 'SELL', 'HOLD'] as const
+
 export function HistoryPage() {
+  const navigate = useNavigate()
   const [jobs, setJobs] = useState<JobSummary[]>([])
   const [filter, setFilter] = useState('')
+  const [signalFilter, setSignalFilter] = useState<(typeof SIGNAL_FILTERS)[number]>('ALL')
+  const [selected, setSelected] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -51,29 +56,68 @@ export function HistoryPage() {
 
   const filtered = useMemo(() => {
     const q = filter.trim().toUpperCase()
-    if (!q) return jobs
-    return jobs.filter((j) => j.ticker.toUpperCase().includes(q))
-  }, [jobs, filter])
+    return jobs.filter((j) => {
+      if (q && !j.ticker.toUpperCase().includes(q)) return false
+      if (signalFilter !== 'ALL' && j.signal !== signalFilter) return false
+      return true
+    })
+  }, [jobs, filter, signalFilter])
+
+  const toggleSelect = (id: string) => {
+    setSelected((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id)
+      if (prev.length >= 2) return [prev[1], id]
+      return [...prev, id]
+    })
+  }
+
+  const handleCompare = () => {
+    if (selected.length !== 2) return
+    navigate(`/history/compare?a=${selected[0]}&b=${selected[1]}`)
+  }
 
   return (
     <section className="panel history-panel">
       <header className="panel-header">
         <div>
           <h2>分析历史</h2>
-          <p className="subtitle-sm">最近 {jobs.length} 条任务记录</p>
+          <p className="subtitle-sm">最近 {jobs.length} 条 · 勾选 2 条可对比</p>
         </div>
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={selected.length !== 2}
+          onClick={handleCompare}
+        >
+          对比选中
+        </button>
       </header>
 
-      <label className="field history-filter">
-        <span>筛选代码</span>
-        <input
-          type="text"
-          placeholder="如 000021.SZ"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          autoComplete="off"
-        />
-      </label>
+      <div className="history-filters">
+        <label className="field history-filter">
+          <span>筛选代码</span>
+          <input
+            type="text"
+            placeholder="如 000021.SZ"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            autoComplete="off"
+          />
+        </label>
+
+        <div className="signal-filters" role="group" aria-label="信号筛选">
+          {SIGNAL_FILTERS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={`report-tab${signalFilter === s ? ' active' : ''}`}
+              onClick={() => setSignalFilter(s)}
+            >
+              {s === 'ALL' ? '全部' : s}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {loading && <p className="empty">加载中…</p>}
       {error && <p className="empty">{error}</p>}
@@ -87,6 +131,7 @@ export function HistoryPage() {
           <table className="history-table">
             <thead>
               <tr>
+                <th aria-label="选择" />
                 <th>代码</th>
                 <th>分析日</th>
                 <th>信号</th>
@@ -99,6 +144,16 @@ export function HistoryPage() {
             <tbody>
               {filtered.map((job) => (
                 <tr key={job.id}>
+                  <td>
+                    {job.status === 'completed' && (
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(job.id)}
+                        onChange={() => toggleSelect(job.id)}
+                        aria-label={`选择 ${job.ticker} ${job.trade_date}`}
+                      />
+                    )}
+                  </td>
                   <td className="mono">{job.ticker}</td>
                   <td>{job.trade_date}</td>
                   <td>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { fetchReport } from '../api/client'
+import { addToWatchlist, fetchReport } from '../api/client'
 import { ReportViewer } from '../components/ReportViewer'
 import type { ReportData, ReportMeta } from '../types/api'
 
@@ -60,7 +60,9 @@ export function ReportPage() {
       report={report}
       meta={reportMeta}
       data={reportData}
+      tradeDate={reportMeta?.date ?? reportData?.meta?.date}
       onReset={() => navigate('/')}
+      onAddWatchlist={() => addToWatchlist(ticker)}
     />
   )
 }
