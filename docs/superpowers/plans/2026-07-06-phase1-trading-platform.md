@@ -147,7 +147,7 @@ def test_health_returns_ok():
 
 - [x] **Step 1: Init impeccable design context**
 - [x] **Step 2: Apply polish pass to Home + dark theme**
-- [ ] **Step 3: Commit** — `style(web): impeccable design init and UI polish`
+- [x] **Step 3: Commit** — `style(web): impeccable design init and UI polish`
 
 ---
 
@@ -157,8 +157,8 @@ def test_health_returns_ok():
 - Modify: `README.md` — GitHub URL, Superpowers workflow, env setup
 - Create: `docs/superpowers/README.md`
 
-- [ ] **Step 1: Document dev workflow**
-- [ ] **Step 2: Commit** — `docs: superpowers workflow and setup guide`
+- [x] **Step 1: Document dev workflow**
+- [x] **Step 2: Commit** — `docs: superpowers workflow and setup guide`
 
 ---
 

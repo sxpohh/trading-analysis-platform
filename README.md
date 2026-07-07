@@ -15,8 +15,8 @@
 
 | 阶段 | 目标 |
 |------|------|
-| **Phase 1** | MVP：ticker 输入 → SSE Agent 进度 → Markdown 报告（Mock / 真实 LLM） |
-| **Phase 2** | TradingAgents 深度集成、K 线图表（lightweight-charts）、历史报告 |
+| **Phase 1** | MVP：ticker 输入 → SSE Agent 进度 → Markdown 报告（Mock / 真实 LLM） ✅ |
+| **Phase 2** | React Router、分析历史、K 线图表（lightweight-charts）、自选股 |
 | **Phase 3** | 用户账户、订阅计费、报告分享 |
 | **Phase 4** | 多 ticker 对比、自定义 Agent 配置、移动端适配 |
 
@@ -58,7 +58,9 @@ npm install
 npm run dev
 ```
 
-浏览器访问 http://localhost:5173 ，Vite 已将 `/api` 代理至 **:8001**（避免与占用 8000 的其他服务冲突）。
+浏览器访问 **http://localhost:5173**（前端），Vite 已将 `/api` 代理至 **:8001**。
+
+> **打不开页面？** 先确认 `npm run dev` 在运行；`:8001` 是 API 不是网站。`npm run dev` 会自动打开浏览器。
 
 ### 3. Docker（可选）
 
@@ -95,6 +97,8 @@ QUICK_THINK_MODEL=deepseek-chat
 | GET | `/health` | 健康检查 |
 | POST | `/analyze` | 提交分析 `{ticker, date}` → `job_id` |
 | GET | `/stream/{job_id}` | SSE Agent 事件流 |
+| GET | `/jobs` | 分析历史列表（可选 `?ticker=`） |
+| GET | `/jobs/{job_id}` | 单条任务摘要 |
 | GET | `/reports/{job_id}` | 获取 Markdown 报告 |
 
 ## 技术栈
