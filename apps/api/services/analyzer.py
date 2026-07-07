@@ -67,7 +67,9 @@ def _mock_report(ticker: str, date: str, preset: str = DEFAULT_PRESET) -> dict:
 ---
 *Powered by TradingAgents · 仅供研究，不构成投资建议*
 """
-    return {
+    from services.section_highlights import build_highlights
+
+    payload = {
         "status": "completed",
         "meta": {
             "ticker": ticker,
@@ -94,11 +96,33 @@ def _mock_report(ticker: str, date: str, preset: str = DEFAULT_PRESET) -> dict:
         "sections": {
             "market": {"title": "市场分析", "markdown": "演示数据"},
             "sentiment": {"title": "情绪分析", "markdown": "演示数据"},
-            "news": {"title": "新闻分析", "markdown": "演示数据"},
-            "fundamentals": {"title": "基本面分析", "markdown": "演示数据"},
+            "news": {
+                "title": "新闻分析",
+                "markdown": (
+                    "### 近期要闻\n\n"
+                    "- **2026-07-05** 公司发布中期业绩预增公告，净利润同比增约 18%\n"
+                    "- **2026-07-03** 行业政策出台，补贴延续至年底\n"
+                    "- **2026-06-28** 机构调研密集，关注产能扩张节奏\n"
+                    "- **2026-06-20** 海外市场拓展取得新订单（略）"
+                ),
+            },
+            "fundamentals": {
+                "title": "基本面分析",
+                "markdown": (
+                    "### 核心指标\n\n"
+                    "- 市盈率：28.5\n"
+                    "- 市净率：3.2\n"
+                    "- 营收同比增长：+12.4%\n"
+                    "- ROE：15.8%\n"
+                    "- 总市值：约 3200 亿元\n\n"
+                    "以上为演示数据，真实分析将接入财报与行情源。"
+                ),
+            },
         },
         "exports": {"markdown": markdown},
     }
+    payload["highlights"] = build_highlights(payload["sections"])
+    return payload
 
 
 def _mock_events(ticker: str, preset: str = DEFAULT_PRESET) -> list[dict]:

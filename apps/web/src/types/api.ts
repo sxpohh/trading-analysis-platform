@@ -72,6 +72,24 @@ export type ReportInsights = {
   evidence?: EvidenceItem[]
 }
 
+export type NewsHighlight = {
+  date?: string
+  title: string
+  summary?: string
+}
+
+export type FundamentalsMetric = {
+  key: string
+  label: string
+  value?: string | null
+  available: boolean
+}
+
+export type ReportHighlights = {
+  news?: NewsHighlight[]
+  fundamentals?: FundamentalsMetric[]
+}
+
 export type UserVerdict = {
   job_id: string
   verdict: string
@@ -85,6 +103,7 @@ export type ReportData = {
   meta?: ReportMeta
   decision?: TradeDecision | null
   insights?: ReportInsights | null
+  highlights?: ReportHighlights | null
   sections?: Record<string, ReportSection>
   exports?: { markdown?: string }
 }

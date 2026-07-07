@@ -3,8 +3,10 @@ import { CostPanel } from './CostPanel'
 import { DebateTimeline } from './DebateTimeline'
 import { DecisionTrajectory } from './DecisionTrajectory'
 import { EvidenceCards } from './EvidenceCards'
+import { FundamentalsMetricsCard } from './FundamentalsMetricsCard'
 import { HeroDecision } from './HeroDecision'
 import { MarketChartPanel } from './MarketChartPanel'
+import { NewsSummaryCards } from './NewsSummaryCards'
 import { PriceContext } from './PriceContext'
 import { VerdictBar } from './VerdictBar'
 import type { ReportData, ReportMeta, ReportTab, UserVerdict } from '../types/api'
@@ -72,6 +74,7 @@ export function ReportViewer({
   const sections = data?.sections ?? {}
   const decision = data?.decision
   const insights = data?.insights
+  const highlights = data?.highlights
   const analysisDate = tradeDate ?? meta?.date ?? null
   const isLive = meta?.mode === 'live'
 
@@ -200,10 +203,16 @@ export function ReportViewer({
                   <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('sentiment')) }} />
                 )}
                 {tab === 'news' && (
-                  <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('news')) }} />
+                  <>
+                    <NewsSummaryCards items={highlights?.news ?? []} />
+                    <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('news')) }} />
+                  </>
                 )}
                 {tab === 'fundamentals' && (
-                  <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('fundamentals')) }} />
+                  <>
+                    <FundamentalsMetricsCard metrics={highlights?.fundamentals ?? []} />
+                    <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('fundamentals')) }} />
+                  </>
                 )}
                 {tab === 'debate' && (
                   <DebateTimeline

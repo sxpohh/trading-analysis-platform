@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from services.report_insights import build_insights
+from services.section_highlights import build_highlights
 
 
 def build_report_payload(
@@ -71,6 +72,7 @@ def build_report_payload(
         }
 
     insights = build_insights(sections, decision)
+    highlights = build_highlights(sections)
 
     return {
         "job_id": job_id,
@@ -79,6 +81,7 @@ def build_report_payload(
         "decision": decision,
         "sections": sections,
         "insights": insights,
+        "highlights": highlights,
         "exports": {"markdown": markdown},
     }
 

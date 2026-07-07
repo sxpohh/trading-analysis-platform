@@ -62,3 +62,22 @@ def test_ticker_timeline(api_client):
     assert first["signal"] == "BUY"
     assert first["verdict"] == "adopt"
     assert first["preset"] == "deep"
+
+
+def test_mock_report_has_section_highlights(monkeypatch):
+    import asyncio
+
+    from services.analyzer import analyzer_service
+
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    job = analyzer_service.create_job("hl-job", "AAPL", "2026-07-04", "standard")
+    asyncio.run(analyzer_service.run_analysis(job))
+
+    highlights = job.report.get("highlights", {})
+    assert len(highlights.get("news", [])) == 3
+    assert highlights["news"][0]["date"] == "2026-07-05"
+    pe = next(m for m in highlights["fundamentals"] if m["key"] == "pe")
+    assert pe["available"] is True
+    assert pe["value"] == "28.5"
