@@ -50,7 +50,7 @@ export function AppLayout() {
           <SidebarInset className="bg-background">
             <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 bg-background px-4 md:px-6">
               <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground md:hidden" />
-              <h1 className="truncate text-sm font-bold text-foreground">{title}</h1>
+              <p className="truncate text-sm font-bold text-foreground">{title}</p>
               <div className="ml-auto">
                 <ThemeToggle />
               </div>

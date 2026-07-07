@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 import re
@@ -9,6 +10,7 @@ import time
 from collections import defaultdict, deque
 from threading import Lock
 
+from fastapi import HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -154,3 +156,36 @@ def reset_rate_limit_state() -> None:
     """Test helper."""
     with _rate_lock:
         _rate_buckets.clear()
+
+
+def derive_owner_key(api_key: str) -> str:
+    """Stable owner id from API key (stored on resources, never the raw key)."""
+    digest = hashlib.sha256(api_key.encode("utf-8")).hexdigest()
+    return f"key:{digest[:32]}"
+
+
+def owner_key_from_request(request: Request) -> str | None:
+    """Owner key for the authenticated caller, or None when auth is disabled."""
+    configured = get_configured_api_key()
+    if configured is None:
+        return None
+    provided = request.headers.get("x-api-key", "").strip()
+    if provided != configured:
+        return None
+    return derive_owner_key(provided)
+
+
+def creation_owner_key(request: Request) -> str | None:
+    """Owner key to persist on new resources (only when API_KEY is configured)."""
+    return owner_key_from_request(request)
+
+
+def check_resource_access(request: Request, resource_owner_key: str | None) -> None:
+    """Deny cross-owner access when a resource has an owner_key and API_KEY is set."""
+    if not resource_owner_key:
+        return
+    if get_configured_api_key() is None:
+        return
+    caller = owner_key_from_request(request)
+    if caller != resource_owner_key:
+        raise HTTPException(status_code=403, detail="Access denied")

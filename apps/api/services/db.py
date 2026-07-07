@@ -46,6 +46,7 @@ def init_db() -> None:
         )
         _ensure_jobs_batch_column(conn)
         _ensure_jobs_preset_column(conn)
+        _ensure_jobs_owner_key_column(conn)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS user_verdicts (
@@ -87,6 +88,7 @@ def init_db() -> None:
             """
         )
         _ensure_share_links_lifecycle(conn)
+        _ensure_backtests_owner_key_column(conn)
         conn.commit()
 
 
@@ -100,6 +102,18 @@ def _ensure_jobs_preset_column(conn: sqlite3.Connection) -> None:
     cols = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
     if "preset" not in cols:
         conn.execute("ALTER TABLE jobs ADD COLUMN preset TEXT NOT NULL DEFAULT 'standard'")
+
+
+def _ensure_jobs_owner_key_column(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+    if "owner_key" not in cols:
+        conn.execute("ALTER TABLE jobs ADD COLUMN owner_key TEXT")
+
+
+def _ensure_backtests_owner_key_column(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(backtests)")}
+    if "owner_key" not in cols:
+        conn.execute("ALTER TABLE backtests ADD COLUMN owner_key TEXT")
 
 
 def _ensure_share_links_lifecycle(conn: sqlite3.Connection) -> None:
@@ -125,14 +139,21 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def insert_job(job_id: str, ticker: str, trade_date: str, mode: str, preset: str = "standard") -> None:
+def insert_job(
+    job_id: str,
+    ticker: str,
+    trade_date: str,
+    mode: str,
+    preset: str = "standard",
+    owner_key: str | None = None,
+) -> None:
     with sqlite3.connect(_DB_PATH) as conn:
         conn.execute(
             """
-            INSERT INTO jobs (id, ticker, trade_date, status, mode, preset, created_at)
-            VALUES (?, ?, ?, 'pending', ?, ?, ?)
+            INSERT INTO jobs (id, ticker, trade_date, status, mode, preset, owner_key, created_at)
+            VALUES (?, ?, ?, 'pending', ?, ?, ?, ?)
             """,
-            (job_id, ticker, trade_date, mode, preset, _now_iso()),
+            (job_id, ticker, trade_date, mode, preset, owner_key, _now_iso()),
         )
         conn.commit()
 
@@ -456,13 +477,14 @@ def insert_backtest(
     end_date: str,
     frequency: str,
     dry_run: bool,
+    owner_key: str | None = None,
 ) -> None:
     with sqlite3.connect(_DB_PATH) as conn:
         conn.execute(
             """
             INSERT INTO backtests (
-                id, tickers_json, start_date, end_date, frequency, dry_run, status, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+                id, tickers_json, start_date, end_date, frequency, dry_run, status, owner_key, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
             """,
             (
                 backtest_id,
@@ -471,6 +493,7 @@ def insert_backtest(
                 end_date,
                 frequency,
                 1 if dry_run else 0,
+                owner_key,
                 _now_iso(),
             ),
         )

@@ -9,13 +9,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from services.analyzer import analyzer_service
-from services.api_security import SecurityMiddleware
+from services.api_security import SecurityMiddleware, check_resource_access, creation_owner_key
 from services.llm_config import get_analysis_mode, has_llm_key
 from services.market import fetch_market
 from services.presets import DEFAULT_PRESET, normalize_preset
@@ -110,7 +110,7 @@ async def health():
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
-async def analyze(req: AnalyzeRequest):
+async def analyze(req: AnalyzeRequest, request: Request):
     try:
         ticker = normalize_ticker(req.ticker)
         date = normalize_trade_date(req.date)
@@ -119,7 +119,8 @@ async def analyze(req: AnalyzeRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     job_id = str(uuid.uuid4())
-    job = analyzer_service.create_job(job_id, ticker, date, preset)
+    owner = creation_owner_key(request)
+    job = analyzer_service.create_job(job_id, ticker, date, preset, owner_key=owner)
     await job_queue.enqueue(analyzer_service, job)
     return AnalyzeResponse(
         job_id=job_id, ticker=job.ticker, date=job.date, mode=job.mode, preset=job.preset
@@ -127,7 +128,7 @@ async def analyze(req: AnalyzeRequest):
 
 
 @app.post("/analyze/batch")
-async def analyze_batch(req: BatchAnalyzeRequest):
+async def analyze_batch(req: BatchAnalyzeRequest, request: Request):
     try:
         date = normalize_trade_date(req.date)
     except ValueError as exc:
@@ -136,6 +137,7 @@ async def analyze_batch(req: BatchAnalyzeRequest):
     batch_id = new_batch_id()
     jobs = []
     seen: set[str] = set()
+    owner = creation_owner_key(request)
     for raw in req.tickers:
         try:
             ticker = normalize_ticker(raw)
@@ -145,7 +147,7 @@ async def analyze_batch(req: BatchAnalyzeRequest):
             continue
         seen.add(ticker)
         job_id = str(uuid.uuid4())
-        jobs.append(analyzer_service.create_job(job_id, ticker, date, DEFAULT_PRESET))
+        jobs.append(analyzer_service.create_job(job_id, ticker, date, DEFAULT_PRESET, owner_key=owner))
 
     if not jobs:
         raise HTTPException(status_code=422, detail="无有效 ticker")
@@ -179,7 +181,14 @@ async def get_batch(batch_id: str):
 
 
 @app.get("/stream/{job_id}")
-async def stream(job_id: str):
+async def stream(job_id: str, request: Request):
+    from services import db as job_db
+
+    row = job_db.get_job_row(job_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Job not found")
+    check_resource_access(request, row.get("owner_key"))
+
     job = analyzer_service.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -299,12 +308,13 @@ async def list_jobs(limit: int = 20, ticker: str | None = None):
 
 
 @app.get("/jobs/{job_id}")
-async def get_job(job_id: str):
+async def get_job(job_id: str, request: Request):
     from services import db as job_db
 
     row = job_db.get_job_row(job_id)
     if not row:
         raise HTTPException(status_code=404, detail="Job not found")
+    check_resource_access(request, row.get("owner_key"))
     signal = None
     if row.get("report"):
         signal = (row["report"].get("decision") or {}).get("signal")
@@ -322,8 +332,13 @@ async def get_job(job_id: str):
 
 
 @app.get("/reports/{job_id}/verdict")
-async def get_report_verdict(job_id: str):
+async def get_report_verdict(job_id: str, request: Request):
     from services import db as job_db
+
+    row = job_db.get_job_row(job_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Job not found")
+    check_resource_access(request, row.get("owner_key"))
 
     job = analyzer_service.get_job(job_id)
     if not job:
@@ -333,8 +348,13 @@ async def get_report_verdict(job_id: str):
 
 
 @app.post("/reports/{job_id}/verdict")
-async def set_report_verdict(job_id: str, req: VerdictRequest):
+async def set_report_verdict(job_id: str, req: VerdictRequest, request: Request):
     from services import db as job_db
+
+    row = job_db.get_job_row(job_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Job not found")
+    check_resource_access(request, row.get("owner_key"))
 
     job = analyzer_service.get_job(job_id)
     if not job:
@@ -349,8 +369,13 @@ async def set_report_verdict(job_id: str, req: VerdictRequest):
 
 
 @app.get("/reports/{job_id}")
-async def get_report(job_id: str):
+async def get_report(job_id: str, request: Request):
     from services import db as job_db
+
+    row = job_db.get_job_row(job_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Job not found")
+    check_resource_access(request, row.get("owner_key"))
 
     job = analyzer_service.get_job(job_id)
     if not job:
@@ -369,13 +394,15 @@ async def get_report(job_id: str):
 
 
 @app.post("/backtests")
-async def create_backtest(req: BacktestRequest):
+async def create_backtest(req: BacktestRequest, request: Request):
     from services import db as job_db
     from services.backtest_runner import backtest_supported
-    from services.backtest_service import execute_backtest_job
+    from services.backtest_service import backtest_pool_has_capacity, execute_backtest_job
 
     if not backtest_supported():
         raise HTTPException(status_code=503, detail="回测模块不可用")
+    if not backtest_pool_has_capacity():
+        raise HTTPException(status_code=429, detail="Backtest pool at capacity")
     if req.frequency not in VALID_FREQUENCIES:
         raise HTTPException(status_code=422, detail="frequency 须为 weekly 或 daily")
     if not req.dry_run and not has_llm_key():
@@ -389,6 +416,7 @@ async def create_backtest(req: BacktestRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     backtest_id = str(uuid.uuid4())
+    owner = creation_owner_key(request)
     job_db.insert_backtest(
         backtest_id,
         tickers,
@@ -396,6 +424,7 @@ async def create_backtest(req: BacktestRequest):
         end,
         req.frequency,
         req.dry_run,
+        owner_key=owner,
     )
     asyncio.create_task(
         execute_backtest_job(backtest_id, tickers, start, end, req.frequency, req.dry_run)
@@ -419,12 +448,13 @@ async def list_backtests(limit: int = 20):
 
 
 @app.get("/backtests/{backtest_id}")
-async def get_backtest(backtest_id: str):
+async def get_backtest(backtest_id: str, request: Request):
     from services import db as job_db
 
     row = job_db.get_backtest_row(backtest_id)
     if not row:
         raise HTTPException(status_code=404, detail="Backtest not found")
+    check_resource_access(request, row.get("owner_key"))
     return {
         "id": row["id"],
         "tickers": row["tickers"],
@@ -442,8 +472,14 @@ async def get_backtest(backtest_id: str):
 
 
 @app.post("/reports/{job_id}/share")
-async def create_report_share(job_id: str):
+async def create_report_share(job_id: str, request: Request):
+    from services import db as job_db
     from services.share_service import create_share_link
+
+    row = job_db.get_job_row(job_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Job not found")
+    check_resource_access(request, row.get("owner_key"))
 
     job = analyzer_service.get_job(job_id)
     if not job:
@@ -455,9 +491,14 @@ async def create_report_share(job_id: str):
 
 
 @app.post("/backtests/{backtest_id}/share")
-async def create_backtest_share(backtest_id: str):
+async def create_backtest_share(backtest_id: str, request: Request):
+    from services import db as job_db
     from services.share_service import create_share_link
 
+    row = job_db.get_backtest_row(backtest_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Backtest not found")
+    check_resource_access(request, row.get("owner_key"))
     try:
         return create_share_link("backtest", backtest_id)
     except ValueError as exc:

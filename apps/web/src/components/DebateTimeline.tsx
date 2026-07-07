@@ -39,8 +39,12 @@ export function DebateTimeline({ investment, risk }: DebateTimelineProps) {
         <div className="space-y-3">
           <h3 className="text-sm font-bold">多空辩论</h3>
           <div className="grid gap-3">
-            {investmentBubbles.map((bubble) => (
-              <DebateBubble key={bubble.role} role={bubble.role} text={bubble.text} />
+            {investmentBubbles.map((bubble, index) => (
+              <DebateBubble
+                key={`investment-${bubble.role}-${index}`}
+                role={bubble.role}
+                text={bubble.text}
+              />
             ))}
           </div>
         </div>
@@ -49,8 +53,12 @@ export function DebateTimeline({ investment, risk }: DebateTimelineProps) {
         <div className="space-y-3">
           <h3 className="text-sm font-bold">风控辩论</h3>
           <div className="grid gap-3">
-            {riskBubbles.map((bubble) => (
-              <DebateBubble key={bubble.role} role={bubble.role} text={bubble.text} />
+            {riskBubbles.map((bubble, index) => (
+              <DebateBubble
+                key={`risk-${bubble.role}-${index}`}
+                role={bubble.role}
+                text={bubble.text}
+              />
             ))}
           </div>
         </div>

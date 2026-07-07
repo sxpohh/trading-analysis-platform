@@ -42,7 +42,7 @@ export function VerdictBar({ initial, onSave }: VerdictBarProps) {
     <Card size="sm">
       <CardHeader>
         <CardTitle className="text-sm">你的判断</CardTitle>
-        <CardDescription>记录你是否采纳本报告，便于日后复盘（仅存本地）。</CardDescription>
+        <CardDescription>记录你是否采纳本报告，已同步至服务端，便于日后复盘。</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <RadioGroup value={selected} onValueChange={setSelected} className="grid grid-cols-3 gap-2">

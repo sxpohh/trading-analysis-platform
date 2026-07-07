@@ -222,7 +222,14 @@ class AnalyzerService:
     def __init__(self) -> None:
         self._jobs: dict[str, AnalysisJob] = {}
 
-    def create_job(self, job_id: str, ticker: str, date: str, preset: str = DEFAULT_PRESET) -> AnalysisJob:
+    def create_job(
+        self,
+        job_id: str,
+        ticker: str,
+        date: str,
+        preset: str = DEFAULT_PRESET,
+        owner_key: str | None = None,
+    ) -> AnalysisJob:
         preset = normalize_preset(preset)
         job = AnalysisJob(
             job_id=job_id,
@@ -232,7 +239,7 @@ class AnalyzerService:
             preset=preset,
         )
         self._jobs[job_id] = job
-        job_db.insert_job(job_id, job.ticker, job.date, job.mode, job.preset)
+        job_db.insert_job(job_id, job.ticker, job.date, job.mode, job.preset, owner_key)
         return job
 
     def get_job(self, job_id: str) -> AnalysisJob | None:

@@ -17,7 +17,7 @@ export function MobileNav() {
             key={item.to}
             to={item.to}
             className={cn(
-              'flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-[0.625rem] transition-colors',
+              'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[0.625rem] transition-colors',
               item.cta
                 ? 'text-black'
                 : active

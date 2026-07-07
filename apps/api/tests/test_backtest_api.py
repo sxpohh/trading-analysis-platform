@@ -1,5 +1,7 @@
 """Backtest API endpoints."""
 
+from services.backtest_service import reset_backtest_pool
+
 
 def test_create_backtest_returns_id(api_client, monkeypatch):
     from services import db as job_db
@@ -81,3 +83,22 @@ def test_backtest_rejects_invalid_frequency(api_client, monkeypatch):
         },
     )
     assert r.status_code == 422
+
+
+def test_backtest_pool_returns_429_when_full(api_client, monkeypatch):
+    import services.backtest_service as bs
+
+    reset_backtest_pool()
+    monkeypatch.setenv("BACKTEST_MAX_CONCURRENT", "1")
+    bs._active_backtests = 1
+
+    payload = {
+        "tickers": ["AAPL"],
+        "start_date": "2026-06-01",
+        "end_date": "2026-06-15",
+        "dry_run": True,
+    }
+    r = api_client.post("/backtests", json=payload)
+    assert r.status_code == 429
+
+    reset_backtest_pool()
