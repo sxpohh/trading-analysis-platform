@@ -36,6 +36,7 @@ function pageTitle(pathname: string): string {
 }
 
 function mainMaxWidth(pathname: string): string {
+  if (pathname === '/') return 'max-w-none'
   if (pathname.startsWith('/report/') || pathname.startsWith('/run/')) {
     return 'max-w-3xl'
   }
@@ -97,7 +98,8 @@ export function AppLayout() {
           <main
             id="main-content"
             className={cn(
-              'mx-auto flex w-full flex-1 flex-col gap-4 p-4 pb-20 xl:px-6 xl:pb-10',
+              'mx-auto flex w-full flex-1 flex-col',
+              isHome ? 'gap-0 p-0 pb-20 xl:pb-10' : 'gap-4 p-4 pb-20 xl:px-6 xl:pb-10',
               maxWidth,
             )}
           >

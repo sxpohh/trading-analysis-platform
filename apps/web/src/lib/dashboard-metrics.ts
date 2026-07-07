@@ -1,5 +1,12 @@
 import type { DashboardRecentJob, DashboardResponse } from '@/types/api'
 
+export const EMPTY_DASHBOARD: DashboardResponse = {
+  active_jobs: [],
+  recent_jobs: [],
+  watchlist: [],
+  queue: { total_active: 0, queued: 0, running: 0 },
+}
+
 export type DashboardMetrics = {
   activeCount: number
   recentCount: number

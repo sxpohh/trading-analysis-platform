@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Toaster } from '@/components/ui/sonner'
 import { AppLayout } from './layouts/AppLayout'
 import { BacktestsPage } from './pages/BacktestsPage'
 import { ComparePage } from './pages/ComparePage'
@@ -28,6 +29,7 @@ function App() {
           <Route path="backtests/:backtestId" element={<BacktestsPage />} />
         </Route>
       </Routes>
+      <Toaster />
     </BrowserRouter>
   )
 }
