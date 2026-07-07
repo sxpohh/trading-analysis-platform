@@ -122,6 +122,8 @@ export function ReportViewer({
             markdown={report}
             data={data}
             verdict={verdict}
+            investmentDebate={sections.investment_debate}
+            riskDebate={sections.risk_debate}
           />
           {!readOnly && <ShareLinkButton resourceType="report" resourceId={jobId} />}
           <button
