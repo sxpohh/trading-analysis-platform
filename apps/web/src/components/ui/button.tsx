@@ -11,16 +11,16 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground hover:bg-[#1db954] hover:scale-[1.02]",
         outline:
-          "border-[#7c7c7c] bg-transparent text-foreground hover:border-foreground hover:bg-[#1f1f1f]",
+          "border-ring bg-transparent text-foreground hover:border-foreground hover:bg-secondary",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[#282828]",
+          "bg-secondary text-secondary-foreground hover:bg-popover",
         ghost:
-          "bg-transparent text-muted-foreground hover:bg-[#1f1f1f] hover:text-foreground",
+          "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground",
         destructive:
           "bg-destructive/15 text-destructive hover:bg-destructive/25",
-        link: "normal-case tracking-normal text-[#b3b3b3] underline-offset-4 hover:text-white hover:underline font-bold",
+        link: "normal-case tracking-normal text-muted-foreground underline-offset-4 hover:text-foreground hover:underline font-bold",
         pill:
-          "bg-[#1f1f1f] text-foreground hover:bg-[#282828] normal-case tracking-[0.08em] font-bold",
+          "bg-secondary text-foreground hover:bg-popover normal-case tracking-[0.08em] font-bold",
         play:
           "rounded-full bg-primary text-primary-foreground hover:bg-[#1db954] hover:scale-105 shadow-[0_8px_24px_rgba(0,0,0,0.5)] normal-case tracking-normal",
       },

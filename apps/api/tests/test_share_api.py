@@ -26,6 +26,28 @@ def test_create_and_resolve_report_share(api_client):
     assert body["report"]
 
 
+def test_share_strips_memory_context(api_client):
+    from services import db as job_db
+    from services.analyzer import analyzer_service
+
+    job = analyzer_service.create_job("mem-share-job", "AAPL", "2026-07-04")
+    job_db.update_job(
+        job.job_id,
+        status="completed",
+        report={
+            "status": "completed",
+            "meta": {"ticker": "AAPL", "date": "2026-07-04"},
+            "decision": {"signal": "HOLD"},
+            "exports": {"markdown": "# mem"},
+            "memory_context": {"matches": [{"text": "secret internal"}]},
+        },
+    )
+
+    token = api_client.post(f"/reports/{job.job_id}/share").json()["token"]
+    body = api_client.get(f"/share/{token}").json()
+    assert "memory_context" not in (body.get("data") or {})
+
+
 def test_share_rejects_incomplete_report(api_client):
     from services.analyzer import analyzer_service
 

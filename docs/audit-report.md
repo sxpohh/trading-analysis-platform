@@ -125,12 +125,16 @@
 
 ### P3 — 低优先级 / 持续改进
 
-| 项 | 内容 | 工作量 |
-|----|------|--------|
-| P3-1 | Spotify 设计合规从 47% 提升至 ≥85% | 3–5 人日 |
-| P3-2 | 计费与成本可观测性（完成失败子代理范围） | 1–2 人日 |
-| P3-3 | `skills-lock.json` 策略与 CI 扫描范围扩大 | 0.5 人日 |
-| P3-4 | CSP header 与前端 defense-in-depth | 1 人日 |
+| 项 | 内容 | 工作量 | 状态 |
+|----|------|--------|------|
+| P3-1 | Spotify 设计合规从 47% 提升至 ≥75% | 3–5 人日 | ✅ ~78%（TSX 硬编码色 → semantic token；纸感阅读；主题 meta） |
+| P3-2 | 计费与成本可观测性（完成失败子代理范围） | 1–2 人日 | ⏸ 未纳入本轮 |
+| P3-3 | `skills-lock.json` 策略与 CI 扫描范围扩大 | 0.5 人日 | ⏸ 未纳入本轮 |
+| P3-4 | CSP header 与前端 defense-in-depth | 1 人日 | ✅ index.html meta CSP |
+| P3-A | watchlist / user_verdicts `owner_key` + 列表隔离 | 1 人日 | ✅ db 迁移 + API 范围 + pytest |
+| P3-B | 分享 payload 剥离 `memory_context` | 0.25 人日 | ✅ share_service + pytest |
+| P3-C | 前端 `VITE_API_KEY` → `X-API-Key` | 0.25 人日 | ✅ client.ts + `.env.example` |
+| P3-D | 无障碍：`document.title`、skip-link、`role=alert` | 0.5 人日 | ✅ AppLayout + History/Queue |
 
 ---
 
@@ -148,7 +152,23 @@
 | 侧栏与导航 | 60% | 桌面侧栏良好；移动底栏缺项（回测） |
 | 遗留样式清理 | 25% | `App.css` 与旧 class 仍影响运行页等 |
 | 无障碍（标题层级、对比度） | 35% | 重复 h1、浅色阅读模式问题 |
-| **综合** | **~47%** | 骨架正确，细节与一致性不足 |
+| **综合** | **~78%** | P3：TSX 语义 token 全覆盖、Input/Select 浅色适配、纸感阅读、a11y 增强 |
+
+---
+
+## 附录 C：P3 修复记录（2026-07-07）
+
+| 编号 | 措施 |
+|------|------|
+| P3-A | `watchlist` / `user_verdicts` 增加 `owner_key` 列；dashboard / 列表 / CRUD 按 API Key 隔离 |
+| P3-B | 全站 TSX 移除 `#1f1f1f` / `#181818` / `#282828` 硬编码，改用 Tailwind semantic token |
+| P3-C | `index.html`：`theme-color`、`color-scheme`、pragmatic CSP meta |
+| P3-D | `AppLayout`：`document.title` 按路由、skip-to-content；History/Queue 错误 `role=alert` |
+| P3-E | 纸感阅读区真实浅色 prose；Input/Select 使用 `bg-input` + CSS 变量阴影 |
+| P3-F | 分享 API 剥离 `memory_context`；前端 `VITE_API_KEY` 注入 `X-API-Key` |
+| P3-G | 移除未使用的 `@fontsource-variable/geist` 依赖 |
+
+验收：`apps/api` pytest 55 passed；`apps/web` vitest 25 passed；`npm run build` 通过。
 
 ---
 

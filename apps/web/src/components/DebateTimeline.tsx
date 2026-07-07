@@ -8,11 +8,11 @@ type DebateTimelineProps = {
   risk?: ReportSection
 }
 
-const DEBATE_BORDER = 'border-l-[#4d4d4d] bg-[#181818]'
+const DEBATE_BORDER = 'border-l-border bg-card'
 
 function DebateBubble({ role, text }: { role: string; text: string }) {
   return (
-    <Card size="sm" className={cn('border-l-4 hover:bg-[#282828]', DEBATE_BORDER)}>
+    <Card size="sm" className={cn('border-l-4 hover:bg-popover', DEBATE_BORDER)}>
       <CardHeader className="pb-1">
         <CardTitle className="text-xs font-bold">{role}</CardTitle>
       </CardHeader>

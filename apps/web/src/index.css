@@ -223,7 +223,7 @@ textarea {
   }
   .spotify-elevated-hover:hover {
     box-shadow: var(--spotify-shadow-medium);
-    background-color: #282828;
+    background-color: var(--popover);
   }
   .spotify-inset {
     box-shadow: var(--spotify-inset-border);
@@ -232,19 +232,19 @@ textarea {
     @apply text-[0.875rem] font-bold uppercase tracking-[0.1em];
   }
   .spotify-link {
-    @apply text-[#b3b3b3] underline-offset-4 hover:text-white hover:underline;
+    @apply text-muted-foreground underline-offset-4 hover:text-foreground hover:underline;
   }
   .spotify-panel {
-    @apply overflow-hidden rounded-lg bg-[#181818] shadow-[0_8px_8px_rgba(0,0,0,0.3)];
+    @apply overflow-hidden rounded-lg bg-card shadow-[0_8px_8px_rgba(0,0,0,0.3)];
   }
   .spotify-list-item {
-    @apply rounded-lg bg-[#181818] px-3 py-2 shadow-[0_8px_8px_rgba(0,0,0,0.3)] transition-colors hover:bg-[#282828];
+    @apply rounded-lg bg-card px-3 py-2 shadow-[0_8px_8px_rgba(0,0,0,0.3)] transition-colors hover:bg-popover;
   }
   .spotify-list-item-active {
-    @apply bg-[#282828] ring-1 ring-[#7c7c7c];
+    @apply bg-popover ring-1 ring-ring;
   }
   .spotify-table thead tr {
-    @apply border-b border-[#282828] text-left text-muted-foreground;
+    @apply border-b border-border text-left text-muted-foreground;
   }
   .spotify-table th {
     @apply px-3 py-2 font-bold;
@@ -253,6 +253,6 @@ textarea {
     @apply px-3 py-2;
   }
   .spotify-table tbody tr {
-    @apply border-b border-[#282828] last:border-0;
+    @apply border-b border-border last:border-0;
   }
 }

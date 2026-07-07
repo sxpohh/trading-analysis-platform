@@ -18,6 +18,22 @@ import type {
 } from '../types/api'
 
 const API_BASE = '/api'
+const API_KEY = (import.meta.env.VITE_API_KEY as string | undefined)?.trim() ?? ''
+
+function apiHeaders(extra: Record<string, string> = {}): HeadersInit {
+  const headers: Record<string, string> = { ...extra }
+  if (API_KEY) headers['X-API-Key'] = API_KEY
+  return headers
+}
+
+function apiInit(init: RequestInit = {}): RequestInit {
+  const headers = apiHeaders(
+    init.headers instanceof Headers
+      ? Object.fromEntries(init.headers.entries())
+      : (init.headers as Record<string, string> | undefined) ?? {},
+  )
+  return { ...init, headers }
+}
 
 /** SSE 自定义 event 类型（须与后端 event.get("type") 一致） */
 const SSE_EVENT_TYPES = [
@@ -72,17 +88,17 @@ export async function startAnalysis(
   date: string,
   preset: string = 'standard',
 ): Promise<AnalyzeResponse> {
-  const res = await fetch(`${API_BASE}/analyze`, {
+  const res = await fetch(`${API_BASE}/analyze`, apiInit({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ticker, date, preset }),
-  })
+  }))
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
 export async function fetchReport(jobId: string): Promise<ReportResponse> {
-  const res = await fetch(`${API_BASE}/reports/${jobId}`)
+  const res = await fetch(`${API_BASE}/reports/${jobId}`, apiInit())
   if (!res.ok) throw new Error(`获取报告失败: ${res.status}`)
   return res.json()
 }
@@ -91,13 +107,13 @@ export async function fetchJobs(ticker?: string): Promise<JobsResponse> {
   const params = new URLSearchParams()
   if (ticker?.trim()) params.set('ticker', ticker.trim().toUpperCase())
   const qs = params.toString()
-  const res = await fetch(`${API_BASE}/jobs${qs ? `?${qs}` : ''}`)
+  const res = await fetch(`${API_BASE}/jobs${qs ? `?${qs}` : ''}`, apiInit())
   if (!res.ok) throw new Error(`获取历史失败: ${res.status}`)
   return res.json()
 }
 
 export async function fetchJob(jobId: string): Promise<JobSummary> {
-  const res = await fetch(`${API_BASE}/jobs/${jobId}`)
+  const res = await fetch(`${API_BASE}/jobs/${jobId}`, apiInit())
   if (!res.ok) throw new Error(`获取任务失败: ${res.status}`)
   return res.json()
 }
@@ -112,24 +128,24 @@ export async function fetchMarket(ticker: string, date?: string): Promise<Market
 }
 
 export async function fetchWatchlist(): Promise<WatchlistResponse> {
-  const res = await fetch(`${API_BASE}/watchlist`)
+  const res = await fetch(`${API_BASE}/watchlist`, apiInit())
   if (!res.ok) throw new Error(`获取自选股失败: ${res.status}`)
   return res.json()
 }
 
 export async function addToWatchlist(ticker: string, note = ''): Promise<void> {
-  const res = await fetch(`${API_BASE}/watchlist`, {
+  const res = await fetch(`${API_BASE}/watchlist`, apiInit({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ticker, note }),
-  })
+  }))
   if (!res.ok) throw new Error(await parseError(res))
 }
 
 export async function removeFromWatchlist(ticker: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/watchlist/${encodeURIComponent(ticker)}`, {
+  const res = await fetch(`${API_BASE}/watchlist/${encodeURIComponent(ticker)}`, apiInit({
     method: 'DELETE',
-  })
+  }))
   if (!res.ok) throw new Error(await parseError(res))
 }
 
@@ -137,29 +153,29 @@ export async function startBatchAnalysis(
   tickers: string[],
   date: string,
 ): Promise<BatchAnalyzeResponse> {
-  const res = await fetch(`${API_BASE}/analyze/batch`, {
+  const res = await fetch(`${API_BASE}/analyze/batch`, apiInit({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tickers, date }),
-  })
+  }))
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
 export async function fetchTickerTimeline(ticker: string): Promise<TickerTimelineResponse> {
-  const res = await fetch(`${API_BASE}/tickers/${encodeURIComponent(ticker)}/timeline`)
+  const res = await fetch(`${API_BASE}/tickers/${encodeURIComponent(ticker)}/timeline`, apiInit())
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
 export async function fetchQueue(): Promise<QueueResponse> {
-  const res = await fetch(`${API_BASE}/queue`)
+  const res = await fetch(`${API_BASE}/queue`, apiInit())
   if (!res.ok) throw new Error(`获取队列失败: ${res.status}`)
   return res.json()
 }
 
 export async function fetchDashboard(): Promise<DashboardResponse> {
-  const res = await fetch(`${API_BASE}/dashboard`)
+  const res = await fetch(`${API_BASE}/dashboard`, apiInit())
   if (!res.ok) throw new Error(`获取工作台失败: ${res.status}`)
   return res.json()
 }
@@ -171,35 +187,35 @@ export async function createBacktest(body: {
   frequency?: string
   dry_run?: boolean
 }): Promise<CreateBacktestResponse> {
-  const res = await fetch(`${API_BASE}/backtests`, {
+  const res = await fetch(`${API_BASE}/backtests`, apiInit({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  })
+  }))
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
 export async function fetchBacktests(): Promise<BacktestsResponse> {
-  const res = await fetch(`${API_BASE}/backtests`)
+  const res = await fetch(`${API_BASE}/backtests`, apiInit())
   if (!res.ok) throw new Error(`获取回测列表失败: ${res.status}`)
   return res.json()
 }
 
 export async function fetchBacktest(id: string): Promise<BacktestDetail> {
-  const res = await fetch(`${API_BASE}/backtests/${id}`)
+  const res = await fetch(`${API_BASE}/backtests/${id}`, apiInit())
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
 export async function createReportShare(jobId: string): Promise<ShareLinkResponse> {
-  const res = await fetch(`${API_BASE}/reports/${jobId}/share`, { method: 'POST' })
+  const res = await fetch(`${API_BASE}/reports/${jobId}/share`, apiInit({ method: 'POST' }))
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
 export async function createBacktestShare(backtestId: string): Promise<ShareLinkResponse> {
-  const res = await fetch(`${API_BASE}/backtests/${backtestId}/share`, { method: 'POST' })
+  const res = await fetch(`${API_BASE}/backtests/${backtestId}/share`, apiInit({ method: 'POST' }))
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
@@ -215,11 +231,11 @@ export async function saveVerdict(
   verdict: string,
   note: string,
 ): Promise<void> {
-  const res = await fetch(`${API_BASE}/reports/${jobId}/verdict`, {
+  const res = await fetch(`${API_BASE}/reports/${jobId}/verdict`, apiInit({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ verdict, note }),
-  })
+  }))
   if (!res.ok) throw new Error(await parseError(res))
 }
 

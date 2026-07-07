@@ -25,7 +25,7 @@ const STATUS_LABEL: Record<AgentProgressProps['status'], string> = {
 
 const PHASE_CLASS: Record<string, string> = {
   completed: 'font-normal text-white',
-  running: 'bg-[#282828] font-bold text-white',
+  running: 'bg-popover font-bold text-white',
   pending: 'font-normal text-muted-foreground',
 }
 
@@ -133,13 +133,13 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
           </aside>
 
           <div className="flex flex-col gap-4">
-            <div className="relative flex h-[4.5rem] items-center justify-center rounded-lg bg-[#1f1f1f] shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+            <div className="relative flex h-[4.5rem] items-center justify-center rounded-lg bg-secondary shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
               <div className="size-11 animate-pulse rounded-full border-2 border-[#7c7c7c]/50" />
               <p className="absolute bottom-2 text-[0.7rem] text-muted-foreground">多智能体协作</p>
             </div>
 
             <div
-              className="spotify-panel flex max-h-[22.5rem] flex-col divide-y divide-[#282828]"
+              className="spotify-panel flex max-h-[22.5rem] flex-col divide-y divide-border"
               ref={logRef}
             >
               {events.length === 0 && (

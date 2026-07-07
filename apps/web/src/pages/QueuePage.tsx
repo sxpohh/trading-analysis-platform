@@ -53,7 +53,11 @@ export function QueuePage() {
       </CardHeader>
 
       <CardContent className="space-y-3">
-        {error && <p className="text-sm text-muted-foreground">{error}</p>}
+        {error && (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        )}
 
         {jobs.length === 0 && !error && (
           <p className="text-sm text-muted-foreground">
@@ -62,7 +66,7 @@ export function QueuePage() {
         )}
 
         {jobs.length > 0 && (
-          <ul className="spotify-panel divide-y divide-[#282828]">
+          <ul className="spotify-panel divide-y divide-border">
             {jobs.map((job) => (
               <li
                 key={job.id}

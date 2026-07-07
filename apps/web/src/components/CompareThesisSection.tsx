@@ -44,12 +44,12 @@ export function CompareThesisSection({
       </CardHeader>
       <CardContent>
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-3 rounded-lg bg-[#1f1f1f] p-4 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+          <div className="space-y-3 rounded-lg bg-secondary p-4 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
             <h4 className="text-sm font-bold">{leftDate}</h4>
             <ThesisBlock label="主论点" text={left?.thesis} highlight={diff.thesis} />
             <ThesisBlock label="反方论点" text={left?.counter_thesis} highlight={diff.counterThesis} />
           </div>
-          <div className="space-y-3 rounded-lg bg-[#1f1f1f] p-4 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+          <div className="space-y-3 rounded-lg bg-secondary p-4 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
             <h4 className="text-sm font-bold">{rightDate}</h4>
             <ThesisBlock label="主论点" text={right?.thesis} highlight={diff.thesis} />
             <ThesisBlock label="反方论点" text={right?.counter_thesis} highlight={diff.counterThesis} />

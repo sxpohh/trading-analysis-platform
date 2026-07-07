@@ -98,3 +98,37 @@ def test_cross_owner_backtest_denied(api_client, monkeypatch):
     monkeypatch.setenv("API_KEY", "owner-b-key")
     r = api_client.get(f"/backtests/{backtest_id}", headers=_headers("owner-b-key"))
     assert r.status_code == 403
+
+
+def test_cross_owner_watchlist_isolated(api_client, monkeypatch):
+    monkeypatch.setenv("API_KEY", "owner-a-key")
+    assert (
+        api_client.post(
+            "/watchlist",
+            json={"ticker": "000021.SZ", "note": "A"},
+            headers=_headers("owner-a-key"),
+        ).status_code
+        == 201
+    )
+
+    monkeypatch.setenv("API_KEY", "owner-b-key")
+    items_b = api_client.get("/watchlist", headers=_headers("owner-b-key"))
+    assert items_b.status_code == 200
+    assert items_b.json()["items"] == []
+
+    monkeypatch.setenv("API_KEY", "owner-a-key")
+    items_a = api_client.get("/watchlist", headers=_headers("owner-a-key"))
+    assert len(items_a.json()["items"]) == 1
+
+
+def test_cross_owner_cannot_delete_watchlist(api_client, monkeypatch):
+    monkeypatch.setenv("API_KEY", "owner-a-key")
+    api_client.post(
+        "/watchlist",
+        json={"ticker": "000021.SZ", "note": "A"},
+        headers=_headers("owner-a-key"),
+    )
+
+    monkeypatch.setenv("API_KEY", "owner-b-key")
+    r = api_client.delete("/watchlist/000021.SZ", headers=_headers("owner-b-key"))
+    assert r.status_code == 404

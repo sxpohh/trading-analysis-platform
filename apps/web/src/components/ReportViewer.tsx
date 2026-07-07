@@ -110,7 +110,7 @@ export function ReportViewer({
       </header>
 
       <div className="report-toolbar">
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#1f1f1f] p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-secondary p-1">
           <ReportExportMenu
             jobId={jobId}
             ticker={ticker}
@@ -124,7 +124,7 @@ export function ReportViewer({
           {!readOnly && <ShareLinkButton resourceType="report" resourceId={jobId} />}
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#1f1f1f] p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-secondary p-1">
           <Button
             variant={readingLight ? 'pill' : 'ghost'}
             size="sm"
@@ -132,7 +132,7 @@ export function ReportViewer({
             title="切换报告阅读区配色"
           >
             <BookOpen />
-            {readingLight ? '纸感阅读' : '深色阅读'}
+            {readingLight ? '纸感阅读' : '沉浸阅读'}
           </Button>
           <Button
             variant={!detailMode ? 'pill' : 'ghost'}

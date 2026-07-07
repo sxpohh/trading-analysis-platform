@@ -44,6 +44,13 @@ def revoke_share_link(token: str) -> None:
         raise LookupError("分享链接无效或已撤销")
 
 
+def _strip_sensitive_report_data(report: dict[str, Any]) -> dict[str, Any]:
+    """Remove internal fields from shared report payloads."""
+    cleaned = dict(report)
+    cleaned.pop("memory_context", None)
+    return cleaned
+
+
 def resolve_share_payload(token: str) -> dict[str, Any]:
     link = job_db.get_share_link(token)
     if not link or not _link_is_active(link):
@@ -57,6 +64,7 @@ def resolve_share_payload(token: str) -> dict[str, Any]:
         if not job or job.status != "completed" or not job.report:
             raise LookupError("报告已不可用")
         meta = job.report.get("meta") or {}
+        shared_data = _strip_sensitive_report_data(job.report)
         return {
             "type": "report",
             "resource_id": resource_id,
@@ -65,7 +73,7 @@ def resolve_share_payload(token: str) -> dict[str, Any]:
             "ticker": meta.get("ticker") or job.ticker,
             "trade_date": meta.get("date") or job.date,
             "report": job.report_markdown,
-            "data": job.report,
+            "data": shared_data,
         }
 
     if resource_type == "backtest":

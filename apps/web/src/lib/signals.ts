@@ -18,5 +18,5 @@ export function signalAccentClass(signal: string | null | undefined): string {
 }
 
 export function diffHighlightClass(active?: boolean): string {
-  return active ? 'rounded-md bg-[#282828] ring-1 ring-[#7c7c7c]' : ''
+  return active ? 'rounded-md bg-popover ring-1 ring-ring' : ''
 }

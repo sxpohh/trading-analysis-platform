@@ -109,7 +109,7 @@ export function DashboardPage() {
       {data && data.watchlist.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-bold">自选快照</h2>
-          <ul className="spotify-panel divide-y divide-[#282828]">
+          <ul className="spotify-panel divide-y divide-border">
             {data.watchlist.map((item) => (
               <li
                 key={item.id}

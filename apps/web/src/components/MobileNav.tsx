@@ -7,7 +7,7 @@ export function MobileNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#282828] bg-black px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-black px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
       aria-label="主导航"
     >
       {NAV_ITEMS.map((item) => {
@@ -29,7 +29,7 @@ export function MobileNav() {
               className={cn(
                 'flex size-8 items-center justify-center rounded-full',
                 item.cta && 'bg-primary text-primary-foreground',
-                !item.cta && active && 'bg-[#1f1f1f]',
+                !item.cta && active && 'bg-secondary',
               )}
             >
               <item.icon className="size-4" />

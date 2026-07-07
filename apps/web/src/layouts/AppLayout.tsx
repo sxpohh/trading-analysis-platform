@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { AppSidebar } from '@/components/AppSidebar'
 import { MobileNav } from '@/components/MobileNav'
@@ -24,6 +24,7 @@ const PAGE_TITLES: Record<string, string> = {
 function pageTitle(pathname: string): string {
   if (pathname.startsWith('/report/')) return '研究报告'
   if (pathname.startsWith('/run/')) return '分析进行中'
+  if (pathname.startsWith('/s/')) return '分享报告'
   return PAGE_TITLES[pathname] ?? 'TradingAgents'
 }
 
@@ -42,9 +43,19 @@ export function AppLayout() {
   const title = useMemo(() => pageTitle(location.pathname), [location.pathname])
   const maxWidth = useMemo(() => mainMaxWidth(location.pathname), [location.pathname])
 
+  useEffect(() => {
+    document.title = `${title} · TradingAgents`
+  }, [title])
+
   return (
     <TooltipProvider>
       <SidebarProvider defaultOpen>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+        >
+          跳到主要内容
+        </a>
         <div className="flex min-h-svh w-full bg-background">
           <AppSidebar />
           <SidebarInset className="bg-background">
@@ -57,6 +68,7 @@ export function AppLayout() {
             </header>
 
             <main
+              id="main-content"
               className={cn(
                 'mx-auto w-full flex-1 px-4 pb-20 md:px-6 md:pb-10',
                 maxWidth,

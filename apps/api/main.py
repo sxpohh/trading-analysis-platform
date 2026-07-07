@@ -15,7 +15,12 @@ from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from services.analyzer import analyzer_service
-from services.api_security import SecurityMiddleware, check_resource_access, creation_owner_key
+from services.api_security import (
+    SecurityMiddleware,
+    check_resource_access,
+    creation_owner_key,
+    owner_key_from_request,
+)
 from services.llm_config import get_analysis_mode, has_llm_key
 from services.market import fetch_market
 from services.presets import DEFAULT_PRESET, normalize_preset
@@ -245,66 +250,79 @@ async def market(ticker: str, date: str | None = None):
 
 
 @app.get("/watchlist")
-async def get_watchlist():
+async def get_watchlist(request: Request):
     from services import db as job_db
 
-    return {"items": job_db.list_watchlist()}
+    owner = owner_key_from_request(request)
+    return {"items": job_db.list_watchlist(owner_key=owner)}
 
 
 @app.post("/watchlist", status_code=201)
-async def add_watchlist_item(req: WatchlistRequest):
+async def add_watchlist_item(req: WatchlistRequest, request: Request):
     from services import db as job_db
 
     try:
         ticker = normalize_ticker(req.ticker)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    item = job_db.add_watchlist(ticker, req.note.strip())
+    owner = creation_owner_key(request)
+    item = job_db.add_watchlist(ticker, req.note.strip(), owner_key=owner)
     return {"item": item}
 
 
 @app.delete("/watchlist/{ticker}")
-async def remove_watchlist_item(ticker: str):
+async def remove_watchlist_item(ticker: str, request: Request):
     from services import db as job_db
 
     try:
         normalized = normalize_ticker(ticker)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    removed = job_db.remove_watchlist(normalized)
+    owner = owner_key_from_request(request)
+    item = job_db.get_watchlist_item(normalized, owner_key=owner)
+    if not item:
+        raise HTTPException(status_code=404, detail="不在自选股中")
+    check_resource_access(request, item.get("owner_key"))
+    removed = job_db.remove_watchlist(normalized, owner_key=owner)
     if not removed:
         raise HTTPException(status_code=404, detail="不在自选股中")
     return {"ok": True, "ticker": normalized}
 
 
 @app.get("/dashboard")
-async def dashboard():
+async def dashboard(request: Request):
     from services import db as job_db
 
+    owner = owner_key_from_request(request)
     return {
-        "active_jobs": job_db.list_active_jobs(limit=10),
-        "recent_jobs": job_db.list_recent_completed(5),
-        "watchlist": job_db.list_watchlist()[:8],
+        "active_jobs": job_db.list_active_jobs(limit=10, owner_key=owner),
+        "recent_jobs": job_db.list_recent_completed(5, owner_key=owner),
+        "watchlist": job_db.list_watchlist(owner_key=owner)[:8],
         "queue": job_queue.stats(),
     }
 
 
 @app.get("/tickers/{ticker}/timeline")
-async def ticker_timeline(ticker: str, limit: int = 20):
+async def ticker_timeline(ticker: str, request: Request, limit: int = 20):
     from services import db as job_db
 
     try:
         normalized = normalize_ticker(ticker)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return {"ticker": normalized, "items": job_db.list_ticker_timeline(normalized, limit=min(limit, 50))}
+    owner = owner_key_from_request(request)
+    return {
+        "ticker": normalized,
+        "items": job_db.list_ticker_timeline(normalized, limit=min(limit, 50), owner_key=owner),
+    }
 
 
 @app.get("/jobs")
-async def list_jobs(limit: int = 20, ticker: str | None = None):
+async def list_jobs(request: Request, limit: int = 20, ticker: str | None = None):
     from services import db as job_db
 
-    return {"jobs": job_db.list_jobs(limit=min(limit, 100), ticker=ticker)}
+    owner = owner_key_from_request(request)
+    return {"jobs": job_db.list_jobs(limit=min(limit, 100), ticker=ticker, owner_key=owner)}
 
 
 @app.get("/jobs/{job_id}")
@@ -343,7 +361,8 @@ async def get_report_verdict(job_id: str, request: Request):
     job = analyzer_service.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
-    verdict = job_db.get_verdict(job_id)
+    owner = owner_key_from_request(request)
+    verdict = job_db.get_verdict(job_id, owner_key=owner)
     return {"verdict": verdict}
 
 
@@ -364,7 +383,8 @@ async def set_report_verdict(job_id: str, req: VerdictRequest, request: Request)
     v = req.verdict.strip().lower()
     if v not in VALID_VERDICTS:
         raise HTTPException(status_code=422, detail="verdict 须为 adopt / doubt / ignore")
-    saved = job_db.save_verdict(job_id, v, req.note.strip())
+    owner = creation_owner_key(request)
+    saved = job_db.save_verdict(job_id, v, req.note.strip(), owner_key=owner)
     return {"verdict": saved}
 
 
@@ -384,12 +404,13 @@ async def get_report(job_id: str, request: Request):
         return {"job_id": job_id, "status": job.status, "report": None, "error": job.error}
     if job.status != "completed" or not job.report:
         return {"job_id": job_id, "status": job.status, "report": None}
+    owner = owner_key_from_request(request)
     return {
         "job_id": job_id,
         "status": job.status,
         "report": job.report_markdown,
         "data": job.report,
-        "verdict": job_db.get_verdict(job_id),
+        "verdict": job_db.get_verdict(job_id, owner_key=owner),
     }
 
 
@@ -441,10 +462,11 @@ async def create_backtest(req: BacktestRequest, request: Request):
 
 
 @app.get("/backtests")
-async def list_backtests(limit: int = 20):
+async def list_backtests(request: Request, limit: int = 20):
     from services import db as job_db
 
-    return {"backtests": job_db.list_backtests(limit=min(limit, 50))}
+    owner = owner_key_from_request(request)
+    return {"backtests": job_db.list_backtests(limit=min(limit, 50), owner_key=owner)}
 
 
 @app.get("/backtests/{backtest_id}")

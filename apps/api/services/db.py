@@ -57,6 +57,8 @@ def init_db() -> None:
             )
             """
         )
+        _ensure_watchlist_owner_key_column(conn)
+        _ensure_user_verdicts_owner_key_column(conn)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS backtests (
@@ -114,6 +116,44 @@ def _ensure_backtests_owner_key_column(conn: sqlite3.Connection) -> None:
     cols = {row[1] for row in conn.execute("PRAGMA table_info(backtests)")}
     if "owner_key" not in cols:
         conn.execute("ALTER TABLE backtests ADD COLUMN owner_key TEXT")
+
+
+def _ensure_watchlist_owner_key_column(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(watchlist)")}
+    if "owner_key" in cols:
+        return
+    conn.execute(
+        """
+        CREATE TABLE watchlist_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ticker TEXT NOT NULL,
+            note TEXT,
+            owner_key TEXT,
+            created_at TEXT NOT NULL,
+            UNIQUE(owner_key, ticker)
+        )
+        """
+    )
+    conn.execute(
+        """
+        INSERT INTO watchlist_new (id, ticker, note, owner_key, created_at)
+        SELECT id, ticker, note, NULL, created_at FROM watchlist
+        """
+    )
+    conn.execute("DROP TABLE watchlist")
+    conn.execute("ALTER TABLE watchlist_new RENAME TO watchlist")
+
+
+def _ensure_user_verdicts_owner_key_column(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(user_verdicts)")}
+    if "owner_key" not in cols:
+        conn.execute("ALTER TABLE user_verdicts ADD COLUMN owner_key TEXT")
+
+
+def _owner_filter(owner_key: str | None, column: str = "owner_key") -> tuple[str, list[Any]]:
+    if owner_key is None:
+        return "", []
+    return f" AND {column} = ?", [owner_key]
 
 
 def _ensure_share_links_lifecycle(conn: sqlite3.Connection) -> None:
@@ -207,16 +247,24 @@ def get_job_row(job_id: str) -> dict[str, Any] | None:
     return data
 
 
-def list_jobs(limit: int = 20, ticker: str | None = None) -> list[dict[str, Any]]:
+def list_jobs(
+    limit: int = 20,
+    ticker: str | None = None,
+    owner_key: str | None = None,
+) -> list[dict[str, Any]]:
     query = """
             SELECT id, ticker, trade_date, status, mode, created_at, completed_at,
                    duration_sec, report_json
             FROM jobs
+            WHERE 1=1
             """
     params: list[Any] = []
     if ticker:
-        query += " WHERE ticker = ?"
+        query += " AND ticker = ?"
         params.append(ticker.upper())
+    owner_clause, owner_params = _owner_filter(owner_key, "owner_key")
+    query += owner_clause
+    params.extend(owner_params)
     query += " ORDER BY created_at DESC LIMIT ?"
     params.append(limit)
 
@@ -252,12 +300,13 @@ def _signal_from_report_json(report_json: str | None) -> str | None:
     return decision.get("signal")
 
 
-def list_watchlist() -> list[dict[str, Any]]:
+def list_watchlist(owner_key: str | None = None) -> list[dict[str, Any]]:
+    owner_clause, owner_params = _owner_filter(owner_key, "w.owner_key")
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            """
-            SELECT w.id, w.ticker, w.note, w.created_at,
+            f"""
+            SELECT w.id, w.ticker, w.note, w.created_at, w.owner_key,
                    (
                      SELECT MAX(j.created_at)
                      FROM jobs j
@@ -278,8 +327,10 @@ def list_watchlist() -> list[dict[str, Any]]:
                      LIMIT 1
                    ) AS last_report_json
             FROM watchlist w
+            WHERE 1=1{owner_clause}
             ORDER BY w.created_at DESC
-            """
+            """,
+            owner_params,
         ).fetchall()
     result: list[dict[str, Any]] = []
     for row in rows:
@@ -289,21 +340,31 @@ def list_watchlist() -> list[dict[str, Any]]:
     return result
 
 
-def list_ticker_timeline(ticker: str, limit: int = 20) -> list[dict[str, Any]]:
+def list_ticker_timeline(
+    ticker: str,
+    limit: int = 20,
+    owner_key: str | None = None,
+) -> list[dict[str, Any]]:
     normalized = ticker.strip().upper()
+    owner_clause, owner_params = _owner_filter(owner_key, "j.owner_key")
+    verdict_owner = ""
+    verdict_params: list[Any] = []
+    if owner_key is not None:
+        verdict_owner = " AND v.owner_key = ?"
+        verdict_params = [owner_key]
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            """
+            f"""
             SELECT j.id, j.ticker, j.trade_date, j.preset, j.completed_at, j.created_at,
                    j.report_json, v.verdict, v.note AS verdict_note
             FROM jobs j
-            LEFT JOIN user_verdicts v ON v.job_id = j.id
-            WHERE j.ticker = ? AND j.status = 'completed'
+            LEFT JOIN user_verdicts v ON v.job_id = j.id{verdict_owner}
+            WHERE j.ticker = ? AND j.status = 'completed'{owner_clause}
             ORDER BY COALESCE(j.completed_at, j.created_at) DESC
             LIMIT ?
             """,
-            (normalized, limit),
+            [normalized, *verdict_params, *owner_params, limit],
         ).fetchall()
     result: list[dict[str, Any]] = []
     for row in rows:
@@ -323,22 +384,43 @@ def list_ticker_timeline(ticker: str, limit: int = 20) -> list[dict[str, Any]]:
     return result
 
 
-def add_watchlist(ticker: str, note: str = "") -> dict[str, Any]:
+def get_watchlist_item(ticker: str, owner_key: str | None = None) -> dict[str, Any] | None:
+    owner_clause, owner_params = _owner_filter(owner_key, "owner_key")
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            f"SELECT id, ticker, note, owner_key, created_at FROM watchlist WHERE ticker = ?{owner_clause}",
+            [ticker.upper(), *owner_params],
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def add_watchlist(
+    ticker: str,
+    note: str = "",
+    owner_key: str | None = None,
+) -> dict[str, Any]:
     with sqlite3.connect(_DB_PATH) as conn:
         conn.execute(
             """
-            INSERT INTO watchlist (ticker, note, created_at)
-            VALUES (?, ?, ?)
-            ON CONFLICT(ticker) DO UPDATE SET note = excluded.note
+            INSERT INTO watchlist (ticker, note, owner_key, created_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(owner_key, ticker) DO UPDATE SET note = excluded.note
             """,
-            (ticker, note, _now_iso()),
+            (ticker, note, owner_key, _now_iso()),
         )
         conn.commit()
         conn.row_factory = sqlite3.Row
-        row = conn.execute(
-            "SELECT id, ticker, note, created_at FROM watchlist WHERE ticker = ?",
-            (ticker,),
-        ).fetchone()
+        if owner_key is None:
+            row = conn.execute(
+                "SELECT id, ticker, note, created_at FROM watchlist WHERE ticker = ? AND owner_key IS NULL",
+                (ticker,),
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "SELECT id, ticker, note, created_at FROM watchlist WHERE ticker = ? AND owner_key = ?",
+                (ticker, owner_key),
+            ).fetchone()
     return dict(row) if row else {"ticker": ticker, "note": note}
 
 
@@ -348,18 +430,19 @@ def set_job_batch(job_id: str, batch_id: str) -> None:
         conn.commit()
 
 
-def list_active_jobs(limit: int = 50) -> list[dict[str, Any]]:
+def list_active_jobs(limit: int = 50, owner_key: str | None = None) -> list[dict[str, Any]]:
+    owner_clause, owner_params = _owner_filter(owner_key, "owner_key")
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            """
+            f"""
             SELECT id, ticker, trade_date, status, mode, batch_id, created_at
             FROM jobs
-            WHERE status IN ('queued', 'running', 'pending')
+            WHERE status IN ('queued', 'running', 'pending'){owner_clause}
             ORDER BY created_at ASC
             LIMIT ?
             """,
-            (limit,),
+            [*owner_params, limit],
         ).fetchall()
     return [dict(r) for r in rows]
 
@@ -397,25 +480,35 @@ def list_jobs_by_batch(batch_id: str) -> list[dict[str, Any]]:
     return result
 
 
-def remove_watchlist(ticker: str) -> bool:
+def remove_watchlist(ticker: str, owner_key: str | None = None) -> bool:
+    owner_clause, owner_params = _owner_filter(owner_key, "owner_key")
     with sqlite3.connect(_DB_PATH) as conn:
-        cur = conn.execute("DELETE FROM watchlist WHERE ticker = ?", (ticker.upper(),))
+        cur = conn.execute(
+            f"DELETE FROM watchlist WHERE ticker = ?{owner_clause}",
+            [ticker.upper(), *owner_params],
+        )
         conn.commit()
         return cur.rowcount > 0
 
 
-def save_verdict(job_id: str, verdict: str, note: str = "") -> dict[str, Any]:
+def save_verdict(
+    job_id: str,
+    verdict: str,
+    note: str = "",
+    owner_key: str | None = None,
+) -> dict[str, Any]:
     with sqlite3.connect(_DB_PATH) as conn:
         conn.execute(
             """
-            INSERT INTO user_verdicts (job_id, verdict, note, updated_at)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO user_verdicts (job_id, verdict, note, owner_key, updated_at)
+            VALUES (?, ?, ?, ?, ?)
             ON CONFLICT(job_id) DO UPDATE SET
                 verdict = excluded.verdict,
                 note = excluded.note,
+                owner_key = excluded.owner_key,
                 updated_at = excluded.updated_at
             """,
-            (job_id, verdict, note, _now_iso()),
+            (job_id, verdict, note, owner_key, _now_iso()),
         )
         conn.commit()
         conn.row_factory = sqlite3.Row
@@ -426,30 +519,37 @@ def save_verdict(job_id: str, verdict: str, note: str = "") -> dict[str, Any]:
     return dict(row) if row else {"job_id": job_id, "verdict": verdict, "note": note}
 
 
-def get_verdict(job_id: str) -> dict[str, Any] | None:
+def get_verdict(job_id: str, owner_key: str | None = None) -> dict[str, Any] | None:
+    owner_clause, owner_params = _owner_filter(owner_key, "owner_key")
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute(
-            "SELECT job_id, verdict, note, updated_at FROM user_verdicts WHERE job_id = ?",
-            (job_id,),
+            f"SELECT job_id, verdict, note, updated_at FROM user_verdicts WHERE job_id = ?{owner_clause}",
+            [job_id, *owner_params],
         ).fetchone()
     return dict(row) if row else None
 
 
-def list_recent_completed(limit: int = 5) -> list[dict[str, Any]]:
+def list_recent_completed(limit: int = 5, owner_key: str | None = None) -> list[dict[str, Any]]:
+    owner_clause, owner_params = _owner_filter(owner_key, "j.owner_key")
+    verdict_owner = ""
+    verdict_params: list[Any] = []
+    if owner_key is not None:
+        verdict_owner = " AND v.owner_key = ?"
+        verdict_params = [owner_key]
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            """
+            f"""
             SELECT j.id, j.ticker, j.trade_date, j.status, j.created_at, j.duration_sec,
                    j.report_json, v.verdict, v.note
             FROM jobs j
-            LEFT JOIN user_verdicts v ON v.job_id = j.id
-            WHERE j.status = 'completed'
+            LEFT JOIN user_verdicts v ON v.job_id = j.id{verdict_owner}
+            WHERE j.status = 'completed'{owner_clause}
             ORDER BY j.created_at DESC
             LIMIT ?
             """,
-            (limit,),
+            [*verdict_params, *owner_params, limit],
         ).fetchall()
 
     result: list[dict[str, Any]] = []
@@ -548,18 +648,20 @@ def get_backtest_row(backtest_id: str) -> dict[str, Any] | None:
     return data
 
 
-def list_backtests(limit: int = 20) -> list[dict[str, Any]]:
+def list_backtests(limit: int = 20, owner_key: str | None = None) -> list[dict[str, Any]]:
+    owner_clause, owner_params = _owner_filter(owner_key, "owner_key")
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            """
+            f"""
             SELECT id, tickers_json, start_date, end_date, frequency, dry_run,
                    status, created_at, completed_at, duration_sec, report_json
             FROM backtests
+            WHERE 1=1{owner_clause}
             ORDER BY created_at DESC
             LIMIT ?
             """,
-            (limit,),
+            [*owner_params, limit],
         ).fetchall()
 
     result: list[dict[str, Any]] = []

@@ -118,7 +118,11 @@ export function HistoryPage() {
         </div>
 
         {loading && <p className="text-sm text-muted-foreground">加载中…</p>}
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        )}
 
         {!loading && !error && filtered.length === 0 && (
           <p className="text-sm text-muted-foreground">暂无历史记录，去首页发起第一次分析吧。</p>

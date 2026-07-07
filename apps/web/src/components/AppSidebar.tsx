@@ -48,12 +48,12 @@ export function AppSidebar() {
               render={<Link to="/" />}
               className="hover:bg-transparent data-active:bg-transparent"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-[#1f1f1f] text-white">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-secondary text-white">
                 <Sparkles className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-bold text-white">TradingAgents</span>
-                <span className="truncate text-xs font-normal text-[#b3b3b3]">Research Desk</span>
+                <span className="truncate text-xs font-normal text-muted-foreground">Research Desk</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -80,15 +80,15 @@ export function AppSidebar() {
                               active && 'ring-2 ring-white/20',
                             )
                           : active
-                            ? 'bg-[#1f1f1f] font-bold text-white'
-                            : 'font-normal text-[#b3b3b3] hover:bg-[#1f1f1f] hover:text-white',
+                            ? 'bg-secondary font-bold text-white'
+                            : 'font-normal text-muted-foreground hover:bg-secondary hover:text-white',
                       )}
                     >
                       <item.icon className={cn(item.cta ? 'text-primary-foreground' : active && 'text-white')} />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
                     {item.badge === 'queue' && queueActive > 0 && (
-                      <SidebarMenuBadge className="bg-[#282828] font-bold text-white">
+                      <SidebarMenuBadge className="bg-popover font-bold text-white">
                         {queueActive}
                       </SidebarMenuBadge>
                     )}
@@ -108,7 +108,7 @@ export function AppSidebar() {
           >
             {apiReady === false ? 'API 离线' : apiReady === true ? '服务在线' : '连接中'}
           </Badge>
-          <p className="text-[0.625rem] leading-snug text-[#b3b3b3] group-data-[collapsible=icon]:hidden">
+          <p className="text-[0.625rem] leading-snug text-muted-foreground group-data-[collapsible=icon]:hidden">
             仅供研究，不构成投资建议
           </p>
         </div>

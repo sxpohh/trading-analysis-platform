@@ -29,7 +29,7 @@ export function CompareMetricsSection({ rows }: CompareMetricsSectionProps) {
               {rows.map((row) => (
                 <tr
                   key={row.key}
-                  className={cn(row.changed && 'bg-[#282828]')}
+                  className={cn(row.changed && 'bg-popover')}
                 >
                   <th scope="row">{row.label}</th>
                   <td

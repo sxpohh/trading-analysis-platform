@@ -21,7 +21,7 @@ export function MemoryReflectionPanel({ context }: MemoryReflectionPanelProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         {context.query_preview && (
-          <div className="rounded-lg bg-[#1f1f1f] px-3 py-2 text-sm shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+          <div className="rounded-lg bg-secondary px-3 py-2 text-sm shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
             <p className="text-xs font-bold text-muted-foreground">检索情境</p>
             <p className="mt-1 leading-snug">{context.query_preview}</p>
           </div>

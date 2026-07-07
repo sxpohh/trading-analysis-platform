@@ -53,8 +53,8 @@ export function VerdictBar({ initial, onSave }: VerdictBarProps) {
               className={cn(
                 'flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm transition-colors',
                 selected === o.id
-                  ? 'bg-[#282828] font-bold text-white ring-1 ring-[#7c7c7c]'
-                  : 'bg-[#181818] shadow-[0_8px_8px_rgba(0,0,0,0.3)] hover:bg-[#282828]',
+                  ? 'bg-popover font-bold text-white ring-1 ring-ring'
+                  : 'bg-card shadow-[0_8px_8px_rgba(0,0,0,0.3)] hover:bg-popover',
               )}
             >
               <RadioGroupItem value={o.id} id={`verdict-${o.id}`} className="sr-only" />
