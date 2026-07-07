@@ -1,8 +1,17 @@
 import { useEffect, useMemo } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
-import { AppSidebar } from '@/components/AppSidebar'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { AppSidebar } from '@/components/app-sidebar'
 import { MobileNav } from '@/components/MobileNav'
 import { OnboardingGuide } from '@/components/OnboardingGuide'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import { Separator } from '@/components/ui/separator'
 import {
   SidebarInset,
   SidebarProvider,
@@ -23,7 +32,6 @@ const PAGE_TITLES: Record<string, string> = {
 function pageTitle(pathname: string): string {
   if (pathname.startsWith('/report/')) return '研究报告'
   if (pathname.startsWith('/run/')) return '分析进行中'
-  if (pathname.startsWith('/s/')) return '分享报告'
   return PAGE_TITLES[pathname] ?? 'TradingAgents'
 }
 
@@ -41,6 +49,7 @@ export function AppLayout() {
   const location = useLocation()
   const title = useMemo(() => pageTitle(location.pathname), [location.pathname])
   const maxWidth = useMemo(() => mainMaxWidth(location.pathname), [location.pathname])
+  const isHome = location.pathname === '/'
 
   useEffect(() => {
     document.title = `${title} · TradingAgents`
@@ -55,28 +64,49 @@ export function AppLayout() {
         >
           跳到主要内容
         </a>
-        <div className="flex min-h-svh w-full bg-background">
-          <AppSidebar />
-          <SidebarInset className="bg-background">
-            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 bg-background px-4 xl:px-6">
-              <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground xl:hidden" />
-              <p className="truncate text-sm font-bold text-foreground">{title}</p>
-            </header>
+        <AppSidebar />
+        <SidebarInset className="bg-background">
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 bg-background px-4 shadow-[0_8px_24px_rgba(0,0,0,0.5)] xl:px-6">
+            <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
+            <Separator
+              orientation="vertical"
+              className="mr-2 data-[orientation=vertical]:h-4"
+            />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem className="hidden md:block">
+                  <BreadcrumbLink render={<Link to="/" />}>TradingAgents</BreadcrumbLink>
+                </BreadcrumbItem>
+                {!isHome && (
+                  <>
+                    <BreadcrumbSeparator className="hidden md:block" />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>{title}</BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                )}
+                {isHome && (
+                  <BreadcrumbItem className="md:hidden">
+                    <BreadcrumbPage>{title}</BreadcrumbPage>
+                  </BreadcrumbItem>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </header>
 
-            <main
-              id="main-content"
-              className={cn(
-                'mx-auto w-full flex-1 px-4 pb-20 xl:px-6 xl:pb-10',
-                maxWidth,
-              )}
-            >
-              <Outlet />
-            </main>
-          </SidebarInset>
+          <main
+            id="main-content"
+            className={cn(
+              'mx-auto flex w-full flex-1 flex-col gap-4 p-4 pb-20 xl:px-6 xl:pb-10',
+              maxWidth,
+            )}
+          >
+            <Outlet />
+          </main>
+        </SidebarInset>
 
-          <MobileNav />
-          <OnboardingGuide />
-        </div>
+        <MobileNav />
+        <OnboardingGuide />
       </SidebarProvider>
     </TooltipProvider>
   )

@@ -15,9 +15,9 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-popover",
         ghost:
-          "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground",
+          "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground normal-case tracking-normal",
         destructive:
-          "bg-destructive/15 text-destructive hover:bg-destructive/25",
+          "bg-destructive/15 text-destructive hover:bg-destructive/25 normal-case tracking-normal",
         link: "normal-case tracking-normal text-muted-foreground underline-offset-4 hover:text-foreground hover:underline font-bold",
         pill:
           "bg-secondary text-foreground hover:bg-popover font-bold uppercase tracking-[0.1em]",

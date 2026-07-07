@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { fetchWatchlist } from '@/api/client'
 import { EthicsDisclaimer } from '@/components/EthicsDisclaimer'
 import { Home } from '@/components/Home'
@@ -7,6 +8,8 @@ import { humanizeError } from '@/utils/errors'
 import type { AnalysisPreset, WatchlistItem } from '@/types/api'
 
 export function HomePage() {
+  const [searchParams] = useSearchParams()
+  const tickerFromQuery = searchParams.get('ticker') ?? undefined
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([])
   const { launch, launching, ethicsOpen, confirmEthics, cancelEthics } = useLaunchAnalysis()
@@ -38,7 +41,12 @@ export function HomePage() {
           {errorMessage}
         </div>
       )}
-      <Home onStart={handleStart} loading={launching} watchlist={watchlist} />
+      <Home
+        onStart={handleStart}
+        loading={launching}
+        watchlist={watchlist}
+        initialTicker={tickerFromQuery}
+      />
       <EthicsDisclaimer open={ethicsOpen} onConfirm={confirmEthics} onCancel={cancelEthics} />
     </div>
   )

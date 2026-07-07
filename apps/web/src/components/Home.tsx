@@ -26,10 +26,11 @@ type HomeProps = {
   onStart: (ticker: string, date: string, preset: AnalysisPreset) => void
   loading?: boolean
   watchlist?: WatchlistItem[]
+  initialTicker?: string
 }
 
-export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
-  const [ticker, setTicker] = useState(DEFAULT_TICKER)
+export function Home({ onStart, loading, watchlist = [], initialTicker }: HomeProps) {
+  const [ticker, setTicker] = useState(initialTicker?.trim().toUpperCase() || DEFAULT_TICKER)
   const [date, setDate] = useState(todayLocal)
   const [preset, setPreset] = useState<AnalysisPreset>('standard')
 
