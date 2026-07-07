@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import gsap from 'gsap'
 import type { AgentEvent } from '../types/api'
-import { ANALYSIS_PHASES, derivePhaseStates } from '../utils/phases'
+import { ANALYSIS_PHASES, derivePhaseStates, estimateEtaMinutes } from '../utils/phases'
 
 type AgentProgressProps = {
   ticker: string
@@ -33,6 +33,13 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
     return Math.round((completed / ANALYSIS_PHASES.length) * 100)
   }, [phaseStates])
 
+  const eta = useMemo(() => estimateEtaMinutes(progressPct), [progressPct])
+
+  const runningPhase = useMemo(
+    () => ANALYSIS_PHASES.find((p) => phaseStates[p.id] === 'running'),
+    [phaseStates],
+  )
+
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
   }, [events])
@@ -55,7 +62,7 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
       <header className="panel-header">
         <div>
           <h2>{ticker} · 分析进行中</h2>
-          <p className="subtitle-sm">多智能体协作 · 进度 {progressPct}%</p>
+          <p className="subtitle-sm">多智能体协作 · 进度 {progressPct}% · 预计剩余 {eta}</p>
         </div>
         <span className={`status-badge status-${status}`}>
           {status === 'connecting' && '连接中'}
@@ -76,6 +83,15 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
         </div>
       )}
 
+      <div className="eta-bar" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="eta-bar-fill" style={{ width: `${progressPct}%` }} />
+      </div>
+      <p className="eta-hint">
+        {runningPhase ? `当前：${runningPhase.label} — ${runningPhase.hint}` : '智能体正在准备…'}
+        {' · '}
+        可先离开，完成后在历史或工作台查看
+      </p>
+
       <div className="theater-layout">
         <aside className="phase-timeline" aria-label="分析阶段">
           <ul>
@@ -91,6 +107,9 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
                 >
                   <span className="phase-dot" />
                   <span className="phase-label">{phase.label}</span>
+                  {st === 'running' && (
+                    <span className="phase-hint">{phase.hint}</span>
+                  )}
                 </li>
               )
             })}

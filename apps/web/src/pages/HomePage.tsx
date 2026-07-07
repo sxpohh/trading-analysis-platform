@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { checkApiHealth, fetchWatchlist, startAnalysis } from '../api/client'
 import { Home } from '../components/Home'
+import { humanizeError } from '../utils/errors'
 import type { WatchlistItem } from '../types/api'
 
 export function HomePage() {
@@ -32,7 +33,7 @@ export function HomePage() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : '分析启动失败'
       console.error(err)
-      setErrorMessage(msg)
+      setErrorMessage(humanizeError(msg))
     } finally {
       setLoading(false)
     }

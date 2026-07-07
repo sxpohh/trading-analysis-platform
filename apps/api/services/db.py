@@ -45,6 +45,16 @@ def init_db() -> None:
             """
         )
         _ensure_jobs_batch_column(conn)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS user_verdicts (
+                job_id TEXT PRIMARY KEY,
+                verdict TEXT NOT NULL,
+                note TEXT,
+                updated_at TEXT NOT NULL
+            )
+            """
+        )
         conn.commit()
 
 
@@ -261,3 +271,69 @@ def remove_watchlist(ticker: str) -> bool:
         cur = conn.execute("DELETE FROM watchlist WHERE ticker = ?", (ticker.upper(),))
         conn.commit()
         return cur.rowcount > 0
+
+
+def save_verdict(job_id: str, verdict: str, note: str = "") -> dict[str, Any]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.execute(
+            """
+            INSERT INTO user_verdicts (job_id, verdict, note, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(job_id) DO UPDATE SET
+                verdict = excluded.verdict,
+                note = excluded.note,
+                updated_at = excluded.updated_at
+            """,
+            (job_id, verdict, note, _now_iso()),
+        )
+        conn.commit()
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            "SELECT job_id, verdict, note, updated_at FROM user_verdicts WHERE job_id = ?",
+            (job_id,),
+        ).fetchone()
+    return dict(row) if row else {"job_id": job_id, "verdict": verdict, "note": note}
+
+
+def get_verdict(job_id: str) -> dict[str, Any] | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            "SELECT job_id, verdict, note, updated_at FROM user_verdicts WHERE job_id = ?",
+            (job_id,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def list_recent_completed(limit: int = 5) -> list[dict[str, Any]]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT j.id, j.ticker, j.trade_date, j.status, j.created_at, j.duration_sec,
+                   j.report_json, v.verdict, v.note
+            FROM jobs j
+            LEFT JOIN user_verdicts v ON v.job_id = j.id
+            WHERE j.status = 'completed'
+            ORDER BY j.created_at DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        result.append(
+            {
+                "id": row["id"],
+                "ticker": row["ticker"],
+                "trade_date": row["trade_date"],
+                "status": row["status"],
+                "created_at": row["created_at"],
+                "duration_sec": row["duration_sec"],
+                "signal": _signal_from_report_json(row["report_json"]),
+                "verdict": row["verdict"],
+                "verdict_note": row["note"],
+            }
+        )
+    return result

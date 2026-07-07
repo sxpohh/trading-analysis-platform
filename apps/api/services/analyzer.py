@@ -76,7 +76,16 @@ def _mock_report(ticker: str, date: str) -> dict:
                 "cost_note": "演示估算",
             },
         },
-        "decision": {"signal": "HOLD", "confidence": 0.5, "rationale": "演示模式"},
+        "decision": {"signal": "HOLD", "confidence": 0.5, "rationale": "演示模式：多智能体尚未接入真实 LLM，建议配置 API Key 后重新分析。"},
+        "insights": {
+            "thesis": "演示模式：多智能体尚未接入真实 LLM，建议配置 API Key 后重新分析。",
+            "counter_thesis": "演示数据不代表真实市场观点，不可作为投资依据。",
+            "evidence": [
+                {"source": "market", "label": "市场技术面", "claim": "演示：价量结构需真实引擎拉取后生成。", "polarity": "support"},
+                {"source": "fundamentals", "label": "基本面", "claim": "演示：财务与估值摘要占位。", "polarity": "support"},
+                {"source": "news", "label": "新闻面", "claim": "演示：近期新闻情绪摘要占位。", "polarity": "neutral"},
+            ],
+        },
         "sections": {
             "market": {"title": "市场分析", "markdown": "演示数据"},
             "sentiment": {"title": "情绪分析", "markdown": "演示数据"},

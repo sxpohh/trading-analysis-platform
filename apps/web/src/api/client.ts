@@ -2,6 +2,7 @@ import type {
   AgentEvent,
   AnalyzeResponse,
   BatchAnalyzeResponse,
+  DashboardResponse,
   JobSummary,
   JobsResponse,
   MarketResponse,
@@ -126,6 +127,25 @@ export async function fetchQueue(): Promise<QueueResponse> {
   const res = await fetch(`${API_BASE}/queue`)
   if (!res.ok) throw new Error(`获取队列失败: ${res.status}`)
   return res.json()
+}
+
+export async function fetchDashboard(): Promise<DashboardResponse> {
+  const res = await fetch(`${API_BASE}/dashboard`)
+  if (!res.ok) throw new Error(`获取工作台失败: ${res.status}`)
+  return res.json()
+}
+
+export async function saveVerdict(
+  jobId: string,
+  verdict: string,
+  note: string,
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/reports/${jobId}/verdict`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ verdict, note }),
+  })
+  if (!res.ok) throw new Error(await parseError(res))
 }
 
 export function subscribeToStream(

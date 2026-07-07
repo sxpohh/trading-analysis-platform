@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { ComparePage } from './pages/ComparePage'
 import { HistoryPage } from './pages/HistoryPage'
+import { DashboardPage } from './pages/DashboardPage'
 import { HomePage } from './pages/HomePage'
 import { QueuePage } from './pages/QueuePage'
 import { ReportPage } from './pages/ReportPage'
@@ -14,7 +15,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
+          <Route index element={<DashboardPage />} />
+          <Route path="analyze" element={<HomePage />} />
           <Route path="run/:jobId" element={<RunPage />} />
           <Route path="report/:jobId" element={<ReportPage />} />
           <Route path="history" element={<HistoryPage />} />

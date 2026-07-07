@@ -45,12 +45,14 @@ def fetch_market_yfinance(ticker: str, date: str | None = None) -> dict[str, Any
         pass
 
     last_price = candles[-1]["close"] if candles else None
+    as_of = candles[-1]["time"] if candles else None
 
     return {
         "ticker": symbol,
         "name": name,
         "currency": currency,
         "last_price": last_price,
+        "as_of": as_of,
         "marker_date": date,
         "candles": candles[-126:],
         "source": "yfinance",

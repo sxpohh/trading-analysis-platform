@@ -70,6 +70,7 @@ def fetch_market_akshare(ticker: str, date: str | None = None) -> dict[str, Any]
         "name": name,
         "currency": "CNY",
         "last_price": last_price,
+        "as_of": candles[-1]["time"] if candles else None,
         "marker_date": date,
         "candles": candles[-126:],
         "source": "akshare",

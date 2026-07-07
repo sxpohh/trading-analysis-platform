@@ -71,6 +71,14 @@ class BatchAnalyzeRequest(BaseModel):
     date: str = Field(..., examples=["2026-07-07"])
 
 
+class VerdictRequest(BaseModel):
+    verdict: str = Field(..., examples=["adopt", "doubt", "ignore"])
+    note: str = ""
+
+
+VALID_VERDICTS = frozenset({"adopt", "doubt", "ignore"})
+
+
 @app.get("/health")
 async def health():
     return {
@@ -239,6 +247,18 @@ async def remove_watchlist_item(ticker: str):
     return {"ok": True, "ticker": normalized}
 
 
+@app.get("/dashboard")
+async def dashboard():
+    from services import db as job_db
+
+    return {
+        "active_jobs": job_db.list_active_jobs(limit=10),
+        "recent_jobs": job_db.list_recent_completed(5),
+        "watchlist": job_db.list_watchlist()[:8],
+        "queue": job_queue.stats(),
+    }
+
+
 @app.get("/jobs")
 async def list_jobs(limit: int = 20, ticker: str | None = None):
     from services import db as job_db
@@ -269,8 +289,37 @@ async def get_job(job_id: str):
     }
 
 
+@app.get("/reports/{job_id}/verdict")
+async def get_report_verdict(job_id: str):
+    from services import db as job_db
+
+    job = analyzer_service.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    verdict = job_db.get_verdict(job_id)
+    return {"verdict": verdict}
+
+
+@app.post("/reports/{job_id}/verdict")
+async def set_report_verdict(job_id: str, req: VerdictRequest):
+    from services import db as job_db
+
+    job = analyzer_service.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    if job.status != "completed":
+        raise HTTPException(status_code=400, detail="报告未完成，无法裁决")
+    v = req.verdict.strip().lower()
+    if v not in VALID_VERDICTS:
+        raise HTTPException(status_code=422, detail="verdict 须为 adopt / doubt / ignore")
+    saved = job_db.save_verdict(job_id, v, req.note.strip())
+    return {"verdict": saved}
+
+
 @app.get("/reports/{job_id}")
 async def get_report(job_id: str):
+    from services import db as job_db
+
     job = analyzer_service.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -283,4 +332,5 @@ async def get_report(job_id: str):
         "status": job.status,
         "report": job.report_markdown,
         "data": job.report,
+        "verdict": job_db.get_verdict(job_id),
     }

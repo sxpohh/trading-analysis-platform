@@ -6,9 +6,11 @@ import { CandlestickChart } from './CandlestickChart'
 type MarketChartPanelProps = {
   ticker: string
   tradeDate?: string | null
+  targetPrice?: number | null
+  stopLoss?: number | null
 }
 
-export function MarketChartPanel({ ticker, tradeDate }: MarketChartPanelProps) {
+export function MarketChartPanel({ ticker, tradeDate, targetPrice, stopLoss }: MarketChartPanelProps) {
   const [data, setData] = useState<MarketResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -35,6 +37,7 @@ export function MarketChartPanel({ ticker, tradeDate }: MarketChartPanelProps) {
               最新 {data.last_price} {data.currency}
             </p>
           )}
+          {data?.as_of && <span className="market-marker-badge">行情 {data.as_of}</span>}
         </div>
         {tradeDate && <span className="market-marker-badge">分析日 {tradeDate}</span>}
       </header>
@@ -42,7 +45,12 @@ export function MarketChartPanel({ ticker, tradeDate }: MarketChartPanelProps) {
       {loading && <p className="empty">加载 K 线…</p>}
       {error && <p className="empty">{error}</p>}
       {data && !error && (
-        <CandlestickChart candles={data.candles} markerDate={tradeDate ?? data.marker_date} />
+        <CandlestickChart
+          candles={data.candles}
+          markerDate={tradeDate ?? data.marker_date}
+          targetPrice={targetPrice}
+          stopLoss={stopLoss}
+        />
       )}
     </section>
   )

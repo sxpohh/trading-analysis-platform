@@ -5,6 +5,7 @@ import {
   createChart,
   createSeriesMarkers,
   type IChartApi,
+  type IPriceLine,
   type ISeriesApi,
 } from 'lightweight-charts'
 import type { MarketCandle } from '../types/api'
@@ -12,13 +13,22 @@ import type { MarketCandle } from '../types/api'
 type CandlestickChartProps = {
   candles: MarketCandle[]
   markerDate?: string | null
+  targetPrice?: number | null
+  stopLoss?: number | null
   height?: number
 }
 
-export function CandlestickChart({ candles, markerDate, height = 300 }: CandlestickChartProps) {
+export function CandlestickChart({
+  candles,
+  markerDate,
+  targetPrice,
+  stopLoss,
+  height = 300,
+}: CandlestickChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
+  const priceLinesRef = useRef<IPriceLine[]>([])
 
   useEffect(() => {
     if (!containerRef.current || candles.length === 0) return
@@ -71,6 +81,7 @@ export function CandlestickChart({ candles, markerDate, height = 300 }: Candlest
 
     chartRef.current = chart
     seriesRef.current = series
+    priceLinesRef.current = []
 
     const ro = new ResizeObserver(() => {
       if (containerRef.current) {
@@ -85,8 +96,44 @@ export function CandlestickChart({ candles, markerDate, height = 300 }: Candlest
       chart.remove()
       chartRef.current = null
       seriesRef.current = null
+      priceLinesRef.current = []
     }
   }, [candles, markerDate, height])
+
+  useEffect(() => {
+    const series = seriesRef.current
+    if (!series) return
+
+    for (const line of priceLinesRef.current) {
+      series.removePriceLine(line)
+    }
+    priceLinesRef.current = []
+
+    if (typeof targetPrice === 'number') {
+      priceLinesRef.current.push(
+        series.createPriceLine({
+          price: targetPrice,
+          color: '#22c55e',
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: '目标',
+        }),
+      )
+    }
+    if (typeof stopLoss === 'number') {
+      priceLinesRef.current.push(
+        series.createPriceLine({
+          price: stopLoss,
+          color: '#ef4444',
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: '止损',
+        }),
+      )
+    }
+  }, [targetPrice, stopLoss, candles])
 
   if (candles.length === 0) {
     return <p className="empty">暂无 K 线数据</p>

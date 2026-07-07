@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from tradingagents.graph.signal_processing import TradeRecommendation
+from services.report_insights import build_insights
 
 
 def build_report_payload(
@@ -70,12 +70,15 @@ def build_report_payload(
             "cost_note": "基于耗时粗估，非精确账单",
         }
 
+    insights = build_insights(sections, decision)
+
     return {
         "job_id": job_id,
         "status": "completed",
         "meta": meta,
         "decision": decision,
         "sections": sections,
+        "insights": insights,
         "exports": {"markdown": markdown},
     }
 

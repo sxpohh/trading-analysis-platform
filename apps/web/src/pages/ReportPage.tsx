@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { addToWatchlist, fetchReport } from '../api/client'
+import { addToWatchlist, fetchReport, saveVerdict } from '../api/client'
 import { ReportViewer } from '../components/ReportViewer'
-import type { ReportData, ReportMeta } from '../types/api'
+import type { ReportData, ReportMeta, UserVerdict } from '../types/api'
 
 export function ReportPage() {
   const { jobId } = useParams<{ jobId: string }>()
@@ -12,6 +12,7 @@ export function ReportPage() {
   const [report, setReport] = useState<string | null>(null)
   const [reportMeta, setReportMeta] = useState<ReportMeta | null>(null)
   const [reportData, setReportData] = useState<ReportData | null>(null)
+  const [verdict, setVerdict] = useState<UserVerdict | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export function ReportPage() {
           setReport(data.report)
           setReportMeta(data.data?.meta ?? null)
           setReportData(data.data ?? null)
+          setVerdict(data.verdict ?? null)
           setTicker(data.data?.meta?.ticker ?? '')
         } else if (data.status === 'failed') {
           setErrorMessage(data.error ?? '分析失败')
@@ -56,13 +58,20 @@ export function ReportPage() {
 
   return (
     <ReportViewer
+      jobId={jobId}
       ticker={ticker || '—'}
       report={report}
       meta={reportMeta}
       data={reportData}
       tradeDate={reportMeta?.date ?? reportData?.meta?.date}
+      verdict={verdict}
       onReset={() => navigate('/')}
       onAddWatchlist={() => addToWatchlist(ticker)}
+      onSaveVerdict={(v, n) =>
+        saveVerdict(jobId, v, n).then(() =>
+          setVerdict({ job_id: jobId, verdict: v, note: n || null }),
+        )
+      }
     />
   )
 }

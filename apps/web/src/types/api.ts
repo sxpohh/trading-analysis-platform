@@ -55,11 +55,32 @@ export type TradeDecision = {
   rationale?: string
 }
 
+export type EvidenceItem = {
+  source: string
+  label: string
+  claim: string
+  polarity: 'support' | 'neutral' | 'risk' | string
+}
+
+export type ReportInsights = {
+  thesis?: string | null
+  counter_thesis?: string | null
+  evidence?: EvidenceItem[]
+}
+
+export type UserVerdict = {
+  job_id: string
+  verdict: string
+  note?: string | null
+  updated_at?: string
+}
+
 export type ReportData = {
   job_id?: string
   status?: string
   meta?: ReportMeta
   decision?: TradeDecision | null
+  insights?: ReportInsights | null
   sections?: Record<string, ReportSection>
   exports?: { markdown?: string }
 }
@@ -70,6 +91,7 @@ export type ReportResponse = {
   report: string | null
   data?: ReportData | null
   error?: string | null
+  verdict?: UserVerdict | null
 }
 
 export type ReportTab = 'summary' | 'market' | 'sentiment' | 'news' | 'fundamentals' | 'debate' | 'full'
@@ -103,6 +125,8 @@ export type MarketResponse = {
   name: string
   currency: string
   last_price: number | null
+  as_of?: string | null
+  source?: string | null
   marker_date?: string | null
   candles: MarketCandle[]
 }
@@ -144,4 +168,16 @@ export type BatchAnalyzeResponse = {
   batch_id: string
   date: string
   jobs: { job_id: string; ticker: string; status: string }[]
+}
+
+export type DashboardRecentJob = JobSummary & {
+  verdict?: string | null
+  verdict_note?: string | null
+}
+
+export type DashboardResponse = {
+  active_jobs: QueueJob[]
+  recent_jobs: DashboardRecentJob[]
+  watchlist: WatchlistItem[]
+  queue: QueueStats
 }
