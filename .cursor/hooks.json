@@ -1,6 +1,12 @@
 {
   "version": 1,
   "hooks": {
+    "sessionStart": [
+      {
+        "command": "\"C:\\\\Users\\\\sxpohh\\\\.cursor\\\\plugins\\\\cache\\\\cursor-public\\\\superpowers\\\\b7a8f76985f1e93e75dd2f2a3b424dc731bd9d37\\\\hooks\\\\run-hook.cmd\" session-start",
+        "timeout": 10
+      }
+    ],
     "preToolUse": [
       {
         "command": "node \"C:\\\\Users\\\\sxpohh\\\\.cursor\\\\skills\\\\impeccable\\\\scripts\\\\hook-before-edit.mjs\"",
