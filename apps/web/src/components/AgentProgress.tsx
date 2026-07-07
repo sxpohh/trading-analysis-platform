@@ -54,9 +54,8 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
     <section className="panel progress-panel">
       <header className="panel-header">
         <div>
-          <p className="eyebrow">Agent Theater</p>
-          <h2>{ticker} 分析进行中</h2>
-          <p className="subtitle-sm">进度 {progressPct}%</p>
+          <h2>{ticker} · 分析进行中</h2>
+          <p className="subtitle-sm">多智能体协作 · 进度 {progressPct}%</p>
         </div>
         <span className={`status-badge status-${status}`}>
           {status === 'connecting' && '连接中'}

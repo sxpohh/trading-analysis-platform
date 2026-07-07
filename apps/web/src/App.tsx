@@ -119,9 +119,11 @@ function App() {
 
   return (
     <div className="app">
-      <nav className="topbar">
-        <span className="logo">TradingAgents</span>
-        <span className="logo-sub">Web</span>
+      <nav className="topbar" aria-label="主导航">
+        <div className="topbar-brand">
+          <span className="logo">TradingAgents</span>
+          <span className="logo-sub">智能投研</span>
+        </div>
         {apiReady === false && <span className="api-warning">API 未连接 :8001</span>}
         {apiReady === true && <span className="api-ok">API 已连接</span>}
       </nav>

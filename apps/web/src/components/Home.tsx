@@ -27,11 +27,15 @@ export function Home({ onStart, loading }: HomeProps) {
   return (
     <section className="panel home-panel">
       <header className="hero-header">
-        <p className="eyebrow">Multi-Agent Trading Analysis</p>
         <h1>智能投研分析</h1>
         <p className="subtitle">
-          基于 TradingAgents 多智能体引擎，支持 A 股 / 港股 / 美股
+          基于 TradingAgents 多智能体引擎，输入代码即可启动深度分析。
         </p>
+        <ul className="feature-hints" aria-label="能力说明">
+          <li>10 阶段 Agent 协作</li>
+          <li>A 股 / 港股 / 美股</li>
+          <li>结构化研报输出</li>
+        </ul>
       </header>
 
       <form className="analysis-form" onSubmit={handleSubmit}>

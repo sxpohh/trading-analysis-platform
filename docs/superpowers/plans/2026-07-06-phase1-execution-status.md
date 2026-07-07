@@ -25,12 +25,12 @@
 | 7 | Vitest ticker/phases | ✅ |
 | 8 | Agent Theater 阶段轴 + GSAP | ✅ |
 | 9 | 报告 Tab + 决策卡片 | ✅ |
-| 10 | Impeccable init | ⏳ 待做 |
+| 10 | Impeccable init + UI polish | ✅ |
 | 11 | 文档收尾 | 🔄 部分完成 |
 
 ## 下一步（仍属 P1 / 接 P2）
 
-- Task 10：Impeccable 设计 token 打磨
+- Task 11：README / Superpowers 文档收尾
 - P2：React Router、`/history`、K 线、watchlist（见 design spec §6）
 
 ## 测试

@@ -145,8 +145,8 @@ def test_health_returns_ok():
 - Run: `npx impeccable init` in `apps/web` (or project root per impeccable docs)
 - Modify: design tokens / `PRODUCT.md` if generated
 
-- [ ] **Step 1: Init impeccable design context**
-- [ ] **Step 2: Apply polish pass to Home + dark theme**
+- [x] **Step 1: Init impeccable design context**
+- [x] **Step 2: Apply polish pass to Home + dark theme**
 - [ ] **Step 3: Commit** — `style(web): impeccable design init and UI polish`
 
 ---

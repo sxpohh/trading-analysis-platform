@@ -108,8 +108,7 @@ export function ReportViewer({ ticker, report, meta, data, onReset }: ReportView
     <section className="panel report-panel">
       <header className="panel-header">
         <div>
-          <p className="eyebrow">Analysis Report</p>
-          <h2>{ticker} 分析报告</h2>
+          <h2>{ticker} · 分析报告</h2>
         </div>
         <button type="button" className="btn-ghost" onClick={onReset}>
           新分析

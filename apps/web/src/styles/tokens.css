@@ -1,0 +1,62 @@
+:root {
+  /* Color — OKLCH */
+  --color-bg: oklch(0.13 0.025 250);
+  --color-surface: oklch(0.17 0.028 250);
+  --color-surface-raised: oklch(0.21 0.03 250);
+  --color-border: oklch(0.28 0.025 250);
+  --color-ink: oklch(0.93 0.01 250);
+  --color-ink-secondary: oklch(0.72 0.02 250);
+  --color-ink-muted: oklch(0.58 0.02 250);
+  --color-accent: oklch(0.72 0.17 145);
+  --color-accent-dim: oklch(0.72 0.17 145 / 0.12);
+  --color-accent-ink: oklch(0.18 0.03 145);
+  --color-danger: oklch(0.65 0.2 25);
+  --color-danger-dim: oklch(0.65 0.2 25 / 0.14);
+  --color-info: oklch(0.65 0.15 250);
+  --color-info-dim: oklch(0.65 0.15 250 / 0.14);
+
+  --signal-buy: var(--color-accent);
+  --signal-sell: var(--color-danger);
+  --signal-hold: var(--color-ink-muted);
+
+  /* Legacy aliases (components) */
+  --bg: var(--color-bg);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-raised);
+  --border: var(--color-border);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-secondary);
+  --text-muted: var(--color-ink-muted);
+  --accent: var(--color-accent);
+  --accent-dim: var(--color-accent-dim);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+
+  /* Typography */
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Z-index */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-banner: 20;
+}
