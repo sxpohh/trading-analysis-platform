@@ -14,12 +14,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
+import { todayLocal } from '@/utils/date'
 import type { WatchlistItem } from '@/types/api'
-
-function todayLocal(): string {
-  const d = new Date()
-  return d.toISOString().slice(0, 10)
-}
 
 export function WatchlistPage() {
   const navigate = useNavigate()

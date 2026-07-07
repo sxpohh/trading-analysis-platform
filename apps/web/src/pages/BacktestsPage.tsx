@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { daysAgoLocal, todayLocal } from '@/utils/date'
 import { humanizeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
 import type { BacktestDetail, BacktestListItem } from '@/types/api'
@@ -25,13 +26,11 @@ function statusLabel(status: string): string {
 }
 
 function defaultEndDate(): string {
-  return new Date().toISOString().slice(0, 10)
+  return todayLocal()
 }
 
 function defaultStartDate(): string {
-  const d = new Date()
-  d.setDate(d.getDate() - 28)
-  return d.toISOString().slice(0, 10)
+  return daysAgoLocal(28)
 }
 
 export function BacktestsPage() {

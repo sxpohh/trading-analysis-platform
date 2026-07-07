@@ -12,6 +12,7 @@ import { NewsSummaryCards } from './NewsSummaryCards'
 import { PriceContext } from './PriceContext'
 import { ReportExportMenu } from './ReportExportMenu'
 import { ShareLinkButton } from './ShareLinkButton'
+import { SafeMarkdown } from './SafeMarkdown'
 import { VerdictBar } from './VerdictBar'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -46,21 +47,6 @@ const SOURCE_TAB: Record<string, ReportTab> = {
   sentiment: 'sentiment',
   news: 'news',
   fundamentals: 'fundamentals',
-}
-
-function renderMarkdown(md: string): string {
-  if (!md) return '<p class="report-empty">暂无内容</p>'
-  return md
-    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-    .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>')
-    .replace(/^---$/gim, '<hr />')
-    .replace(/^- (.*$)/gim, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`)
-    .replace(/\n\n/g, '</p><p>')
-    .replace(/^(?!<[hubl])/gm, (line) => (line.trim() ? `<p>${line}</p>` : ''))
 }
 
 export function ReportViewer({
@@ -228,24 +214,24 @@ export function ReportViewer({
               </TabsList>
 
               <TabsContent value="market" className="report-content report-prose">
-                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('market')) }} />
+                <SafeMarkdown content={sectionMd('market')} />
               </TabsContent>
               <TabsContent value="sentiment" className="report-content report-prose">
-                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('sentiment')) }} />
+                <SafeMarkdown content={sectionMd('sentiment')} />
               </TabsContent>
               <TabsContent value="news" className="report-content report-prose space-y-4">
                 <NewsSummaryCards items={highlights?.news ?? []} />
-                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('news')) }} />
+                <SafeMarkdown content={sectionMd('news')} />
               </TabsContent>
               <TabsContent value="fundamentals" className="report-content report-prose space-y-4">
                 <FundamentalsMetricsCard metrics={highlights?.fundamentals ?? []} />
-                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('fundamentals')) }} />
+                <SafeMarkdown content={sectionMd('fundamentals')} />
               </TabsContent>
               <TabsContent value="debate">
                 <DebateTimeline investment={sections.investment_debate} risk={sections.risk_debate} />
               </TabsContent>
               <TabsContent value="full" className="report-content report-prose">
-                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(report) }} />
+                <SafeMarkdown content={report} />
               </TabsContent>
             </Tabs>
           )}

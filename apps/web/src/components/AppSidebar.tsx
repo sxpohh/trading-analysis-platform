@@ -59,7 +59,7 @@ export function AppSidebar() {
   }, [])
 
   return (
-    <Sidebar collapsible="icon" className="border-none bg-black max-md:hidden">
+    <Sidebar collapsible="icon" className="border-none bg-black">
       <SidebarHeader className="px-3 py-4">
         <SidebarMenu>
           <SidebarMenuItem>

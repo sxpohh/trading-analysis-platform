@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { cn } from '@/lib/utils'
+import { todayLocal } from '@/utils/date'
 
 const PRESETS: { id: AnalysisPreset; label: string; hint: string }[] = [
   { id: 'quick', label: '快速', hint: '少轮辩论，约 2–5 分钟' },
@@ -25,14 +26,6 @@ type HomeProps = {
   onStart: (ticker: string, date: string, preset: AnalysisPreset) => void
   loading?: boolean
   watchlist?: WatchlistItem[]
-}
-
-function todayLocal(): string {
-  const d = new Date()
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
 }
 
 export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
