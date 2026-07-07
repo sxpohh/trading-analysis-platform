@@ -5,11 +5,12 @@ from services.ticker import normalize_ticker
 
 
 def test_health_returns_live_mode_when_key_set():
-    client = TestClient(app)
-    r = client.get("/health")
+    with TestClient(app) as client:
+        r = client.get("/health")
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
+    assert body["service"] == "trading-analysis-api"
     assert body["default_ticker"] == "000021.SZ"
 
 

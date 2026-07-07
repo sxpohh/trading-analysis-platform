@@ -2,12 +2,18 @@ export type AgentEvent = {
   type: string
   agent: string
   message: string
+  phase_id?: string
+  status?: string
+  progress_pct?: number
+  label?: string
+  role?: string
 }
 
 export type AnalyzeResponse = {
   job_id: string
   ticker: string
   date: string
+  mode?: string
 }
 
 export type ReportMeta = {
@@ -23,11 +29,34 @@ export type ReportMeta = {
   response_language?: string
 }
 
+export type ReportSection = {
+  title?: string
+  markdown?: string
+  bull?: string
+  bear?: string
+  judge?: string
+  history?: string
+  aggressive?: string
+  neutral?: string
+  conservative?: string
+}
+
+export type TradeDecision = {
+  signal?: string
+  confidence?: number
+  size_fraction?: number
+  target_price?: number | null
+  stop_loss?: number | null
+  rationale?: string
+}
+
 export type ReportData = {
   job_id?: string
   status?: string
   meta?: ReportMeta
-  decision?: Record<string, unknown> | null
+  decision?: TradeDecision | null
+  sections?: Record<string, ReportSection>
+  exports?: { markdown?: string }
 }
 
 export type ReportResponse = {
@@ -35,6 +64,9 @@ export type ReportResponse = {
   status: string
   report: string | null
   data?: ReportData | null
+  error?: string | null
 }
 
 export type AppView = 'home' | 'progress' | 'report'
+
+export type ReportTab = 'summary' | 'market' | 'sentiment' | 'news' | 'fundamentals' | 'debate' | 'full'

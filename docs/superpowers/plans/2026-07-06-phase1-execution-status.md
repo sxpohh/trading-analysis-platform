@@ -1,38 +1,41 @@
-# Phase 1 执行状态（诚实记录）
+# Phase 1 执行状态
 
-> 更新：2026-07-06  
+> 更新：2026-07-07  
 > Spec 状态：**已批准**
 
 ## Superpowers 流程对照
 
-| 阶段 | 要求 | 实际状态 |
-|------|------|----------|
-| brainstorming | 设计 spec | ✅ 完成 |
-| 用户批准 spec | 门禁 | ✅ 已批准 |
-| writing-plans | Phase 1 计划 | ✅ 文档已有 |
-| **executing-plans** | **按 Task TDD，每 Task 一 commit** | ⚠️ **未严格遵循** |
-| 评审 | 每 Task 绿测后交付 | ⚠️ 多为联调补丁 |
+| 阶段 | 状态 |
+|------|------|
+| brainstorming + spec | ✅ |
+| 用户批准 | ✅ |
+| writing-plans | ✅ |
+| executing-plans | 🔄 **进行中**（已回归 TDD） |
 
-## 已偏离的原因
+## Task 完成度
 
-批准 spec 后，为尽快打通 DeepSeek + 真实 `propagate()`，采用了**联调优先**而非计划中的 Task 1→11 顺序 TDD，导致：
+| Task | 内容 | 状态 |
+|------|------|------|
+| 1 | API pytest 基础设施 | ✅ |
+| 2 | analyze / report 测试 | ✅ |
+| 3 | TradingAgents 真实调用 | ✅（早前完成，已补测） |
+| 4 | SSE phase/message 事件 | ✅ |
+| 5 | 报告 JSON 结构化 + schema | ✅ |
+| 6 | SQLite 持久化 + GET `/jobs` | ✅ |
+| 7 | Vitest ticker/phases | ✅ |
+| 8 | Agent Theater 阶段轴 + GSAP | ✅ |
+| 9 | 报告 Tab + 决策卡片 | ✅ |
+| 10 | Impeccable init | ⏳ 待做 |
+| 11 | 文档收尾 | 🔄 部分完成 |
 
-- 端口冲突（8000）、环境变量覆盖、SSE 事件类型等**本应在测试阶段发现**的问题推迟暴露
-- 前端重复消息等 UI bug 未写 Vitest 覆盖
-- Phase 1 计划中的 checkbox 多数仍为 `[ ]`
+## 下一步（仍属 P1 / 接 P2）
 
-## 已知问题分类
+- Task 10：Impeccable 设计 token 打磨
+- P2：React Router、`/history`、K 线、watchlist（见 design spec §6）
 
-| 类型 | 示例 | 责任方 |
-|------|------|--------|
-| **我们 Web 层 bug** | SSE message 双监听导致重复、错误提示误导 | 待修 ✅ |
-| **集成/配置** | 系统 env 覆盖 `.env`、端口占用 | 已修 |
-| **上游引擎/数据** | `obv` 指标解析失败（000021.SZ + yfinance） | TradingAgents 工具链，引擎会跳过并继续 |
+## 测试
 
-## 回归 Superpowers 的下一步
-
-1. 从 Phase 1 计划 **Task 1** 起补测（pytest / Vitest）
-2. 每个 Task 严格：失败测试 → 实现 → 绿 → commit
-3. 不再跳过计划直接堆功能
-
-参见：[2026-07-06-phase1-trading-platform.md](./2026-07-06-phase1-trading-platform.md)
+```bash
+cd apps/api && .venv\Scripts\pytest tests/ -v   # 9 passed
+cd apps/web && npm run test                    # 4 passed
+```

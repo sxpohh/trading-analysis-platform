@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from services.llm_config import build_trading_config, get_analysis_mode, get_llm_display_info, has_llm_key
+from services import db as job_db
 from services.report_builder import build_report_payload
 from services.stream_mapper import PhaseTracker, message_to_event
 from services.ticker import normalize_trade_date
@@ -65,7 +66,12 @@ def _mock_report(ticker: str, date: str) -> dict:
         "status": "completed",
         "meta": {"ticker": ticker, "date": date, "mode": "mock"},
         "decision": {"signal": "HOLD", "confidence": 0.5, "rationale": "演示模式"},
-        "sections": {},
+        "sections": {
+            "market": {"title": "市场分析", "markdown": "演示数据"},
+            "sentiment": {"title": "情绪分析", "markdown": "演示数据"},
+            "news": {"title": "新闻分析", "markdown": "演示数据"},
+            "fundamentals": {"title": "基本面分析", "markdown": "演示数据"},
+        },
         "exports": {"markdown": markdown},
     }
 
@@ -151,19 +157,49 @@ class AnalyzerService:
             mode=get_analysis_mode(),
         )
         self._jobs[job_id] = job
+        job_db.insert_job(job_id, job.ticker, job.date, job.mode)
         return job
 
     def get_job(self, job_id: str) -> AnalysisJob | None:
-        return self._jobs.get(job_id)
+        if job_id in self._jobs:
+            return self._jobs[job_id]
+        row = job_db.get_job_row(job_id)
+        if row is None:
+            return None
+        job = AnalysisJob(
+            job_id=row["id"],
+            ticker=row["ticker"],
+            date=row["trade_date"],
+            status=row["status"],
+            mode=row["mode"],
+            report=row.get("report"),
+            error=row.get("error"),
+        )
+        self._jobs[job_id] = job
+        return job
+
+    def _persist_job(self, job: AnalysisJob) -> None:
+        duration = None
+        if job.report and job.report.get("meta"):
+            duration = job.report["meta"].get("duration_sec")
+        job_db.update_job(
+            job.job_id,
+            status=job.status,
+            error=job.error,
+            report=job.report,
+            duration_sec=duration,
+        )
 
     async def run_analysis(self, job: AnalysisJob) -> None:
         job.status = "running"
         job.mode = get_analysis_mode()
+        job_db.update_job(job.job_id, status="running")
 
         if TRADINGAGENTS_AVAILABLE and has_llm_key() and TradingAgentsGraph is not None:
             try:
                 await asyncio.to_thread(_run_propagate, job)
                 job.status = "completed"
+                self._persist_job(job)
                 return
             except Exception as exc:
                 logger.exception("TradingAgents propagate failed")
@@ -176,6 +212,7 @@ class AnalyzerService:
                 job.events.append({"type": "error", "agent": "System", "message": f"分析失败: {msg}"})
                 job.error = msg
                 job.status = "failed"
+                self._persist_job(job)
                 return
 
         for event in _mock_events(job.ticker):
@@ -183,6 +220,7 @@ class AnalyzerService:
             await asyncio.sleep(0.35)
         job.report = _mock_report(job.ticker, job.date)
         job.status = "completed"
+        self._persist_job(job)
 
 
 analyzer_service = AnalyzerService()

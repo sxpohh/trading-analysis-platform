@@ -25,6 +25,9 @@ load_dotenv(_API_DIR / ".env", override=True)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from services import db as job_db
+
+    job_db.init_db()
     yield
 
 
@@ -126,6 +129,13 @@ async def stream(job_id: str):
             await asyncio.sleep(0.3)
 
     return EventSourceResponse(event_generator())
+
+
+@app.get("/jobs")
+async def list_jobs(limit: int = 20):
+    from services import db as job_db
+
+    return {"jobs": job_db.list_jobs(limit=min(limit, 100))}
 
 
 @app.get("/reports/{job_id}")
