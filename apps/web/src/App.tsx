@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
+import { BacktestsPage } from './pages/BacktestsPage'
 import { ComparePage } from './pages/ComparePage'
 import { HistoryPage } from './pages/HistoryPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -23,6 +24,8 @@ function App() {
           <Route path="history/compare" element={<ComparePage />} />
           <Route path="watchlist" element={<WatchlistPage />} />
           <Route path="queue" element={<QueuePage />} />
+          <Route path="backtests" element={<BacktestsPage />} />
+          <Route path="backtests/:backtestId" element={<BacktestsPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

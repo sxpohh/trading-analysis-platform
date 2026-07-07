@@ -261,3 +261,75 @@ export type DashboardResponse = {
   watchlist: WatchlistItem[]
   queue: QueueStats
 }
+
+export type BacktestSummaryMetrics = {
+  sharpe?: number | null
+  hit_rate?: number | null
+  total_return?: number | null
+  trade_count?: number
+}
+
+export type BacktestListItem = {
+  id: string
+  tickers: string[]
+  start_date: string
+  end_date: string
+  frequency: string
+  dry_run: boolean
+  status: string
+  created_at: string
+  completed_at?: string | null
+  duration_sec?: number | null
+  summary?: BacktestSummaryMetrics | null
+}
+
+export type BacktestTrade = {
+  ticker: string
+  decision_date: string
+  dataset_split?: string
+  realised_return?: number
+  entry_price?: number | null
+  exit_price?: number | null
+  exit_date?: string | null
+  notes?: string
+  recommendation?: {
+    signal?: string
+    confidence?: number | null
+    size_fraction?: number | null
+  }
+}
+
+export type BacktestReport = {
+  sharpe?: number
+  hit_rate?: number
+  expectancy?: number
+  avg_trade_return?: number
+  worst_drawdown?: number
+  total_return?: number
+  n_buy?: number
+  n_sell?: number
+  n_hold?: number
+  estimated_cost_usd?: number
+  warning_rate?: number
+  trades?: BacktestTrade[]
+  meta?: Record<string, unknown>
+}
+
+export type BacktestDetail = BacktestListItem & {
+  error?: string | null
+  report?: BacktestReport | null
+}
+
+export type BacktestsResponse = {
+  backtests: BacktestListItem[]
+}
+
+export type CreateBacktestResponse = {
+  id: string
+  tickers: string[]
+  start_date: string
+  end_date: string
+  frequency: string
+  dry_run: boolean
+  status: string
+}

@@ -1969,3 +1969,76 @@
   align-items: center;
   justify-content: center;
 }
+
+.backtests-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.backtest-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.88rem;
+}
+
+.backtest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.backtest-list-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+  background: var(--color-surface-raised);
+}
+
+.backtest-list-item.active {
+  border-color: var(--color-accent);
+}
+
+.backtest-detail-panel {
+  min-height: 24rem;
+}
+
+.backtest-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.backtest-metric {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.backtest-trades-table td,
+.backtest-trades-table th {
+  font-size: 0.82rem;
+}
+
+@media (max-width: 900px) {
+  .backtests-layout {
+    grid-template-columns: 1fr;
+  }
+}

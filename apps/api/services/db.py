@@ -56,6 +56,24 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS backtests (
+                id TEXT PRIMARY KEY,
+                tickers_json TEXT NOT NULL,
+                start_date TEXT NOT NULL,
+                end_date TEXT NOT NULL,
+                frequency TEXT NOT NULL,
+                dry_run INTEGER NOT NULL DEFAULT 1,
+                status TEXT NOT NULL,
+                error TEXT,
+                report_json TEXT,
+                created_at TEXT NOT NULL,
+                completed_at TEXT,
+                duration_sec REAL
+            )
+            """
+        )
         conn.commit()
 
 
@@ -394,6 +412,128 @@ def list_recent_completed(limit: int = 5) -> list[dict[str, Any]]:
                 "signal": _signal_from_report_json(row["report_json"]),
                 "verdict": row["verdict"],
                 "verdict_note": row["note"],
+            }
+        )
+    return result
+
+
+def insert_backtest(
+    backtest_id: str,
+    tickers: list[str],
+    start_date: str,
+    end_date: str,
+    frequency: str,
+    dry_run: bool,
+) -> None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.execute(
+            """
+            INSERT INTO backtests (
+                id, tickers_json, start_date, end_date, frequency, dry_run, status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+            """,
+            (
+                backtest_id,
+                json.dumps(tickers, ensure_ascii=False),
+                start_date,
+                end_date,
+                frequency,
+                1 if dry_run else 0,
+                _now_iso(),
+            ),
+        )
+        conn.commit()
+
+
+def update_backtest(
+    backtest_id: str,
+    *,
+    status: str,
+    error: str | None = None,
+    report: dict[str, Any] | None = None,
+    duration_sec: float | None = None,
+) -> None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        if status in ("completed", "failed"):
+            conn.execute(
+                """
+                UPDATE backtests
+                SET status = ?,
+                    error = COALESCE(?, error),
+                    report_json = COALESCE(?, report_json),
+                    completed_at = ?,
+                    duration_sec = COALESCE(?, duration_sec)
+                WHERE id = ?
+                """,
+                (
+                    status,
+                    error,
+                    json.dumps(report, ensure_ascii=False) if report else None,
+                    _now_iso(),
+                    duration_sec,
+                    backtest_id,
+                ),
+            )
+        else:
+            conn.execute("UPDATE backtests SET status = ? WHERE id = ?", (status, backtest_id))
+        conn.commit()
+
+
+def get_backtest_row(backtest_id: str) -> dict[str, Any] | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM backtests WHERE id = ?", (backtest_id,)).fetchone()
+    if row is None:
+        return None
+    data = dict(row)
+    data["tickers"] = json.loads(data.pop("tickers_json"))
+    data["dry_run"] = bool(data["dry_run"])
+    if data.get("report_json"):
+        data["report"] = json.loads(data["report_json"])
+    return data
+
+
+def list_backtests(limit: int = 20) -> list[dict[str, Any]]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT id, tickers_json, start_date, end_date, frequency, dry_run,
+                   status, created_at, completed_at, duration_sec, report_json
+            FROM backtests
+            ORDER BY created_at DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        summary = None
+        if row["report_json"]:
+            try:
+                report = json.loads(row["report_json"])
+                summary = {
+                    "sharpe": report.get("sharpe"),
+                    "hit_rate": report.get("hit_rate"),
+                    "total_return": report.get("total_return"),
+                    "trade_count": len(report.get("trades") or []),
+                }
+            except json.JSONDecodeError:
+                summary = None
+        result.append(
+            {
+                "id": row["id"],
+                "tickers": json.loads(row["tickers_json"]),
+                "start_date": row["start_date"],
+                "end_date": row["end_date"],
+                "frequency": row["frequency"],
+                "dry_run": bool(row["dry_run"]),
+                "status": row["status"],
+                "created_at": row["created_at"],
+                "completed_at": row["completed_at"],
+                "duration_sec": row["duration_sec"],
+                "summary": summary,
             }
         )
     return result

@@ -2,6 +2,9 @@ import type {
   AgentEvent,
   AnalyzeResponse,
   BatchAnalyzeResponse,
+  BacktestDetail,
+  BacktestsResponse,
+  CreateBacktestResponse,
   DashboardResponse,
   JobSummary,
   JobsResponse,
@@ -156,6 +159,34 @@ export async function fetchQueue(): Promise<QueueResponse> {
 export async function fetchDashboard(): Promise<DashboardResponse> {
   const res = await fetch(`${API_BASE}/dashboard`)
   if (!res.ok) throw new Error(`获取工作台失败: ${res.status}`)
+  return res.json()
+}
+
+export async function createBacktest(body: {
+  tickers: string[]
+  start_date: string
+  end_date: string
+  frequency?: string
+  dry_run?: boolean
+}): Promise<CreateBacktestResponse> {
+  const res = await fetch(`${API_BASE}/backtests`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function fetchBacktests(): Promise<BacktestsResponse> {
+  const res = await fetch(`${API_BASE}/backtests`)
+  if (!res.ok) throw new Error(`获取回测列表失败: ${res.status}`)
+  return res.json()
+}
+
+export async function fetchBacktest(id: string): Promise<BacktestDetail> {
+  const res = await fetch(`${API_BASE}/backtests/${id}`)
+  if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 

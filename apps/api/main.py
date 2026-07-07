@@ -74,6 +74,14 @@ class BatchAnalyzeRequest(BaseModel):
     date: str = Field(..., examples=["2026-07-07"])
 
 
+class BacktestRequest(BaseModel):
+    tickers: list[str] = Field(..., min_length=1, max_length=5, examples=[["AAPL"]])
+    start_date: str = Field(..., examples=["2026-06-01"])
+    end_date: str = Field(..., examples=["2026-06-30"])
+    frequency: str = Field(default="weekly", examples=["weekly", "daily"])
+    dry_run: bool = Field(default=True, description="演示模式不消耗 LLM 额度")
+
+
 class VerdictRequest(BaseModel):
     verdict: str = Field(..., examples=["adopt", "doubt", "ignore"])
     note: str = ""
@@ -81,15 +89,19 @@ class VerdictRequest(BaseModel):
 
 VALID_VERDICTS = frozenset({"adopt", "doubt", "ignore"})
 VALID_PRESETS = frozenset({"quick", "standard", "deep"})
+VALID_FREQUENCIES = frozenset({"weekly", "daily"})
 
 
 @app.get("/health")
 async def health():
+    from services.backtest_runner import backtest_supported
+
     return {
         "status": "ok",
         "service": "trading-analysis-api",
         "mode": get_analysis_mode(),
         "llm_configured": has_llm_key(),
+        "backtest_supported": backtest_supported(),
         "default_ticker": DEFAULT_TICKER,
         "queue": job_queue.stats(),
     }
@@ -351,4 +363,77 @@ async def get_report(job_id: str):
         "report": job.report_markdown,
         "data": job.report,
         "verdict": job_db.get_verdict(job_id),
+    }
+
+
+@app.post("/backtests")
+async def create_backtest(req: BacktestRequest):
+    from services import db as job_db
+    from services.backtest_runner import backtest_supported
+    from services.backtest_service import execute_backtest_job
+
+    if not backtest_supported():
+        raise HTTPException(status_code=503, detail="回测模块不可用")
+    if req.frequency not in VALID_FREQUENCIES:
+        raise HTTPException(status_code=422, detail="frequency 须为 weekly 或 daily")
+    if not req.dry_run and not has_llm_key():
+        raise HTTPException(status_code=422, detail="真实回测需配置 LLM API Key")
+
+    try:
+        start = normalize_trade_date(req.start_date)
+        end = normalize_trade_date(req.end_date)
+        tickers = [normalize_ticker(t) for t in req.tickers]
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    backtest_id = str(uuid.uuid4())
+    job_db.insert_backtest(
+        backtest_id,
+        tickers,
+        start,
+        end,
+        req.frequency,
+        req.dry_run,
+    )
+    asyncio.create_task(
+        execute_backtest_job(backtest_id, tickers, start, end, req.frequency, req.dry_run)
+    )
+    return {
+        "id": backtest_id,
+        "tickers": tickers,
+        "start_date": start,
+        "end_date": end,
+        "frequency": req.frequency,
+        "dry_run": req.dry_run,
+        "status": "pending",
+    }
+
+
+@app.get("/backtests")
+async def list_backtests(limit: int = 20):
+    from services import db as job_db
+
+    return {"backtests": job_db.list_backtests(limit=min(limit, 50))}
+
+
+@app.get("/backtests/{backtest_id}")
+async def get_backtest(backtest_id: str):
+    from services import db as job_db
+
+    row = job_db.get_backtest_row(backtest_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Backtest not found")
+    return {
+        "id": row["id"],
+        "tickers": row["tickers"],
+        "start_date": row["start_date"],
+        "end_date": row["end_date"],
+        "frequency": row["frequency"],
+        "dry_run": row["dry_run"],
+        "status": row["status"],
+        "error": row.get("error"),
+        "created_at": row["created_at"],
+        "completed_at": row.get("completed_at"),
+        "duration_sec": row.get("duration_sec"),
+        "report": row.get("report"),
     }

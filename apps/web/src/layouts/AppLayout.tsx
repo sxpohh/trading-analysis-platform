@@ -8,6 +8,7 @@ const NAV = [
   { to: '/analyze', label: '分析' },
   { to: '/watchlist', label: '自选' },
   { to: '/queue', label: '队列' },
+  { to: '/backtests', label: '回测' },
   { to: '/history', label: '历史' },
 ] as const
 
