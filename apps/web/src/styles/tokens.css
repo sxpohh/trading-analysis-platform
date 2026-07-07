@@ -61,4 +61,9 @@
   --signal-buy: var(--spotify-white);
   --signal-sell: var(--spotify-negative);
   --signal-hold: var(--spotify-silver);
+
+  --reading-paper-bg: #faf8f5;
+  --reading-paper-ink: #1a1a1a;
+  --reading-paper-heading: #0d0d0d;
+  --reading-paper-muted: #535353;
 }

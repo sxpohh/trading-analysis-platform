@@ -38,11 +38,20 @@ export function ShareLinkButton({ resourceType, resourceId, disabled }: ShareLin
         <Share2 />
         分享
       </Button>
-      {message && (
-        <span className={cn('text-xs', message.includes('失败') ? 'text-destructive' : 'text-muted-foreground')}>
-          {message}
-        </span>
-      )}
+      <span
+        role="status"
+        aria-live="polite"
+        className={cn(
+          'text-xs',
+          message
+            ? message.includes('失败')
+              ? 'text-destructive'
+              : 'text-muted-foreground'
+            : 'sr-only',
+        )}
+      >
+        {message ?? ' '}
+      </span>
     </span>
   )
 }

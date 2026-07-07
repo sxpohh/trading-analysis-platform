@@ -70,7 +70,7 @@ export function RunPage() {
         try {
           const data = await fetchReport(jobId)
           notifyAnalysisComplete({
-            ticker,
+            ticker: data.data?.meta?.ticker ?? ticker,
             jobId,
             signal: data.data?.decision?.signal,
           })
@@ -87,7 +87,7 @@ export function RunPage() {
         }
       },
       () => {
-        setErrorMessage('SSE 连接中断，请确认 API 在 8001 端口运行')
+        setErrorMessage('SSE 连接中断，请稍后重试')
         setStreamStatus('error')
       },
     )

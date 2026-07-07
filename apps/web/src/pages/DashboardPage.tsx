@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchDashboard } from '@/api/client'
 import { EthicsDisclaimer } from '@/components/EthicsDisclaimer'
@@ -6,6 +6,7 @@ import { Home } from '@/components/Home'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { useIntervalWhenVisible } from '@/hooks/useIntervalWhenVisible'
 import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
 import { humanizeError } from '@/utils/errors'
 import { signalVariant } from '@/lib/signals'
@@ -28,11 +29,7 @@ export function DashboardPage() {
       .then(setData)
       .catch((err) => setError(humanizeError(err instanceof Error ? err.message : '加载失败')))
 
-  useEffect(() => {
-    reload()
-    const t = setInterval(reload, 8000)
-    return () => clearInterval(t)
-  }, [])
+  useIntervalWhenVisible(reload, 8000)
 
   const handleStart = async (ticker: string, date: string, preset: AnalysisPreset) => {
     setError(null)

@@ -74,13 +74,13 @@
 .report-main.reading-light {
   padding: var(--space-5);
   border-radius: var(--radius-lg);
-  background: #faf8f5;
-  color: #1a1a1a;
+  background: var(--reading-paper-bg);
+  color: var(--reading-paper-ink);
 }
 
 .report-main.reading-light .report-content,
 .report-main.reading-light .report-prose {
-  color: #1a1a1a;
+  color: var(--reading-paper-ink);
 }
 
 .report-main.reading-light .report-content h1,
@@ -89,11 +89,11 @@
 .report-main.reading-light .report-prose h1,
 .report-main.reading-light .report-prose h2,
 .report-main.reading-light .report-prose h3 {
-  color: #0d0d0d;
+  color: var(--reading-paper-heading);
 }
 
 .report-main.reading-light .report-prose .report-empty {
-  color: #535353;
+  color: var(--reading-paper-muted);
 }
 
 .report-content,

@@ -4,6 +4,7 @@ import { Sparkles } from 'lucide-react'
 import { checkApiHealth, fetchQueue } from '@/api/client'
 import { Badge } from '@/components/ui/badge'
 import { isNavActive, NAV_ITEMS } from '@/config/nav'
+import { useIntervalWhenVisible } from '@/hooks/useIntervalWhenVisible'
 import {
   Sidebar,
   SidebarContent,
@@ -28,15 +29,11 @@ export function AppSidebar() {
     checkApiHealth().then(setApiReady)
   }, [])
 
-  useEffect(() => {
-    const poll = () =>
-      fetchQueue()
-        .then((res) => setQueueActive(res.stats.total_active))
-        .catch(() => setQueueActive(0))
-    poll()
-    const timer = setInterval(poll, 8000)
-    return () => clearInterval(timer)
-  }, [])
+  useIntervalWhenVisible(() => {
+    fetchQueue()
+      .then((res) => setQueueActive(res.stats.total_active))
+      .catch(() => setQueueActive(0))
+  }, 8000)
 
   return (
     <Sidebar collapsible="icon" className="border-none bg-black">
@@ -76,7 +73,7 @@ export function AppSidebar() {
                         'rounded-md text-sm transition-colors',
                         item.cta
                           ? cn(
-                              'mx-1 my-2 rounded-full bg-primary font-bold text-primary-foreground hover:bg-[#1db954] hover:text-primary-foreground',
+                              'mx-1 my-2 rounded-full bg-primary font-bold text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:text-primary-foreground',
                               active && 'ring-2 ring-white/20',
                             )
                           : active

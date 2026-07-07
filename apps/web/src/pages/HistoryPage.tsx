@@ -4,6 +4,7 @@ import { fetchJobs } from '@/api/client'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -148,10 +149,9 @@ export function HistoryPage() {
                   <tr key={job.id}>
                     <td className="px-3 py-2">
                       {job.status === 'completed' && (
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={selected.includes(job.id)}
-                          onChange={() => toggleSelect(job.id)}
+                          onCheckedChange={() => toggleSelect(job.id)}
                           aria-label={`选择 ${job.ticker} ${job.trade_date}`}
                         />
                       )}

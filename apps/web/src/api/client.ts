@@ -279,7 +279,7 @@ export function subscribeToStream(
 
   source.onerror = () => {
     if (finished || source.readyState === EventSource.CONNECTING) return
-    onError(new Error('SSE 连接中断，请确认 API 在 8001 端口运行'))
+    onError(new Error('SSE 连接中断，请稍后重试'))
     source.close()
   }
 

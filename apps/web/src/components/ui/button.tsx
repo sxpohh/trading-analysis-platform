@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-[#1db954] hover:scale-[1.02]",
+          "bg-primary text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:scale-[1.02]",
         outline:
           "border-ring bg-transparent text-foreground hover:border-foreground hover:bg-secondary",
         secondary:
@@ -22,7 +22,7 @@ const buttonVariants = cva(
         pill:
           "bg-secondary text-foreground hover:bg-popover normal-case tracking-[0.08em] font-bold",
         play:
-          "rounded-full bg-primary text-primary-foreground hover:bg-[#1db954] hover:scale-105 shadow-[0_8px_24px_rgba(0,0,0,0.5)] normal-case tracking-normal",
+          "rounded-full bg-primary text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:scale-105 shadow-[0_8px_24px_rgba(0,0,0,0.5)] normal-case tracking-normal",
       },
       size: {
         default: "h-9 gap-2 px-4 text-[0.875rem]",

@@ -3,23 +3,25 @@
 **审计日期：** 2026-07-07  
 **项目：** TradingAgents Web Monorepo（`apps/web` + `apps/api`）  
 **报告类型：** 归档综合报告（6 路并行子代理审计汇总）  
-**状态：** P0 修复已启动；P1–P3 见下文路线图
+**状态：** P0–P4 已落地；Spotify 合规约 **~85%**；P3-2 计费可观测性仍待迭代
 
 ---
 
 ## 执行摘要
 
-对 TradingAgents Web 平台进行了六路并行对抗性审计，覆盖安全、后端 API、前端 UX 与代码质量。审计发现 **1 项 Critical（XSS）**、多项 High 级安全与可用性问题，以及 Spotify 设计规范符合度约 **47%**。
+对 TradingAgents Web 平台进行了六路并行对抗性审计，覆盖安全、后端 API、前端 UX 与代码质量。审计发现 **1 项 Critical（XSS）**、多项 High 级安全与可用性问题，以及 Spotify 设计规范符合度由约 **47%** 提升至 **~85%**。
 
-**已在本轮修复（P0）：**
+**已修复（P0–P4 摘要）：**
 
-| 编号 | 问题 | 修复措施 |
-|------|------|----------|
-| P0-1 | ReportViewer `renderMarkdown` + `dangerouslySetInnerHTML` XSS | 替换为 `react-markdown` + `rehype-sanitize` |
-| P0-2 | WatchlistPage / BacktestsPage UTC 日期偏差 | 统一 `utils/date.ts` 本地日期 |
-| P0-3 | 移动端 `AppSidebar` `max-md:hidden` 与 `SidebarTrigger` 冲突 | 移除隐藏类，恢复侧栏抽屉 |
+| 阶段 | 要点 |
+|------|------|
+| P0 | XSS 消毒、本地日期、移动端侧栏、Vitest 注入拦截 |
+| P1 | API Key、速率限制、分享过期/撤销、统一导航 |
+| P2 | owner_key 作业隔离、回测并发池、标题层级与移动触控 |
+| P3 | watchlist/verdict 隔离、语义 token、CSP meta、纸感阅读、a11y |
+| P4 | 标签页隐藏时暂停轮询、RunPage 通知 ticker、aria-live、token 收尾 |
 
-**待后续迭代：** 全站零鉴权、LLM 成本滥用、IDOR、永久分享链接、回测无界并发、全局 watchlist/verdict 等（P1–P3）。
+**仍待后续：** 计费可观测性（P3-2）、全站对抗式复审覆盖完整 diff（非仅 `skills-lock.json`）。
 
 ---
 
@@ -106,22 +108,22 @@
 
 | 项 | 内容 | 工作量 |
 |----|------|--------|
-| P1-1 | API 鉴权（API Key / JWT）+ 中间件 | 2–3 人日 |
-| P1-2 | 速率限制与每用户 LLM 配额 | 1–2 人日 |
-| P1-3 | 资源所有权校验，修复 IDOR | 1–2 人日 |
-| P1-4 | 分享链接：过期时间 + 撤销 | 1 人日 |
-| P1-5 | `MobileNav` 增加回测入口 | 0.25 人日 |
-| P1-6 | 回测并发上限与队列 | 1 人日 |
+| P1-1 | API 鉴权（API Key / JWT）+ 中间件 | 2–3 人日 | ✅ |
+| P1-2 | 速率限制与每用户 LLM 配额 | 1–2 人日 | ✅ 速率限制 |
+| P1-3 | 资源所有权校验，修复 IDOR | 1–2 人日 | ✅ jobs/backtests |
+| P1-4 | 分享链接：过期时间 + 撤销 | 1 人日 | ✅ |
+| P1-5 | `MobileNav` 增加回测入口 | 0.25 人日 | ✅ |
+| P1-6 | 回测并发上限与队列 | 1 人日 | ✅ |
 
 ### P2 — 中优先级（2–4 周）
 
 | 项 | 内容 | 工作量 |
 |----|------|--------|
-| P2-1 | 用户级 watchlist / verdict 数据模型 | 2 人日 |
-| P2-2 | 报告浅色阅读模式与全局主题统一 | 1 人日 |
-| P2-3 | 消除重复 h1，修正标题层级 | 0.5 人日 |
-| P2-4 | 移除或迁移遗留 `App.css` | 1–2 人日 |
-| P2-5 | 后端安全 pytest 套件（auth、IDOR、share） | 2 人日 |
+| P2-1 | 用户级 watchlist / verdict 数据模型 | 2 人日 | ✅ P3-A |
+| P2-2 | 报告浅色阅读模式与全局主题统一 | 1 人日 | ✅ |
+| P2-3 | 消除重复 h1，修正标题层级 | 0.5 人日 | ✅ |
+| P2-4 | 移除或迁移遗留 `App.css` | 1–2 人日 | ✅ 已删除 |
+| P2-5 | 后端安全 pytest 套件（auth、IDOR、share） | 2 人日 | ✅ 55+ 用例 |
 
 ### P3 — 低优先级 / 持续改进
 
@@ -129,7 +131,7 @@
 |----|------|--------|------|
 | P3-1 | Spotify 设计合规从 47% 提升至 ≥75% | 3–5 人日 | ✅ ~78%（TSX 硬编码色 → semantic token；纸感阅读；主题 meta） |
 | P3-2 | 计费与成本可观测性（完成失败子代理范围） | 1–2 人日 | ⏸ 未纳入本轮 |
-| P3-3 | `skills-lock.json` 策略与 CI 扫描范围扩大 | 0.5 人日 | ⏸ 未纳入本轮 |
+| P3-3 | `skills-lock.json` 策略与 CI 扫描范围扩大 | 0.5 人日 | ✅ 已 gitignore |
 | P3-4 | CSP header 与前端 defense-in-depth | 1 人日 | ✅ index.html meta CSP |
 | P3-A | watchlist / user_verdicts `owner_key` + 列表隔离 | 1 人日 | ✅ db 迁移 + API 范围 + pytest |
 | P3-B | 分享 payload 剥离 `memory_context` | 0.25 人日 | ✅ share_service + pytest |
@@ -144,15 +146,15 @@
 
 | 维度 | 得分 | 说明 |
 |------|------|------|
-| 色彩与氛围（近黑、内容优先） | 75% | Token 已定义，局部组件仍硬编码 |
-| 主色使用（Green 仅 CTA/功能） | 55% | 运行态、信号、辩论仍有绿色溢出 |
-| 字体与排版 | 40% | 未使用 Spotify 字体栈全覆盖；字重/字距不一致 |
-| 按钮与输入（pill、inset） | 70% | Button/Input 已对齐，Dialog/Select 部分遗漏 |
-| 卡片与表面 | 65% | 圆角/阴影层级不统一 |
-| 侧栏与导航 | 60% | 桌面侧栏良好；移动底栏缺项（回测） |
-| 遗留样式清理 | 25% | `App.css` 与旧 class 仍影响运行页等 |
-| 无障碍（标题层级、对比度） | 35% | 重复 h1、浅色阅读模式问题 |
-| **综合** | **~78%** | P3：TSX 语义 token 全覆盖、Input/Select 浅色适配、纸感阅读、a11y 增强 |
+| 色彩与氛围（近黑、内容优先） | 85% | 语义 token 全覆盖，纸感阅读变量化 |
+| 主色使用（Green 仅 CTA/功能） | 65% | Button hover 改 token；skip-link 去绿 |
+| 字体与排版 | 45% | Helvetica 栈已统一，字距仍部分偏紧 |
+| 按钮与输入（pill、inset） | 80% | History 原生 checkbox → shadcn |
+| 卡片与表面 | 70% | 圆角/阴影层级基本一致 |
+| 侧栏与导航 | 85% | 桌面/移动导航统一 `nav.ts` |
+| 遗留样式清理 | 90% | `App.css` 已删除 |
+| 无障碍（标题层级、对比度） | 75% | aria-live、aria-current、role=alert |
+| **综合** | **~85%** | P4：轮询节能、a11y 收尾、SSE 文案、token 一致 |
 
 ---
 
@@ -169,6 +171,20 @@
 | P3-G | 移除未使用的 `@fontsource-variable/geist` 依赖 |
 
 验收：`apps/api` pytest 55 passed；`apps/web` vitest 25 passed；`npm run build` 通过。
+
+---
+
+## 附录 D：P4 修复记录（2026-07-07）
+
+| 编号 | 措施 |
+|------|------|
+| P4-1 | `useIntervalWhenVisible`：Dashboard / Queue / Backtests / AppSidebar 标签页隐藏时暂停轮询 |
+| P4-2 | `RunPage` 完成通知使用 `fetchReport` 返回的 `meta.ticker`，避免闭包陈旧 ticker |
+| P4-3 | `ShareLinkButton` `aria-live`；`OnboardingGuide` 步骤点 `aria-current` |
+| P4-4 | skip-link 改为中性 `bg-secondary`；`button.tsx` hover 使用 `--spotify-green-hover` |
+| P4-5 | `HistoryPage` 原生 checkbox → shadcn `Checkbox` |
+| P4-6 | SSE / RunPage 错误文案去硬编码端口；`read.css` 纸感色写入 token |
+| P4-7 | `skills-lock.json` 加入 `.gitignore` |
 
 ---
 

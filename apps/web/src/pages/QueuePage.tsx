@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchQueue } from '@/api/client'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useIntervalWhenVisible } from '@/hooks/useIntervalWhenVisible'
 import type { QueueJob, QueueStats } from '@/types/api'
 
 function statusLabel(status: string): string {
@@ -30,11 +31,7 @@ export function QueuePage() {
       })
       .catch((err) => setError(err instanceof Error ? err.message : '加载失败'))
 
-  useEffect(() => {
-    reload()
-    const timer = setInterval(reload, 4000)
-    return () => clearInterval(timer)
-  }, [])
+  useIntervalWhenVisible(reload, 4000)
 
   return (
     <Card>

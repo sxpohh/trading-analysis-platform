@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useIntervalWhenVisible } from '@/hooks/useIntervalWhenVisible'
 import { daysAgoLocal, todayLocal } from '@/utils/date'
 import { humanizeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
@@ -50,11 +51,7 @@ export function BacktestsPage() {
       .then((res) => setItems(res.backtests))
       .catch((err) => setError(humanizeError(err instanceof Error ? err.message : '加载失败')))
 
-  useEffect(() => {
-    reloadList()
-    const timer = setInterval(reloadList, 5000)
-    return () => clearInterval(timer)
-  }, [])
+  useIntervalWhenVisible(reloadList, 5000)
 
   useEffect(() => {
     if (!backtestId) {

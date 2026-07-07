@@ -55,10 +55,13 @@ export function OnboardingGuide() {
           <DialogDescription>{current.body}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex justify-center gap-2 py-2" aria-hidden="true">
-          {STEPS.map((_, i) => (
+        <div className="flex justify-center gap-2 py-2" role="tablist" aria-label="引导步骤">
+          {STEPS.map((s, i) => (
             <span
               key={i}
+              role="tab"
+              aria-current={i === step ? 'step' : undefined}
+              aria-label={`${s.title}，第 ${i + 1} 步`}
               className={cn(
                 'size-2 rounded-full bg-muted transition-colors',
                 i === step && 'bg-white',

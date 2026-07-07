@@ -26,3 +26,6 @@ Thumbs.db
 
 # Runtime data
 apps/api/data/
+
+# Cursor skill lock (local tooling artifact)
+skills-lock.json
