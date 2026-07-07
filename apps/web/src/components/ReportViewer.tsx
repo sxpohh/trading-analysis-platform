@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DecisionCard } from './DecisionCard'
+import { CostPanel } from './CostPanel'
 import { MarketChartPanel } from './MarketChartPanel'
 import type { ReportData, ReportMeta, ReportTab } from '../types/api'
 
@@ -112,6 +113,8 @@ export function ReportViewer({
       {watchMsg && <p className="subtitle-sm">{watchMsg}</p>}
 
       <MarketChartPanel ticker={ticker} tradeDate={analysisDate} />
+
+      <CostPanel meta={meta} />
 
       {meta && (
         <div className="report-meta">

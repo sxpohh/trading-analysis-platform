@@ -3,6 +3,7 @@ import { AppLayout } from './layouts/AppLayout'
 import { ComparePage } from './pages/ComparePage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
+import { QueuePage } from './pages/QueuePage'
 import { ReportPage } from './pages/ReportPage'
 import { RunPage } from './pages/RunPage'
 import { WatchlistPage } from './pages/WatchlistPage'
@@ -19,6 +20,7 @@ function App() {
           <Route path="history" element={<HistoryPage />} />
           <Route path="history/compare" element={<ComparePage />} />
           <Route path="watchlist" element={<WatchlistPage />} />
+          <Route path="queue" element={<QueuePage />} />
         </Route>
       </Routes>
     </BrowserRouter>

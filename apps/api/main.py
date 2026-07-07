@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
@@ -17,6 +17,7 @@ from sse_starlette.sse import EventSourceResponse
 from services.analyzer import analyzer_service
 from services.llm_config import get_analysis_mode, has_llm_key
 from services.market import fetch_market
+from services.queue import job_queue, new_batch_id
 from services.ticker import DEFAULT_TICKER, normalize_ticker, normalize_trade_date
 
 _API_DIR = Path(__file__).resolve().parent
@@ -65,6 +66,11 @@ class WatchlistRequest(BaseModel):
     note: str = ""
 
 
+class BatchAnalyzeRequest(BaseModel):
+    tickers: list[str] = Field(..., min_length=1, max_length=20)
+    date: str = Field(..., examples=["2026-07-07"])
+
+
 @app.get("/health")
 async def health():
     return {
@@ -73,11 +79,12 @@ async def health():
         "mode": get_analysis_mode(),
         "llm_configured": has_llm_key(),
         "default_ticker": DEFAULT_TICKER,
+        "queue": job_queue.stats(),
     }
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
-async def analyze(req: AnalyzeRequest, background_tasks: BackgroundTasks):
+async def analyze(req: AnalyzeRequest):
     try:
         ticker = normalize_ticker(req.ticker)
         date = normalize_trade_date(req.date)
@@ -86,8 +93,60 @@ async def analyze(req: AnalyzeRequest, background_tasks: BackgroundTasks):
 
     job_id = str(uuid.uuid4())
     job = analyzer_service.create_job(job_id, ticker, date)
-    background_tasks.add_task(analyzer_service.run_analysis, job)
+    await job_queue.enqueue(analyzer_service, job)
     return AnalyzeResponse(job_id=job_id, ticker=job.ticker, date=job.date, mode=job.mode)
+
+
+@app.post("/analyze/batch")
+async def analyze_batch(req: BatchAnalyzeRequest):
+    try:
+        date = normalize_trade_date(req.date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    batch_id = new_batch_id()
+    jobs = []
+    seen: set[str] = set()
+    for raw in req.tickers:
+        try:
+            ticker = normalize_ticker(raw)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if ticker in seen:
+            continue
+        seen.add(ticker)
+        job_id = str(uuid.uuid4())
+        jobs.append(analyzer_service.create_job(job_id, ticker, date))
+
+    if not jobs:
+        raise HTTPException(status_code=422, detail="无有效 ticker")
+
+    await job_queue.enqueue_batch(analyzer_service, jobs, batch_id=batch_id)
+    return {
+        "batch_id": batch_id,
+        "date": date,
+        "jobs": [
+            {"job_id": j.job_id, "ticker": j.ticker, "status": j.status}
+            for j in jobs
+        ],
+    }
+
+
+@app.get("/queue")
+async def get_queue():
+    from services import db as job_db
+
+    return {"jobs": job_db.list_active_jobs(), "stats": job_queue.stats()}
+
+
+@app.get("/batches/{batch_id}")
+async def get_batch(batch_id: str):
+    from services import db as job_db
+
+    jobs = job_db.list_jobs_by_batch(batch_id)
+    if not jobs:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return {"batch_id": batch_id, "jobs": jobs}
 
 
 @app.get("/stream/{job_id}")

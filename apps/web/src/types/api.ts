@@ -27,6 +27,11 @@ export type ReportMeta = {
   quick_think_llm?: string
   deep_think_llm?: string
   response_language?: string
+  usage?: {
+    estimated_tokens?: number
+    estimated_cost_cny?: number
+    cost_note?: string
+  }
 }
 
 export type ReportSection = {
@@ -112,4 +117,31 @@ export type WatchlistItem = {
 
 export type WatchlistResponse = {
   items: WatchlistItem[]
+}
+
+export type QueueJob = {
+  id: string
+  ticker: string
+  trade_date: string
+  status: string
+  mode: string
+  batch_id?: string | null
+  created_at: string
+}
+
+export type QueueStats = {
+  queued: number
+  running: number
+  total_active: number
+}
+
+export type QueueResponse = {
+  jobs: QueueJob[]
+  stats: QueueStats
+}
+
+export type BatchAnalyzeResponse = {
+  batch_id: string
+  date: string
+  jobs: { job_id: string; ticker: string; status: string }[]
 }

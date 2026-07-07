@@ -62,6 +62,14 @@ def build_report_payload(
     if llm_info:
         meta.update(llm_info)
 
+    if duration_sec is not None and mode == "live":
+        est_tokens = int(duration_sec * 800)
+        meta["usage"] = {
+            "estimated_tokens": est_tokens,
+            "estimated_cost_cny": round(est_tokens / 1_000_000 * 2.0, 4),
+            "cost_note": "基于耗时粗估，非精确账单",
+        }
+
     return {
         "job_id": job_id,
         "status": "completed",

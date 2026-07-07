@@ -35,6 +35,7 @@ class AnalysisJob:
     date: str
     status: str = "pending"
     mode: str = "mock"
+    batch_id: str | None = None
     events: list[dict] = field(default_factory=list)
     report: dict | None = None
     error: str | None = None
@@ -64,7 +65,17 @@ def _mock_report(ticker: str, date: str) -> dict:
 """
     return {
         "status": "completed",
-        "meta": {"ticker": ticker, "date": date, "mode": "mock"},
+        "meta": {
+            "ticker": ticker,
+            "date": date,
+            "mode": "mock",
+            "duration_sec": 12,
+            "usage": {
+                "estimated_tokens": 9600,
+                "estimated_cost_cny": 0.0192,
+                "cost_note": "演示估算",
+            },
+        },
         "decision": {"signal": "HOLD", "confidence": 0.5, "rationale": "演示模式"},
         "sections": {
             "market": {"title": "市场分析", "markdown": "演示数据"},
@@ -172,6 +183,7 @@ class AnalyzerService:
             date=row["trade_date"],
             status=row["status"],
             mode=row["mode"],
+            batch_id=row.get("batch_id"),
             report=row.get("report"),
             error=row.get("error"),
         )

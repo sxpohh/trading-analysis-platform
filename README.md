@@ -17,7 +17,7 @@
 |------|------|
 | **Phase 1** | MVP：ticker 输入 → SSE Agent 进度 → Markdown 报告（Mock / 真实 LLM） ✅ |
 | **Phase 2** | React Router、分析历史、K 线图表、自选股、历史对比 ✅ |
-| **Phase 3** | 用户账户、订阅计费、报告分享 |
+| **Phase 3** | AKShare A 股行情、批量队列、成本面板 ✅ |
 | **Phase 4** | 多 ticker 对比、自定义 Agent 配置、移动端适配 |
 
 ## 项目结构
@@ -101,6 +101,9 @@ QUICK_THINK_MODEL=deepseek-chat
 | GET | `/jobs/{job_id}` | 单条任务摘要 |
 | GET | `/market/{ticker}` | K 线行情（可选 `?date=` 分析日标记） |
 | GET/POST/DELETE | `/watchlist` | 自选股管理 |
+| POST | `/analyze/batch` | 批量分析排队 |
+| GET | `/queue` | 活跃任务队列 |
+| GET | `/batches/{batch_id}` | 批次任务列表 |
 | GET | `/reports/{job_id}` | 获取 Markdown 报告 |
 
 ## 技术栈

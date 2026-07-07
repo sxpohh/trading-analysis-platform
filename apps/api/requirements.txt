@@ -3,5 +3,6 @@ uvicorn[standard]>=0.32.0
 sse-starlette>=2.1.0
 python-dotenv>=1.0.0
 tradingagents>=0.7.0
+akshare>=1.14.0
 pytest>=8.0.0
 httpx>=0.27.0

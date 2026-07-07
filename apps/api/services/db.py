@@ -44,7 +44,14 @@ def init_db() -> None:
             )
             """
         )
+        _ensure_jobs_batch_column(conn)
         conn.commit()
+
+
+def _ensure_jobs_batch_column(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+    if "batch_id" not in cols:
+        conn.execute("ALTER TABLE jobs ADD COLUMN batch_id TEXT")
 
 
 def _now_iso() -> str:
@@ -192,6 +199,61 @@ def add_watchlist(ticker: str, note: str = "") -> dict[str, Any]:
             (ticker,),
         ).fetchone()
     return dict(row) if row else {"ticker": ticker, "note": note}
+
+
+def set_job_batch(job_id: str, batch_id: str) -> None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.execute("UPDATE jobs SET batch_id = ? WHERE id = ?", (batch_id, job_id))
+        conn.commit()
+
+
+def list_active_jobs(limit: int = 50) -> list[dict[str, Any]]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT id, ticker, trade_date, status, mode, batch_id, created_at
+            FROM jobs
+            WHERE status IN ('queued', 'running', 'pending')
+            ORDER BY created_at ASC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def list_jobs_by_batch(batch_id: str) -> list[dict[str, Any]]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT id, ticker, trade_date, status, mode, batch_id, created_at,
+                   completed_at, duration_sec, report_json
+            FROM jobs
+            WHERE batch_id = ?
+            ORDER BY created_at ASC
+            """,
+            (batch_id,),
+        ).fetchall()
+
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        result.append(
+            {
+                "id": row["id"],
+                "ticker": row["ticker"],
+                "trade_date": row["trade_date"],
+                "status": row["status"],
+                "mode": row["mode"],
+                "batch_id": row["batch_id"],
+                "created_at": row["created_at"],
+                "completed_at": row["completed_at"],
+                "duration_sec": row["duration_sec"],
+                "signal": _signal_from_report_json(row["report_json"]),
+            }
+        )
+    return result
 
 
 def remove_watchlist(ticker: str) -> bool:

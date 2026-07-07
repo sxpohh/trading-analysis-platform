@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { addToWatchlist, fetchWatchlist, removeFromWatchlist, startAnalysis } from '../api/client'
+import {
+  addToWatchlist,
+  fetchWatchlist,
+  removeFromWatchlist,
+  startAnalysis,
+  startBatchAnalysis,
+} from '../api/client'
 import type { WatchlistItem } from '../types/api'
 
 function todayLocal(): string {
@@ -11,6 +17,7 @@ function todayLocal(): string {
 export function WatchlistPage() {
   const navigate = useNavigate()
   const [items, setItems] = useState<WatchlistItem[]>([])
+  const [selected, setSelected] = useState<string[]>([])
   const [ticker, setTicker] = useState('')
   const [note, setNote] = useState('')
   const [loading, setLoading] = useState(true)
@@ -25,6 +32,12 @@ export function WatchlistPage() {
   useEffect(() => {
     reload().finally(() => setLoading(false))
   }, [])
+
+  const toggleSelect = (symbol: string) => {
+    setSelected((prev) =>
+      prev.includes(symbol) ? prev.filter((s) => s !== symbol) : [...prev, symbol],
+    )
+  }
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -44,6 +57,7 @@ export function WatchlistPage() {
     setBusy(symbol)
     try {
       await removeFromWatchlist(symbol)
+      setSelected((prev) => prev.filter((s) => s !== symbol))
       await reload()
     } catch (err) {
       setError(err instanceof Error ? err.message : '删除失败')
@@ -64,13 +78,40 @@ export function WatchlistPage() {
     }
   }
 
+  const handleBatchAnalyze = async () => {
+    if (selected.length === 0) return
+    setBusy('batch')
+    setError(null)
+    try {
+      const res = await startBatchAnalysis(selected, todayLocal())
+      const first = res.jobs[0]
+      if (first) {
+        navigate(`/run/${first.job_id}`)
+      } else {
+        navigate('/queue')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '批量分析启动失败')
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <section className="panel watchlist-panel">
       <header className="panel-header">
         <div>
           <h2>自选股</h2>
-          <p className="subtitle-sm">管理关注标的，一键发起分析</p>
+          <p className="subtitle-sm">勾选多只标的可批量排队分析</p>
         </div>
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={selected.length === 0 || busy === 'batch'}
+          onClick={handleBatchAnalyze}
+        >
+          批量分析 ({selected.length})
+        </button>
       </header>
 
       <form className="watchlist-form" onSubmit={handleAdd}>
@@ -109,10 +150,15 @@ export function WatchlistPage() {
         <ul className="watchlist-list">
           {items.map((item) => (
             <li key={item.id} className="watchlist-row">
-              <div>
+              <label className="watchlist-check">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(item.ticker)}
+                  onChange={() => toggleSelect(item.ticker)}
+                />
                 <span className="mono watchlist-ticker">{item.ticker}</span>
                 {item.note && <span className="watchlist-note">{item.note}</span>}
-              </div>
+              </label>
               <div className="watchlist-actions">
                 <button
                   type="button"

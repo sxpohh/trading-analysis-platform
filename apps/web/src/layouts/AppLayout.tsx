@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { checkApiHealth } from '../api/client'
+import { checkApiHealth, fetchQueue } from '../api/client'
 
 const NAV = [
   { to: '/', label: '首页' },
   { to: '/watchlist', label: '自选' },
+  { to: '/queue', label: '队列' },
   { to: '/history', label: '历史' },
 ] as const
 
 export function AppLayout() {
   const [apiReady, setApiReady] = useState<boolean | null>(null)
+  const [queueActive, setQueueActive] = useState(0)
   const location = useLocation()
 
   useEffect(() => {
     checkApiHealth().then(setApiReady)
+  }, [])
+
+  useEffect(() => {
+    const poll = () =>
+      fetchQueue()
+        .then((res) => setQueueActive(res.stats.total_active))
+        .catch(() => setQueueActive(0))
+    poll()
+    const timer = setInterval(poll, 8000)
+    return () => clearInterval(timer)
   }, [])
 
   return (
@@ -42,6 +54,9 @@ export function AppLayout() {
               }`}
             >
               {item.label}
+              {item.to === '/queue' && queueActive > 0 && (
+                <span className="nav-badge">{queueActive}</span>
+              )}
             </Link>
           ))}
         </div>
@@ -55,7 +70,7 @@ export function AppLayout() {
       </main>
 
       <footer className="footer">
-        <span>A股 · 港股 · 美股</span>
+        <span>A股 · 港股 · 美股 · AKShare</span>
         <span>API :8001</span>
       </footer>
     </div>

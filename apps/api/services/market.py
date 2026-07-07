@@ -1,4 +1,4 @@
-"""Market OHLCV data via yfinance."""
+"""Market OHLCV — AKShare for A-share, yfinance fallback."""
 
 from __future__ import annotations
 
@@ -7,10 +7,11 @@ from typing import Any
 
 import yfinance as yf
 
+from services.market_akshare import fetch_market_akshare, is_a_share
 from services.ticker import normalize_ticker
 
 
-def fetch_market(ticker: str, date: str | None = None) -> dict[str, Any]:
+def fetch_market_yfinance(ticker: str, date: str | None = None) -> dict[str, Any]:
     symbol = normalize_ticker(ticker)
     end = datetime.date.today() + datetime.timedelta(days=1)
     start = end - datetime.timedelta(days=365)
@@ -52,4 +53,15 @@ def fetch_market(ticker: str, date: str | None = None) -> dict[str, Any]:
         "last_price": last_price,
         "marker_date": date,
         "candles": candles[-126:],
+        "source": "yfinance",
     }
+
+
+def fetch_market(ticker: str, date: str | None = None) -> dict[str, Any]:
+    symbol = normalize_ticker(ticker)
+    if is_a_share(symbol):
+        try:
+            return fetch_market_akshare(symbol, date)
+        except Exception:
+            pass
+    return fetch_market_yfinance(symbol, date)

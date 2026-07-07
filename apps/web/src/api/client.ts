@@ -1,9 +1,11 @@
 import type {
   AgentEvent,
   AnalyzeResponse,
+  BatchAnalyzeResponse,
   JobSummary,
   JobsResponse,
   MarketResponse,
+  QueueResponse,
   ReportResponse,
   WatchlistResponse,
 } from '../types/api'
@@ -105,6 +107,25 @@ export async function removeFromWatchlist(ticker: string): Promise<void> {
     method: 'DELETE',
   })
   if (!res.ok) throw new Error(await parseError(res))
+}
+
+export async function startBatchAnalysis(
+  tickers: string[],
+  date: string,
+): Promise<BatchAnalyzeResponse> {
+  const res = await fetch(`${API_BASE}/analyze/batch`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tickers, date }),
+  })
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function fetchQueue(): Promise<QueueResponse> {
+  const res = await fetch(`${API_BASE}/queue`)
+  if (!res.ok) throw new Error(`获取队列失败: ${res.status}`)
+  return res.json()
 }
 
 export function subscribeToStream(

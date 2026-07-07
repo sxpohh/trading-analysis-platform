@@ -19,7 +19,7 @@ brainstorming → design spec → writing-plans → executing-plans (TDD) → co
 
 - **设计规格**: [2026-07-06-trading-analysis-platform-design.md](./specs/2026-07-06-trading-analysis-platform-design.md)
 - **Phase 1 计划**: [2026-07-06-phase1-trading-platform.md](./plans/2026-07-06-phase1-trading-platform.md)（✅ 已完成）
-- **Phase 2 计划**: [2026-07-07-phase2-trading-platform.md](./plans/2026-07-07-phase2-trading-platform.md)
+- **Phase 3 计划**: [2026-07-07-phase3-trading-platform.md](./plans/2026-07-07-phase3-trading-platform.md)
 - **Phase 1 执行状态**: [2026-07-06-phase1-execution-status.md](./plans/2026-07-06-phase1-execution-status.md)
 - **对标分析报告**: [2026-07-06-tradingagents-benchmark-analysis.md](./references/2026-07-06-tradingagents-benchmark-analysis.md)
 
