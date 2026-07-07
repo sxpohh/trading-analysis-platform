@@ -2,6 +2,10 @@
 
 const RULES: { pattern: RegExp; message: string }[] = [
   {
+    pattern: /502|503|Bad Gateway/i,
+    message: '后端 API 未启动或代理失败。请在 apps/api 运行 uvicorn main:app --port 8001',
+  },
+  {
     pattern: /8001|ECONNREFUSED|API 未/i,
     message: '后端 API 未启动。请在 apps/api 运行 uvicorn main:app --port 8001',
   },

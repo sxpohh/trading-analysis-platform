@@ -11,17 +11,21 @@ import {
   computeDashboardMetrics,
   EMPTY_DASHBOARD,
 } from '@/lib/dashboard-metrics'
-import { humanizeError } from '@/utils/errors'
 import type { DashboardResponse } from '@/types/api'
 
 export function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [apiOffline, setApiOffline] = useState(false)
 
   const reload = () =>
     fetchDashboard()
-      .then(setData)
-      .catch((err) => setError(humanizeError(err instanceof Error ? err.message : '加载失败')))
+      .then((res) => {
+        setData(res)
+        setApiOffline(false)
+      })
+      .catch(() => {
+        setApiOffline(true)
+      })
 
   useIntervalWhenVisible(reload, 8000)
 
@@ -37,13 +41,10 @@ export function DashboardPage() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-2">
       <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-        {error && (
-          <div
-            className="mx-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-[0_8px_8px_rgba(0,0,0,0.3)] lg:mx-6"
-            role="alert"
-          >
-            {error}
-          </div>
+        {apiOffline && (
+          <p className="mx-4 text-xs text-muted-foreground lg:mx-6">
+            API 离线，指标显示为 0；图表与表格为演示数据。请启动 apps/api 后端后自动同步。
+          </p>
         )}
 
         <SectionCards metrics={metrics} />
