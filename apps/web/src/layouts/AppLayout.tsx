@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { checkApiHealth, fetchQueue } from '../api/client'
 import { OnboardingGuide } from '../components/OnboardingGuide'
+import { checkApiHealth, fetchQueue } from '../api/client'
+import { useRouteTransition } from '../hooks/useGsapReveal'
+
+const AmbientScene = lazy(() =>
+  import('../components/AmbientScene').then((m) => ({ default: m.AmbientScene })),
+)
 
 const NAV = [
   { to: '/', label: '工作台' },
@@ -16,6 +21,7 @@ export function AppLayout() {
   const [apiReady, setApiReady] = useState<boolean | null>(null)
   const [queueActive, setQueueActive] = useState(0)
   const location = useLocation()
+  const mainRef = useRouteTransition(location.pathname)
 
   useEffect(() => {
     checkApiHealth().then(setApiReady)
@@ -33,51 +39,58 @@ export function AppLayout() {
 
   return (
     <div className="app">
-      <nav className="topbar" aria-label="主导航">
-        <div className="topbar-brand">
-          <Link to="/" className="logo-link">
-            <span className="logo">TradingAgents</span>
-            <span className="logo-sub">智能投研</span>
-          </Link>
-        </div>
-
-        <div className="topbar-nav">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`nav-link${
-                item.to === '/'
-                  ? location.pathname === '/'
-                    ? ' active'
-                    : ''
-                  : location.pathname.startsWith(item.to)
-                    ? ' active'
-                    : ''
-              }`}
-            >
-              {item.label}
-              {item.to === '/queue' && queueActive > 0 && (
-                <span className="nav-badge">{queueActive}</span>
-              )}
+      <Suspense fallback={null}>
+        <AmbientScene />
+      </Suspense>
+      <div className="app-shell">
+        <nav className="topbar" aria-label="主导航">
+          <div className="topbar-brand">
+            <Link to="/" className="logo-link">
+              <span className="logo">TradingAgents</span>
+              <span className="logo-sub">Research Desk</span>
             </Link>
-          ))}
-        </div>
+          </div>
 
-        {apiReady === false && <span className="api-warning">API 未连接 :8001</span>}
-        {apiReady === true && <span className="api-ok">API 已连接</span>}
-      </nav>
+          <div className="topbar-nav">
+            {NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`nav-link${
+                  item.to === '/'
+                    ? location.pathname === '/'
+                      ? ' active'
+                      : ''
+                    : location.pathname.startsWith(item.to)
+                      ? ' active'
+                      : ''
+                }`}
+              >
+                {item.label}
+                {item.to === '/queue' && queueActive > 0 && (
+                  <span className="nav-badge">{queueActive}</span>
+                )}
+              </Link>
+            ))}
+          </div>
 
-      <main className="main">
-        <Outlet />
-      </main>
+          <div className="api-status">
+            {apiReady === false && <span className="api-warning">API Offline</span>}
+            {apiReady === true && <span className="api-ok">Live</span>}
+          </div>
+        </nav>
 
-      <OnboardingGuide />
+        <main className="main" ref={mainRef}>
+          <Outlet />
+        </main>
 
-      <footer className="footer">
-        <span>A股 · 港股 · 美股 · AKShare</span>
-        <span>API :8001</span>
-      </footer>
+        <OnboardingGuide />
+
+        <footer className="footer">
+          <span>A-share · HK · US · AKShare</span>
+          <span>v0 · Research only</span>
+        </footer>
+      </div>
     </div>
   )
 }

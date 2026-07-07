@@ -4,6 +4,7 @@ import { fetchDashboard } from '../api/client'
 import { EthicsDisclaimer } from '../components/EthicsDisclaimer'
 import { Home } from '../components/Home'
 import { useLaunchAnalysis } from '../hooks/useLaunchAnalysis'
+import { useGsapReveal } from '../hooks/useGsapReveal'
 import { humanizeError } from '../utils/errors'
 import type { AnalysisPreset, DashboardResponse } from '../types/api'
 
@@ -18,6 +19,7 @@ export function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { launch, launching, ethicsOpen, confirmEthics, cancelEthics } = useLaunchAnalysis()
+  const dashboardRef = useGsapReveal<HTMLDivElement>({ selector: '[data-reveal]', stagger: 0.09 })
 
   const reload = () =>
     fetchDashboard()
@@ -41,20 +43,21 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="dashboard">
-      <header className="dashboard-hero">
+    <div className="dashboard" ref={dashboardRef}>
+      <header className="dashboard-hero" data-reveal>
+        <p className="subtitle-sm">Morning Brief</p>
         <h1>投研工作台</h1>
-        <p className="subtitle">进行中任务、最近结论与自选一览 · 3 分钟内看懂该不该动</p>
+        <p className="subtitle">进行中任务、最近结论与自选一览 — 三分钟内判断该不该动</p>
       </header>
 
       {error && (
-        <div className="error-banner page-error" role="alert">
+        <div className="error-banner page-error" role="alert" data-reveal>
           {error}
         </div>
       )}
 
       {data && data.active_jobs.length > 0 && (
-        <section className="dashboard-section">
+        <section className="dashboard-section" data-reveal>
           <h2 className="section-title">进行中</h2>
           <ul className="dashboard-cards">
             {data.active_jobs.map((j) => (
@@ -70,7 +73,7 @@ export function DashboardPage() {
       )}
 
       {data && data.recent_jobs.length > 0 && (
-        <section className="dashboard-section">
+        <section className="dashboard-section" data-reveal>
           <h2 className="section-title">最近结论</h2>
           <ul className="dashboard-cards">
             {data.recent_jobs.map((j) => (
@@ -91,7 +94,7 @@ export function DashboardPage() {
       )}
 
       {data && data.watchlist.length > 0 && (
-        <section className="dashboard-section">
+        <section className="dashboard-section" data-reveal>
           <h2 className="section-title">自选快照</h2>
           <ul className="watchlist-snapshot">
             {data.watchlist.map((item) => (
@@ -100,9 +103,7 @@ export function DashboardPage() {
                   <span className="mono">{item.ticker}</span>
                   {item.note && <span className="text-muted">{item.note}</span>}
                   {item.last_signal ? (
-                    <span
-                      className={`signal-pill signal-${item.last_signal.toLowerCase()}`}
-                    >
+                    <span className={`signal-pill signal-${item.last_signal.toLowerCase()}`}>
                       {item.last_signal}
                     </span>
                   ) : (
@@ -134,7 +135,7 @@ export function DashboardPage() {
         </section>
       )}
 
-      <section className="dashboard-section">
+      <section className="dashboard-section" data-reveal>
         <h2 className="section-title">发起分析</h2>
         <Home onStart={handleStart} loading={launching} watchlist={data?.watchlist ?? []} />
       </section>

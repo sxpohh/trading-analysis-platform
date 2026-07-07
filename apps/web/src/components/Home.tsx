@@ -36,14 +36,15 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
   return (
     <section className="panel home-panel">
       <header className="hero-header">
+        <p className="subtitle-sm">Multi-Agent Analysis</p>
         <h1>智能投研分析</h1>
         <p className="subtitle">
-          基于 TradingAgents 多智能体引擎，输入代码即可启动深度分析。
+          TradingAgents 多智能体协作引擎 — 输入代码，获取结构化研报与决策摘要。
         </p>
         <ul className="feature-hints" aria-label="能力说明">
-          <li>10 阶段 Agent 协作</li>
-          <li>A 股 / 港股 / 美股</li>
-          <li>结构化研报输出</li>
+          <li>10 Agents</li>
+          <li>CN · HK · US</li>
+          <li>Structured Output</li>
         </ul>
       </header>
 
