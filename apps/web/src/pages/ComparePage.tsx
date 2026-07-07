@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { fetchJob, fetchReport } from '../api/client'
-import { CompareMetricsSection } from '../components/CompareMetricsSection'
-import { CompareThesisSection } from '../components/CompareThesisSection'
-import { DecisionCard } from '../components/DecisionCard'
-import { buildMetricsDiff, insightsDiff } from '../utils/compareDiff'
-import type { JobSummary, ReportData, TradeDecision } from '../types/api'
+import { fetchJob, fetchReport } from '@/api/client'
+import { CompareMetricsSection } from '@/components/CompareMetricsSection'
+import { CompareThesisSection } from '@/components/CompareThesisSection'
+import { DecisionCard } from '@/components/DecisionCard'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { buildMetricsDiff, insightsDiff } from '@/utils/compareDiff'
+import type { JobSummary, ReportData, TradeDecision } from '@/types/api'
 
 type CompareSide = {
   job: JobSummary
@@ -91,34 +93,44 @@ export function ComparePage() {
 
   if (!leftId || !rightId) {
     return (
-      <section className="panel">
-        <p className="empty">请从历史页选择两条已完成记录进行对比。</p>
-        <Link to="/history" className="table-link">
-          前往历史
-        </Link>
-      </section>
+      <Card>
+        <CardContent className="flex flex-col items-start gap-4 py-8">
+          <p className="text-sm text-muted-foreground">请从历史页选择两条已完成记录进行对比。</p>
+          <Button variant="outline" render={<Link to="/history" />}>
+            前往历史
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
-  if (loading) return <p className="empty">加载对比…</p>
-  if (error) return <p className="empty">{error}</p>
-  if (!left || !right) return <p className="empty">数据不完整</p>
+  if (loading) {
+    return <p className="text-sm text-muted-foreground">加载对比…</p>
+  }
+
+  if (error) {
+    return <p className="text-sm text-destructive">{error}</p>
+  }
+
+  if (!left || !right) {
+    return <p className="text-sm text-muted-foreground">数据不完整</p>
+  }
 
   return (
-    <section className="panel compare-panel">
-      <header className="panel-header">
-        <div>
-          <h2>
-            {left.job.ticker} · 历史对比
-          </h2>
-          <p className="subtitle-sm">
-            {left.job.trade_date} vs {right.job.trade_date}
-          </p>
-        </div>
-        <Link to="/history" className="btn-ghost">
-          返回历史
-        </Link>
-      </header>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader className="flex flex-row items-start justify-between gap-4">
+          <div>
+            <CardTitle>{left.job.ticker} · 历史对比</CardTitle>
+            <CardDescription>
+              {left.job.trade_date} vs {right.job.trade_date}
+            </CardDescription>
+          </div>
+          <Button variant="outline" render={<Link to="/history" />}>
+            返回历史
+          </Button>
+        </CardHeader>
+      </Card>
 
       <CompareThesisSection
         leftDate={left.job.trade_date}
@@ -130,39 +142,43 @@ export function ComparePage() {
 
       <CompareMetricsSection rows={metricsRows} />
 
-      <div className="compare-grid">
-        <article className="compare-col">
-          <header className="compare-col-header">
-            <h3>{left.job.trade_date}</h3>
-            <Link to={`/report/${left.job.id}`} className="table-link">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+            <CardTitle className="text-base">{left.job.trade_date}</CardTitle>
+            <Button variant="link" size="sm" render={<Link to={`/report/${left.job.id}`} />}>
               完整报告
-            </Link>
-          </header>
-          {left.data?.decision ? (
-            <DecisionCard decision={left.data.decision} highlightDiff={diff.left} compact />
-          ) : (
-            <p className="empty">无结构化决策</p>
-          )}
-        </article>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {left.data?.decision ? (
+              <DecisionCard decision={left.data.decision} highlightDiff={diff.left} compact />
+            ) : (
+              <p className="text-sm text-muted-foreground">无结构化决策</p>
+            )}
+          </CardContent>
+        </Card>
 
-        <article className="compare-col">
-          <header className="compare-col-header">
-            <h3>{right.job.trade_date}</h3>
-            <Link to={`/report/${right.job.id}`} className="table-link">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+            <CardTitle className="text-base">{right.job.trade_date}</CardTitle>
+            <Button variant="link" size="sm" render={<Link to={`/report/${right.job.id}`} />}>
               完整报告
-            </Link>
-          </header>
-          {right.data?.decision ? (
-            <DecisionCard decision={right.data.decision} highlightDiff={diff.right} compact />
-          ) : (
-            <p className="empty">无结构化决策</p>
-          )}
-        </article>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {right.data?.decision ? (
+              <DecisionCard decision={right.data.decision} highlightDiff={diff.right} compact />
+            ) : (
+              <p className="text-sm text-muted-foreground">无结构化决策</p>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
-      <p className="report-disclaimer">
+      <p className="text-xs text-muted-foreground">
         高亮字段表示两次分析之间存在差异。仅供研究对比，不构成投资建议。
       </p>
-    </section>
+    </div>
   )
 }

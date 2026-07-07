@@ -1,6 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { hasSeenOnboarding, markOnboardingSeen } from '../utils/onboarding'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { cn } from '@/lib/utils'
+import { hasSeenOnboarding, markOnboardingSeen } from '@/utils/onboarding'
 
 const STEPS = [
   {
@@ -21,8 +31,6 @@ export function OnboardingGuide() {
   const [open, setOpen] = useState(() => !hasSeenOnboarding())
   const [step, setStep] = useState(0)
 
-  if (!open) return null
-
   const close = () => {
     markOnboardingSeen()
     setOpen(false)
@@ -32,39 +40,44 @@ export function OnboardingGuide() {
   const current = STEPS[step]
 
   return (
-    <div className="onboarding-backdrop" role="presentation" onClick={close}>
-      <div
-        className="onboarding-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="onboarding-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <p className="onboarding-kicker">新手上路 · {step + 1} / {STEPS.length}</p>
-        <h2 id="onboarding-title">{current.title}</h2>
-        <p className="onboarding-body">{current.body}</p>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) close()
+      }}
+    >
+      <DialogContent showCloseButton={false} className="sm:max-w-md">
+        <DialogHeader>
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            新手上路 · {step + 1} / {STEPS.length}
+          </p>
+          <DialogTitle>{current.title}</DialogTitle>
+          <DialogDescription>{current.body}</DialogDescription>
+        </DialogHeader>
 
-        <div className="onboarding-dots" aria-hidden="true">
+        <div className="flex justify-center gap-2 py-2" aria-hidden="true">
           {STEPS.map((_, i) => (
-            <span key={i} className={i === step ? 'active' : undefined} />
+            <span
+              key={i}
+              className={cn(
+                'size-2 rounded-full bg-muted transition-colors',
+                i === step && 'bg-primary',
+              )}
+            />
           ))}
         </div>
 
-        <div className="onboarding-actions">
-          <button type="button" className="btn-ghost" onClick={close}>
+        <DialogFooter className="border-0 bg-transparent p-0 sm:justify-between">
+          <Button variant="ghost" onClick={close}>
             跳过
-          </button>
+          </Button>
           {isLast ? (
-            <Link to="/" className="btn-primary onboarding-cta" onClick={close}>
-              开始使用
-            </Link>
+            <Button render={<Link to="/" onClick={close} />}>开始使用</Button>
           ) : (
-            <button type="button" className="btn-primary" onClick={() => setStep((s) => s + 1)}>
-              下一步
-            </button>
+            <Button onClick={() => setStep((s) => s + 1)}>下一步</Button>
           )}
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
