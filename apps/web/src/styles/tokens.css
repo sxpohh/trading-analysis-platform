@@ -19,19 +19,11 @@
   --spotify-shadow-medium: 0 8px 8px rgba(0, 0, 0, 0.3);
   --spotify-inset-border: inset 0 0 0 1px rgb(124 124 124), 0 1px 0 0 rgb(18 18 18);
 
-  /* SpotifyMixUI / CircularSp — proprietary; fallbacks per design spec */
-  --font-title:
-    SpotifyMixUITitle, CircularSp-Arab, CircularSp-Hebr, CircularSp-Cyrl, CircularSp-Grek,
-    CircularSp-Deva, 'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
-    Meiryo, 'MS Gothic', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
-    sans-serif;
+  /* Inter (Latin) + Noto Sans SC (CJK) — self-hosted, Spotify-adjacent geometric sans */
+  --font-title: 'Inter Variable', 'Noto Sans SC Variable', system-ui, sans-serif;
   --font-display: var(--font-title);
-  --font-sans:
-    SpotifyMixUI, CircularSp-Arab, CircularSp-Hebr, CircularSp-Cyrl, CircularSp-Grek,
-    CircularSp-Deva, 'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
-    Meiryo, 'MS Gothic', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
-    sans-serif;
-  --font-mono: ui-monospace, 'Source Code Pro', monospace;
+  --font-sans: 'Inter Variable', 'Noto Sans SC Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --font-prose: var(--font-sans);
 
   --space-1: 0.25rem;
