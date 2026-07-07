@@ -75,6 +75,30 @@ function NavIcon({ name }: { name: NavItem['icon'] }) {
   }
 }
 
+function CollapseIcon({ collapsed }: { collapsed: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+      {collapsed ? (
+        <path
+          d="M7 5l5 5-5 5M3 5v10"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M13 5l-5 5 5 5M17 5v10"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </svg>
+  )
+}
+
 function isActive(pathname: string, to: string): boolean {
   if (to === '/') return pathname === '/'
   return pathname === to || pathname.startsWith(`${to}/`)
@@ -100,8 +124,6 @@ export function AppLayout() {
   const location = useLocation()
   const mainRef = useRouteTransition(location.pathname)
 
-  const immersive = location.pathname.startsWith('/report/') || location.pathname.startsWith('/run/')
-
   useEffect(() => {
     checkApiHealth().then(setApiReady)
   }, [])
@@ -120,17 +142,12 @@ export function AppLayout() {
     setDrawerOpen(false)
   }, [location.pathname])
 
-  useEffect(() => {
-    if (immersive) setCollapsed(true)
-  }, [immersive])
-
   const shellClass = useMemo(() => {
     const parts = ['app-shell']
-    if (collapsed || immersive) parts.push('app-shell--collapsed')
-    if (immersive) parts.push('app-shell--immersive')
+    if (collapsed) parts.push('app-shell--collapsed')
     if (drawerOpen) parts.push('app-shell--drawer-open')
     return parts.join(' ')
-  }, [collapsed, immersive, drawerOpen])
+  }, [collapsed, drawerOpen])
 
   return (
     <div className="app">
@@ -148,10 +165,21 @@ export function AppLayout() {
         )}
 
         <aside className="sidebar" aria-label="主导航">
-          <Link to="/" className="sidebar-brand">
-            <strong>TradingAgents</strong>
-            <span>Research Desk</span>
-          </Link>
+          <div className="sidebar-head">
+            <Link to="/" className="sidebar-brand">
+              <strong>TradingAgents</strong>
+              <span>Research Desk</span>
+            </Link>
+            <button
+              type="button"
+              className="sidebar-collapse-btn"
+              aria-label={collapsed ? '展开侧栏' : '收起侧栏'}
+              aria-expanded={!collapsed}
+              onClick={() => setCollapsed((v) => !v)}
+            >
+              <CollapseIcon collapsed={collapsed} />
+            </button>
+          </div>
 
           <nav className="sidebar-nav">
             {NAV.map((item) => (
@@ -161,6 +189,7 @@ export function AppLayout() {
                 className={`sidebar-link${item.cta ? ' sidebar-link--cta' : ''}${
                   isActive(location.pathname, item.to) ? ' active' : ''
                 }`}
+                title={collapsed ? item.label : undefined}
               >
                 <span className="sidebar-icon">
                   <NavIcon name={item.icon} />
@@ -178,6 +207,7 @@ export function AppLayout() {
               className={`sidebar-status${apiReady === true ? ' is-live' : ''}${
                 apiReady === false ? ' is-offline' : ''
               }`}
+              title={apiReady === false ? 'API 离线' : apiReady === true ? '服务在线' : '连接中'}
             >
               {apiReady === false ? 'API 离线' : apiReady === true ? '服务在线' : '连接中'}
             </div>
@@ -195,22 +225,6 @@ export function AppLayout() {
             >
               <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
                 <path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="icon-btn sidebar-collapse-toggle"
-              aria-label={collapsed ? '展开侧栏' : '收起侧栏'}
-              onClick={() => setCollapsed((v) => !v)}
-            >
-              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
-                <path
-                  d={collapsed ? 'M7 5l5 5-5 5' : 'M13 5l-5 5 5 5'}
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
               </svg>
             </button>
             <span className="content-header-title">{pageTitle(location.pathname)}</span>
