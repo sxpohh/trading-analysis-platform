@@ -1,23 +1,24 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchDashboard } from '@/api/client'
+import { ChartAreaInteractive } from '@/components/chart-area-interactive'
+import { DashboardJobsTable } from '@/components/dashboard-jobs-table'
 import { EthicsDisclaimer } from '@/components/EthicsDisclaimer'
 import { Home } from '@/components/Home'
+import { SectionCards } from '@/components/section-cards'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useIntervalWhenVisible } from '@/hooks/useIntervalWhenVisible'
 import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
+import {
+  buildDashboardJobRows,
+  buildJobActivitySeries,
+  computeDashboardMetrics,
+} from '@/lib/dashboard-metrics'
 import { humanizeError } from '@/utils/errors'
 import { signalVariant } from '@/lib/signals'
 import type { AnalysisPreset, DashboardResponse } from '@/types/api'
-
-function verdictLabel(v: string | null | undefined): string {
-  if (v === 'adopt') return '已采纳'
-  if (v === 'doubt') return '存疑'
-  if (v === 'ignore') return '已忽略'
-  return '—'
-}
 
 export function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null)
@@ -31,6 +32,13 @@ export function DashboardPage() {
 
   useIntervalWhenVisible(reload, 8000)
 
+  const metrics = useMemo(() => (data ? computeDashboardMetrics(data) : null), [data])
+  const activitySeries = useMemo(
+    () => (data ? buildJobActivitySeries(data.recent_jobs) : []),
+    [data],
+  )
+  const jobRows = useMemo(() => (data ? buildDashboardJobRows(data) : []), [data])
+
   const handleStart = async (ticker: string, date: string, preset: AnalysisPreset) => {
     setError(null)
     try {
@@ -42,8 +50,8 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-1">
+    <div className="@container/main flex flex-1 flex-col gap-4 md:gap-6">
+      <header className="space-y-1 px-4 lg:px-6">
         <p className="spotify-label text-muted-foreground">Morning Brief</p>
         <h1 className="text-2xl font-bold">投研工作台</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
@@ -53,58 +61,25 @@ export function DashboardPage() {
 
       {error && (
         <div
-          className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-[0_8px_8px_rgba(0,0,0,0.3)]"
+          className="mx-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-[0_8px_8px_rgba(0,0,0,0.3)] lg:mx-6"
           role="alert"
         >
           {error}
         </div>
       )}
 
-      {data && data.active_jobs.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-bold">进行中</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-            {data.active_jobs.map((j) => (
-              <li key={j.id}>
-                <Link to={`/run/${j.id}`}>
-                  <Card className="bg-card">
-                    <CardContent className="flex items-center justify-between py-4">
-                      <span className="font-mono text-sm font-bold">{j.ticker}</span>
-                      <Badge variant="outline">{j.status}</Badge>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {metrics && <SectionCards metrics={metrics} />}
 
-      {data && data.recent_jobs.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-bold">最近结论</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-            {data.recent_jobs.map((j) => (
-              <li key={j.id}>
-                <Link to={`/report/${j.id}`}>
-                  <Card className="bg-card">
-                    <CardContent className="flex flex-wrap items-center gap-2 py-4">
-                      <span className="font-mono text-sm font-bold">{j.ticker}</span>
-                      {j.signal && (
-                        <Badge variant={signalVariant(j.signal)}>{j.signal}</Badge>
-                      )}
-                      <span className="text-xs text-muted-foreground">{verdictLabel(j.verdict)}</span>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="px-4 lg:px-6">
+        <ChartAreaInteractive data={activitySeries} />
+      </div>
+
+      <div className="px-4 lg:px-6">
+        <DashboardJobsTable rows={jobRows} />
+      </div>
 
       {data && data.watchlist.length > 0 && (
-        <section className="space-y-3">
+        <section className="space-y-3 px-4 lg:px-6">
           <h2 className="text-sm font-bold">自选快照</h2>
           <ul className="flex flex-col gap-1">
             {data.watchlist.map((item) => (
@@ -146,9 +121,13 @@ export function DashboardPage() {
         </section>
       )}
 
-      <section className="space-y-3">
+      <section className="space-y-3 px-4 lg:px-6">
         <h2 className="text-sm font-bold">发起分析</h2>
-        <Home onStart={handleStart} loading={launching} watchlist={data?.watchlist ?? []} />
+        <Card className="bg-card">
+          <CardContent className="pt-6">
+            <Home onStart={handleStart} loading={launching} watchlist={data?.watchlist ?? []} />
+          </CardContent>
+        </Card>
       </section>
 
       <EthicsDisclaimer open={ethicsOpen} onConfirm={confirmEthics} onCancel={cancelEthics} />
