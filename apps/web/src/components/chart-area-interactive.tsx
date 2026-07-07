@@ -1,8 +1,10 @@
 import * as React from 'react'
+import { Link } from 'react-router-dom'
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts'
 
 import { useIsMobile } from '@/hooks/use-mobile'
 import type { JobActivityPoint } from '@/lib/dashboard-metrics'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardAction,
@@ -45,6 +47,8 @@ const chartConfig = {
 
 type ChartAreaInteractiveProps = {
   data: JobActivityPoint[]
+  selectedDate?: string | null
+  onDateSelect?: (date: string | null) => void
 }
 
 function filterByRange(data: JobActivityPoint[], timeRange: string): JobActivityPoint[] {
@@ -58,7 +62,11 @@ function filterByRange(data: JobActivityPoint[], timeRange: string): JobActivity
   return data.filter((item) => new Date(item.date) >= startDate)
 }
 
-export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
+export function ChartAreaInteractive({
+  data,
+  selectedDate,
+  onDateSelect,
+}: ChartAreaInteractiveProps) {
   const isMobile = useIsMobile()
   const [timeRange, setTimeRange] = React.useState('90d')
 
@@ -71,12 +79,20 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
     [data, timeRange],
   )
 
+  const handleChartClick = (state: { activeLabel?: string | number }) => {
+    if (!onDateSelect || state.activeLabel == null) return
+    const date = String(state.activeLabel)
+    onDateSelect(selectedDate === date ? null : date)
+  }
+
   return (
     <Card className="@container/card">
       <CardHeader>
         <CardTitle>分析活动</CardTitle>
         <CardDescription>
-          <span className="hidden @[540px]/card:block">近期完成与采纳趋势</span>
+          <span className="hidden @[540px]/card:block">
+            近期完成与采纳趋势 · 点击数据点可筛选下方表格
+          </span>
           <span className="@[540px]/card:hidden">完成 / 采纳</span>
         </CardDescription>
         <CardAction>
@@ -122,12 +138,15 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         {filteredData.length === 0 ? (
-          <div className="flex aspect-auto h-[250px] items-center justify-center text-sm text-muted-foreground">
-            暂无近期分析数据
+          <div className="flex aspect-auto h-[250px] flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">
+            <p>还没有分析记录，完成第一次分析后这里会显示趋势。</p>
+            <Button size="sm" render={<Link to="/analyze" />}>
+              发起分析
+            </Button>
           </div>
         ) : (
           <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
-            <AreaChart data={filteredData}>
+            <AreaChart data={filteredData} onClick={handleChartClick}>
               <defs>
                 <linearGradient id="fillCompleted" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="var(--color-completed)" stopOpacity={1.0} />
@@ -180,6 +199,11 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
               />
             </AreaChart>
           </ChartContainer>
+        )}
+        {selectedDate && (
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            已选日期 {selectedDate}，再次点击图表或表格上方可清除筛选
+          </p>
         )}
       </CardContent>
     </Card>

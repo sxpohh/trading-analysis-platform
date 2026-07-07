@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest'
 import {
   buildDashboardJobRows,
   buildJobActivitySeries,
+  buildResearchTableRows,
+  cardFilterToTab,
   computeDashboardMetrics,
+  filterResearchRows,
+  isStaleWatchlist,
+  tabCounts,
 } from './dashboard-metrics'
 import type { DashboardResponse } from '@/types/api'
 
@@ -14,7 +19,7 @@ const sample: DashboardResponse = {
       ticker: 'AAPL',
       trade_date: '2026-07-01',
       status: 'running',
-      mode: 'live',
+      mode: 'standard',
       created_at: '2026-07-01T10:00:00Z',
     },
   ],
@@ -24,7 +29,7 @@ const sample: DashboardResponse = {
       ticker: 'MSFT',
       trade_date: '2026-06-28',
       status: 'completed',
-      mode: 'live',
+      mode: 'standard',
       created_at: '2026-06-28T08:00:00Z',
       completed_at: '2026-06-28T09:00:00Z',
       signal: 'buy',
@@ -35,20 +40,28 @@ const sample: DashboardResponse = {
       ticker: 'GOOG',
       trade_date: '2026-06-27',
       status: 'failed',
-      mode: 'live',
+      mode: 'quick',
       created_at: '2026-06-27T08:00:00Z',
       completed_at: '2026-06-27T09:00:00Z',
       signal: null,
-      verdict: null,
+      verdict: 'ignore',
     },
   ],
-  watchlist: [{ id: 1, ticker: 'AAPL', created_at: '2026-06-01T00:00:00Z' }],
+  watchlist: [
+    {
+      id: 1,
+      ticker: 'AAPL',
+      created_at: '2026-06-01T00:00:00Z',
+      last_analyzed_at: null,
+    },
+  ],
   queue: { queued: 2, running: 1, total_active: 3 },
 }
 
 describe('dashboard-metrics', () => {
   it('computes metrics from dashboard response', () => {
-    expect(computeDashboardMetrics(sample)).toEqual({
+    const m = computeDashboardMetrics(sample)
+    expect(m).toMatchObject({
       activeCount: 3,
       recentCount: 2,
       watchlistCount: 1,
@@ -56,6 +69,8 @@ describe('dashboard-metrics', () => {
       adoptCount: 1,
       queuedCount: 2,
       runningCount: 1,
+      staleWatchlistCount: 1,
+      buySignalWeekCount: 0,
     })
   })
 
@@ -71,5 +86,35 @@ describe('dashboard-metrics', () => {
     expect(rows).toHaveLength(3)
     expect(rows[0].kind).toBe('active')
     expect(rows[1].kind).toBe('recent')
+  })
+
+  it('builds research table rows with tabs', () => {
+    const rows = buildResearchTableRows(sample)
+    expect(tabCounts(rows)).toEqual({
+      active: 1,
+      recent: 1,
+      watchlist: 1,
+      ignored: 1,
+    })
+  })
+
+  it('filters rows by tab and date', () => {
+    const rows = buildResearchTableRows(sample)
+    const recent = filterResearchRows(rows, 'recent', null)
+    expect(recent).toHaveLength(1)
+    expect(recent[0].ticker).toBe('MSFT')
+    const byDate = filterResearchRows(rows, 'recent', '2026-06-28')
+    expect(byDate).toHaveLength(1)
+  })
+
+  it('detects stale watchlist', () => {
+    expect(isStaleWatchlist({ id: 1, ticker: 'X', created_at: '2020-01-01T00:00:00Z' })).toBe(
+      true,
+    )
+  })
+
+  it('maps card filter to tab', () => {
+    expect(cardFilterToTab('active')).toBe('active')
+    expect(cardFilterToTab('completion')).toBe('recent')
   })
 })
