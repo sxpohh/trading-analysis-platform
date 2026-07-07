@@ -16,6 +16,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from services.analyzer import analyzer_service
 from services.llm_config import get_analysis_mode, has_llm_key
+from services.market import fetch_market
 from services.ticker import DEFAULT_TICKER, normalize_ticker, normalize_trade_date
 
 _API_DIR = Path(__file__).resolve().parent
@@ -57,6 +58,11 @@ class AnalyzeResponse(BaseModel):
     ticker: str
     date: str
     mode: str
+
+
+class WatchlistRequest(BaseModel):
+    ticker: str
+    note: str = ""
 
 
 @app.get("/health")
@@ -129,6 +135,49 @@ async def stream(job_id: str):
             await asyncio.sleep(0.3)
 
     return EventSourceResponse(event_generator())
+
+
+@app.get("/market/{ticker}")
+async def market(ticker: str, date: str | None = None):
+    try:
+        if date:
+            normalize_trade_date(date)
+        return fetch_market(ticker, date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/watchlist")
+async def get_watchlist():
+    from services import db as job_db
+
+    return {"items": job_db.list_watchlist()}
+
+
+@app.post("/watchlist", status_code=201)
+async def add_watchlist_item(req: WatchlistRequest):
+    from services import db as job_db
+
+    try:
+        ticker = normalize_ticker(req.ticker)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    item = job_db.add_watchlist(ticker, req.note.strip())
+    return {"item": item}
+
+
+@app.delete("/watchlist/{ticker}")
+async def remove_watchlist_item(ticker: str):
+    from services import db as job_db
+
+    try:
+        normalized = normalize_ticker(ticker)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    removed = job_db.remove_watchlist(normalized)
+    if not removed:
+        raise HTTPException(status_code=404, detail="不在自选股中")
+    return {"ok": True, "ticker": normalized}
 
 
 @app.get("/jobs")

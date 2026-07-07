@@ -1,20 +1,8 @@
 import asyncio
 
 import pytest
-from fastapi.testclient import TestClient
 
-from main import app
 from services.analyzer import analyzer_service
-
-
-@pytest.fixture
-def api_client(monkeypatch):
-    async def noop_run(_job):
-        return
-
-    monkeypatch.setattr(analyzer_service, "run_analysis", noop_run)
-    with TestClient(app) as client:
-        yield client
 
 
 def test_analyze_returns_job_id(api_client):

@@ -34,6 +34,16 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS watchlist (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ticker TEXT NOT NULL UNIQUE,
+                note TEXT,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
         conn.commit()
 
 
@@ -145,3 +155,47 @@ def _signal_from_report_json(report_json: str | None) -> str | None:
         return None
     decision = report.get("decision") or {}
     return decision.get("signal")
+
+
+def list_watchlist() -> list[dict[str, Any]]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT w.id, w.ticker, w.note, w.created_at,
+                   (
+                     SELECT MAX(j.created_at)
+                     FROM jobs j
+                     WHERE j.ticker = w.ticker AND j.status = 'completed'
+                   ) AS last_analyzed_at
+            FROM watchlist w
+            ORDER BY w.created_at DESC
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def add_watchlist(ticker: str, note: str = "") -> dict[str, Any]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.execute(
+            """
+            INSERT INTO watchlist (ticker, note, created_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(ticker) DO UPDATE SET note = excluded.note
+            """,
+            (ticker, note, _now_iso()),
+        )
+        conn.commit()
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            "SELECT id, ticker, note, created_at FROM watchlist WHERE ticker = ?",
+            (ticker,),
+        ).fetchone()
+    return dict(row) if row else {"ticker": ticker, "note": note}
+
+
+def remove_watchlist(ticker: str) -> bool:
+    with sqlite3.connect(_DB_PATH) as conn:
+        cur = conn.execute("DELETE FROM watchlist WHERE ticker = ?", (ticker.upper(),))
+        conn.commit()
+        return cur.rowcount > 0
