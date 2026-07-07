@@ -49,7 +49,7 @@ const SOURCE_TAB: Record<string, ReportTab> = {
 }
 
 function renderMarkdown(md: string): string {
-  if (!md) return '<p class="empty">暂无内容</p>'
+  if (!md) return '<p class="report-empty">暂无内容</p>'
   return md
     .replace(/^### (.*$)/gim, '<h3>$1</h3>')
     .replace(/^## (.*$)/gim, '<h2>$1</h2>')

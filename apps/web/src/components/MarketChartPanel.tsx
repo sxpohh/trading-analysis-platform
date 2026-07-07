@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchMarket } from '../api/client'
-import type { MarketResponse } from '../types/api'
+import { fetchMarket } from '@/api/client'
+import type { MarketResponse } from '@/types/api'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { CandlestickChart } from './CandlestickChart'
 
 type MarketChartPanelProps = {
@@ -26,32 +29,42 @@ export function MarketChartPanel({ ticker, tradeDate, targetPrice, stopLoss }: M
   }, [ticker, tradeDate])
 
   return (
-    <section className="market-chart-panel" aria-label="K 线上下文">
-      <header className="market-chart-header">
-        <div>
-          <h3 className="market-chart-title">
+    <Card className="border-border/60 overflow-hidden" aria-label="K 线上下文">
+      <CardHeader className="flex flex-row items-start justify-between gap-4 pb-3">
+        <div className="space-y-1">
+          <CardTitle className="text-base">
             {data ? `${data.name} · ${data.ticker}` : ticker}
-          </h3>
+          </CardTitle>
           {data?.last_price != null && (
-            <p className="market-chart-price">
-              最新 {data.last_price} {data.currency}
+            <p className="text-sm text-muted-foreground">
+              最新 <span className="font-mono font-medium text-foreground">{data.last_price}</span>{' '}
+              {data.currency}
             </p>
           )}
-          {data?.as_of && <span className="market-marker-badge">行情 {data.as_of}</span>}
         </div>
-        {tradeDate && <span className="market-marker-badge">分析日 {tradeDate}</span>}
-      </header>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {data?.as_of && <Badge variant="outline">行情 {data.as_of}</Badge>}
+          {tradeDate && <Badge variant="secondary">分析日 {tradeDate}</Badge>}
+        </div>
+      </CardHeader>
 
-      {loading && <p className="empty">加载 K 线…</p>}
-      {error && <p className="empty">{error}</p>}
-      {data && !error && (
-        <CandlestickChart
-          candles={data.candles}
-          markerDate={tradeDate ?? data.marker_date}
-          targetPrice={targetPrice}
-          stopLoss={stopLoss}
-        />
-      )}
-    </section>
+      <CardContent className="space-y-3">
+        {loading && (
+          <div className="space-y-2" aria-busy="true">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-48 w-full" />
+          </div>
+        )}
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        {data && !error && (
+          <CandlestickChart
+            candles={data.candles}
+            markerDate={tradeDate ?? data.marker_date}
+            targetPrice={targetPrice}
+            stopLoss={stopLoss}
+          />
+        )}
+      </CardContent>
+    </Card>
   )
 }

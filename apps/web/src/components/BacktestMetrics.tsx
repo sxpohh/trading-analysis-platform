@@ -1,4 +1,5 @@
-import type { BacktestReport } from '../types/api'
+import type { BacktestReport } from '@/types/api'
+import { Card, CardContent } from '@/components/ui/card'
 
 export function formatMetric(value: number | null | undefined, digits = 2): string {
   if (value == null || Number.isNaN(value)) return '—'
@@ -20,35 +21,33 @@ type BacktestMetricsProps = {
   report: BacktestReport
 }
 
+const METRICS: { key: keyof BacktestReport; label: string; format: (v: number | null | undefined) => string }[] = [
+  { key: 'sharpe', label: 'Sharpe', format: (v) => formatMetric(v, 3) },
+  { key: 'hit_rate', label: '命中率', format: formatPercent },
+  { key: 'total_return', label: '总收益', format: formatSignedPercent },
+  { key: 'expectancy', label: '期望收益', format: formatSignedPercent },
+  { key: 'worst_drawdown', label: '最大回撤', format: formatSignedPercent },
+]
+
 export function BacktestMetrics({ report }: BacktestMetricsProps) {
   return (
-    <div className="backtest-metrics">
-      <div className="backtest-metric">
-        <span className="meta-label">Sharpe</span>
-        <span className="meta-value">{formatMetric(report.sharpe, 3)}</span>
-      </div>
-      <div className="backtest-metric">
-        <span className="meta-label">命中率</span>
-        <span className="meta-value">{formatPercent(report.hit_rate)}</span>
-      </div>
-      <div className="backtest-metric">
-        <span className="meta-label">总收益</span>
-        <span className="meta-value">{formatSignedPercent(report.total_return)}</span>
-      </div>
-      <div className="backtest-metric">
-        <span className="meta-label">期望收益</span>
-        <span className="meta-value">{formatSignedPercent(report.expectancy)}</span>
-      </div>
-      <div className="backtest-metric">
-        <span className="meta-label">最大回撤</span>
-        <span className="meta-value">{formatSignedPercent(report.worst_drawdown)}</span>
-      </div>
-      <div className="backtest-metric">
-        <span className="meta-label">B/S/H</span>
-        <span className="meta-value">
-          {report.n_buy ?? 0}/{report.n_sell ?? 0}/{report.n_hold ?? 0}
-        </span>
-      </div>
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {METRICS.map(({ key, label, format }) => (
+        <Card key={key} size="sm">
+          <CardContent className="space-y-0.5 py-4">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="font-mono text-lg font-semibold">{format(report[key] as number | null | undefined)}</p>
+          </CardContent>
+        </Card>
+      ))}
+      <Card size="sm">
+        <CardContent className="space-y-0.5 py-4">
+          <p className="text-xs text-muted-foreground">B/S/H</p>
+          <p className="font-mono text-lg font-semibold">
+            {report.n_buy ?? 0}/{report.n_sell ?? 0}/{report.n_hold ?? 0}
+          </p>
+        </CardContent>
+      </Card>
     </div>
   )
 }

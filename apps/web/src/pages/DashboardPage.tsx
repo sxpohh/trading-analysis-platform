@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
 import { useGsapReveal } from '@/hooks/useGsapReveal'
 import { humanizeError } from '@/utils/errors'
+import { signalVariant } from '@/lib/signals'
 import type { AnalysisPreset, DashboardResponse } from '@/types/api'
 
 function verdictLabel(v: string | null | undefined): string {
@@ -16,13 +17,6 @@ function verdictLabel(v: string | null | undefined): string {
   if (v === 'doubt') return '存疑'
   if (v === 'ignore') return '已忽略'
   return '—'
-}
-
-function signalVariant(signal: string | null | undefined): 'default' | 'secondary' | 'destructive' | 'outline' {
-  const s = (signal ?? 'hold').toLowerCase()
-  if (s === 'buy') return 'default'
-  if (s === 'sell') return 'destructive'
-  return 'secondary'
 }
 
 export function DashboardPage() {

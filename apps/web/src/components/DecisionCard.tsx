@@ -1,4 +1,8 @@
-import type { TradeDecision } from '../types/api'
+import type { TradeDecision } from '@/types/api'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
+import { diffHighlightClass, signalAccentClass, signalVariant } from '@/lib/signals'
+import { cn } from '@/lib/utils'
 
 type DecisionCardProps = {
   decision: TradeDecision
@@ -8,41 +12,48 @@ type DecisionCardProps = {
 
 export function DecisionCard({ decision, highlightDiff, compact }: DecisionCardProps) {
   const signal = decision.signal ?? 'HOLD'
-  const signalClass =
-    signal === 'BUY' ? 'signal-buy' : signal === 'SELL' ? 'signal-sell' : 'signal-hold'
   const conf =
     decision.confidence != null ? `${Math.round(decision.confidence * 100)}%` : '—'
 
-  const diff = (key: keyof TradeDecision) => (highlightDiff?.[key] ? ' diff-highlight' : '')
+  const diff = (key: keyof TradeDecision) => diffHighlightClass(highlightDiff?.[key])
 
   return (
-    <div className={`decision-card ${signalClass}${compact ? ' compact' : ''}`}>
-      <div className="decision-signal">{signal}</div>
-      <div className="decision-grid">
-        <div className={diff('confidence')}>
-          <span className="meta-label">置信度</span>
-          <span className="meta-value">{conf}</span>
+    <Card
+      size={compact ? 'sm' : 'default'}
+      className={cn('border-l-4', signalAccentClass(signal))}
+    >
+      <CardContent className={cn('space-y-3', compact ? 'py-3' : 'py-4')}>
+        <Badge variant={signalVariant(signal)}>{signal}</Badge>
+
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className={cn('space-y-0.5', diff('confidence'))}>
+            <p className="text-xs text-muted-foreground">置信度</p>
+            <p className="font-medium">{conf}</p>
+          </div>
+          <div className={cn('space-y-0.5', diff('size_fraction'))}>
+            <p className="text-xs text-muted-foreground">建议仓位</p>
+            <p className="font-medium">
+              {decision.size_fraction != null
+                ? `${Math.round(decision.size_fraction * 100)}%`
+                : '—'}
+            </p>
+          </div>
+          <div className={cn('space-y-0.5', diff('target_price'))}>
+            <p className="text-xs text-muted-foreground">目标价</p>
+            <p className="font-medium">{decision.target_price ?? '—'}</p>
+          </div>
+          <div className={cn('space-y-0.5', diff('stop_loss'))}>
+            <p className="text-xs text-muted-foreground">止损</p>
+            <p className="font-medium">{decision.stop_loss ?? '—'}</p>
+          </div>
         </div>
-        <div className={diff('size_fraction')}>
-          <span className="meta-label">建议仓位</span>
-          <span className="meta-value">
-            {decision.size_fraction != null
-              ? `${Math.round(decision.size_fraction * 100)}%`
-              : '—'}
-          </span>
-        </div>
-        <div className={diff('target_price')}>
-          <span className="meta-label">目标价</span>
-          <span className="meta-value">{decision.target_price ?? '—'}</span>
-        </div>
-        <div className={diff('stop_loss')}>
-          <span className="meta-label">止损</span>
-          <span className="meta-value">{decision.stop_loss ?? '—'}</span>
-        </div>
-      </div>
-      {decision.rationale && (
-        <p className={`decision-rationale${diff('rationale')}`}>{decision.rationale}</p>
-      )}
-    </div>
+
+        {decision.rationale && (
+          <p className={cn('text-sm leading-relaxed text-muted-foreground', diff('rationale'))}>
+            {decision.rationale}
+          </p>
+        )}
+      </CardContent>
+    </Card>
   )
 }

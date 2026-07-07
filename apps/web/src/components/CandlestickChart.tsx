@@ -136,7 +136,7 @@ export function CandlestickChart({
   }, [targetPrice, stopLoss, candles])
 
   if (candles.length === 0) {
-    return <p className="empty">暂无 K 线数据</p>
+    return <p className="py-8 text-center text-sm text-muted-foreground">暂无 K 线数据</p>
   }
 
   return <div ref={containerRef} className="candle-chart" style={{ height }} />

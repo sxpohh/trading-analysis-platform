@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { fetchMarket } from '../api/client'
-import type { TradeDecision } from '../types/api'
+import { fetchMarket } from '@/api/client'
+import type { TradeDecision } from '@/types/api'
+import { Card, CardContent } from '@/components/ui/card'
 
 type PriceContextProps = {
   ticker: string
@@ -36,19 +37,19 @@ export function PriceContext({ ticker, decision }: PriceContextProps) {
   const stop = decision?.stop_loss
 
   return (
-    <div className="price-context" aria-label="现价对照">
-      <div className="price-context-row">
-        <span className="price-context-label">现价</span>
-        <span className="price-context-value">{lastPrice}</span>
-        {asOf && <span className="price-context-asof">截至 {asOf}</span>}
-        {source && <span className="price-context-source">{source}</span>}
-      </div>
-      <div className="price-context-row">
-        {typeof target === 'number' && (
-          <span>距目标 {pctDiff(lastPrice, target)}</span>
-        )}
-        {typeof stop === 'number' && <span>距止损 {pctDiff(lastPrice, stop)}</span>}
-      </div>
-    </div>
+    <Card size="sm" className="border-border/60" aria-label="现价对照">
+      <CardContent className="space-y-2 py-4 text-sm">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className="text-xs text-muted-foreground">现价</span>
+          <span className="font-mono text-lg font-semibold">{lastPrice}</span>
+          {asOf && <span className="text-xs text-muted-foreground">截至 {asOf}</span>}
+          {source && <span className="text-xs text-muted-foreground">{source}</span>}
+        </div>
+        <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+          {typeof target === 'number' && <span>距目标 {pctDiff(lastPrice, target)}</span>}
+          {typeof stop === 'number' && <span>距止损 {pctDiff(lastPrice, stop)}</span>}
+        </div>
+      </CardContent>
+    </Card>
   )
 }

@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { signalVariant } from '@/lib/signals'
 import type { JobSummary } from '@/types/api'
 
 function formatTime(iso: string | null | undefined): string {
@@ -33,12 +34,6 @@ function statusLabel(status: string): string {
     failed: '失败',
   }
   return map[status] ?? status
-}
-
-function signalVariant(signal: string | null | undefined): 'default' | 'secondary' | 'destructive' {
-  if (signal === 'BUY') return 'default'
-  if (signal === 'SELL') return 'destructive'
-  return 'secondary'
 }
 
 const SIGNAL_FILTERS = ['ALL', 'BUY', 'SELL', 'HOLD'] as const

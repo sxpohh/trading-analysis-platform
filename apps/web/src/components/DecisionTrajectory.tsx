@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchTickerTimeline } from '../api/client'
-import type { TickerTimelineItem } from '../types/api'
+import { fetchTickerTimeline } from '@/api/client'
+import type { TickerTimelineItem } from '@/types/api'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { signalVariant } from '@/lib/signals'
+import { cn } from '@/lib/utils'
 
 type DecisionTrajectoryProps = {
   ticker: string
@@ -35,41 +40,46 @@ export function DecisionTrajectory({ ticker, currentJobId }: DecisionTrajectoryP
       .catch((err) => setError(err instanceof Error ? err.message : '加载失败'))
   }, [ticker])
 
-  if (error) return <p className="empty">{error}</p>
+  if (error) return <p className="text-sm text-destructive">{error}</p>
   if (items.length <= 1) return null
 
   return (
-    <section className="decision-trajectory" aria-label="历史决策轨迹">
-      <h3 className="section-title">历史轨迹 · {ticker}</h3>
-      <ol className="trajectory-list">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className={`trajectory-item${item.id === currentJobId ? ' current' : ''}`}
-          >
-            <div className="trajectory-meta">
-              <span className="mono">{formatDate(item.trade_date)}</span>
-              {item.signal && (
-                <span className={`signal-pill signal-${item.signal.toLowerCase()}`}>
-                  {item.signal}
-                </span>
+    <Card size="sm" className="border-border/60" aria-label="历史决策轨迹">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm">历史轨迹 · {ticker}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ol className="space-y-2">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className={cn(
+                'rounded-lg border px-3 py-2 text-sm',
+                item.id === currentJobId && 'border-primary bg-primary/5',
               )}
-              {item.preset && item.preset !== 'standard' && (
-                <span className="preset-badge">{item.preset}</span>
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-xs">{formatDate(item.trade_date)}</span>
+                {item.signal && <Badge variant={signalVariant(item.signal)}>{item.signal}</Badge>}
+                {item.preset && item.preset !== 'standard' && (
+                  <Badge variant="outline">{item.preset}</Badge>
+                )}
+                {verdictLabel(item.verdict) && (
+                  <span className="text-xs text-muted-foreground">{verdictLabel(item.verdict)}</span>
+                )}
+              </div>
+              {item.verdict_note && (
+                <p className="mt-1 text-xs text-muted-foreground">{item.verdict_note}</p>
               )}
-            </div>
-            {verdictLabel(item.verdict) && (
-              <span className="trajectory-verdict">{verdictLabel(item.verdict)}</span>
-            )}
-            {item.verdict_note && <p className="trajectory-note">{item.verdict_note}</p>}
-            {item.id !== currentJobId && (
-              <Link to={`/report/${item.id}`} className="table-link">
-                查看报告
-              </Link>
-            )}
-          </li>
-        ))}
-      </ol>
-    </section>
+              {item.id !== currentJobId && (
+                <Button variant="link" size="sm" className="mt-1 h-auto p-0" render={<Link to={`/report/${item.id}`} />}>
+                  查看报告
+                </Button>
+              )}
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
   )
 }
