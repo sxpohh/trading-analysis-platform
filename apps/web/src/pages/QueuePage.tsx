@@ -69,7 +69,7 @@ export function QueuePage() {
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-sm font-medium">{job.ticker}</span>
+                  <span className="font-mono text-sm font-bold">{job.ticker}</span>
                   <span className="text-sm text-muted-foreground">· {job.trade_date}</span>
                   {job.batch_id && <Badge variant="secondary">批次</Badge>}
                 </div>

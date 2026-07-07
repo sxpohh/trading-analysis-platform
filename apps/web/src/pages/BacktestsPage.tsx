@@ -138,7 +138,7 @@ export function BacktestsPage() {
           {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">历史回测</h3>
+            <h3 className="text-sm font-bold">历史回测</h3>
             <ul className="space-y-1">
               {items.length === 0 && (
                 <li className="text-sm text-muted-foreground">暂无回测记录</li>
@@ -152,7 +152,7 @@ export function BacktestsPage() {
                       backtestId === item.id && 'spotify-list-item-active',
                     )}
                   >
-                    <span className="font-mono font-medium">{item.tickers.join(', ')}</span>
+                    <span className="font-mono font-bold">{item.tickers.join(', ')}</span>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span>
                         {item.start_date} → {item.end_date}
@@ -205,14 +205,14 @@ export function BacktestsPage() {
                 <>
                   <BacktestMetrics report={detail.report} />
                   <div className="spotify-panel overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="spotify-table w-full text-sm">
                       <thead>
-                        <tr className="border-b border-[#282828] text-left text-muted-foreground">
-                          <th className="px-3 py-2 font-medium">日期</th>
-                          <th className="px-3 py-2 font-medium">标的</th>
-                          <th className="px-3 py-2 font-medium">信号</th>
-                          <th className="px-3 py-2 font-medium">实现收益</th>
-                          <th className="px-3 py-2 font-medium">备注</th>
+                        <tr>
+                          <th>日期</th>
+                          <th>标的</th>
+                          <th>信号</th>
+                          <th>实现收益</th>
+                          <th>备注</th>
                         </tr>
                       </thead>
                       <tbody>

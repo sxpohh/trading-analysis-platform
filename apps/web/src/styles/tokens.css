@@ -19,8 +19,8 @@
   --spotify-shadow-medium: 0 8px 8px rgba(0, 0, 0, 0.3);
   --spotify-inset-border: inset 0 0 0 1px rgb(124 124 124), 0 1px 0 0 rgb(18 18 18);
 
-  --font-display: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-mono: ui-monospace, 'Source Code Pro', monospace;
   --font-prose: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif;
 
@@ -58,7 +58,7 @@
   --color-danger: var(--spotify-negative);
   --color-info: var(--spotify-announcement);
 
-  --signal-buy: var(--spotify-green);
+  --signal-buy: var(--spotify-white);
   --signal-sell: var(--spotify-negative);
   --signal-hold: var(--spotify-silver);
 }

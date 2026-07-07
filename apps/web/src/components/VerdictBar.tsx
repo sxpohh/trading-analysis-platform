@@ -39,7 +39,7 @@ export function VerdictBar({ initial, onSave }: VerdictBarProps) {
   }
 
   return (
-    <Card size="sm" className="border-border/60">
+    <Card size="sm">
       <CardHeader>
         <CardTitle className="text-sm">你的判断</CardTitle>
         <CardDescription>记录你是否采纳本报告，便于日后复盘（仅存本地）。</CardDescription>

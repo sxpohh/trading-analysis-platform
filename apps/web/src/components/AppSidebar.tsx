@@ -124,7 +124,7 @@ export function AppSidebar() {
         <div className="flex flex-col gap-2 group-data-[collapsible=icon]:items-center">
           <Badge
             variant={apiReady === false ? 'destructive' : apiReady === true ? 'default' : 'secondary'}
-            className="w-fit justify-center font-semibold capitalize"
+            className="w-fit justify-center font-bold capitalize"
           >
             {apiReady === false ? 'API 离线' : apiReady === true ? '服务在线' : '连接中'}
           </Badge>

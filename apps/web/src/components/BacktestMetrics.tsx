@@ -36,14 +36,14 @@ export function BacktestMetrics({ report }: BacktestMetricsProps) {
         <Card key={key} size="sm">
           <CardContent className="space-y-0.5 py-4">
             <p className="text-xs text-muted-foreground">{label}</p>
-            <p className="font-mono text-lg font-semibold">{format(report[key] as number | null | undefined)}</p>
+            <p className="font-mono text-lg font-bold">{format(report[key] as number | null | undefined)}</p>
           </CardContent>
         </Card>
       ))}
       <Card size="sm">
         <CardContent className="space-y-0.5 py-4">
           <p className="text-xs text-muted-foreground">B/S/H</p>
-          <p className="font-mono text-lg font-semibold">
+          <p className="font-mono text-lg font-bold">
             {report.n_buy ?? 0}/{report.n_sell ?? 0}/{report.n_hold ?? 0}
           </p>
         </CardContent>

@@ -114,11 +114,6 @@ h1 {
 
 h2 {
   font-size: 1.125rem;
-  font-weight: 600;
-}
-
-.font-serif {
-  font-family: var(--font-display);
   font-weight: 700;
 }
 
@@ -247,5 +242,17 @@ textarea {
   }
   .spotify-list-item-active {
     @apply bg-[#282828] ring-1 ring-[#7c7c7c];
+  }
+  .spotify-table thead tr {
+    @apply border-b border-[#282828] text-left text-muted-foreground;
+  }
+  .spotify-table th {
+    @apply px-3 py-2 font-bold;
+  }
+  .spotify-table td {
+    @apply px-3 py-2;
+  }
+  .spotify-table tbody tr {
+    @apply border-b border-[#282828] last:border-0;
   }
 }

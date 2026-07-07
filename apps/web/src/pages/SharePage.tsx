@@ -101,13 +101,13 @@ export function SharePage() {
             </div>
             <BacktestMetrics report={payload.report} />
             <div className="spotify-panel overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="spotify-table w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[#282828] text-left text-muted-foreground">
-                    <th className="px-3 py-2 font-medium">日期</th>
-                    <th className="px-3 py-2 font-medium">标的</th>
-                    <th className="px-3 py-2 font-medium">信号</th>
-                    <th className="px-3 py-2 font-medium">实现收益</th>
+                  <tr>
+                    <th>日期</th>
+                    <th>标的</th>
+                    <th>信号</th>
+                    <th>实现收益</th>
                   </tr>
                 </thead>
                 <tbody>

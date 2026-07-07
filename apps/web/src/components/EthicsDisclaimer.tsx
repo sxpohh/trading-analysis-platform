@@ -24,7 +24,7 @@ export function EthicsDisclaimer({ open, onConfirm, onCancel }: EthicsDisclaimer
     >
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader>
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
             研究伦理
           </p>
           <DialogTitle>真实分析前请确认</DialogTitle>

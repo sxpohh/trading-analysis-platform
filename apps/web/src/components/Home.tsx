@@ -47,7 +47,7 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
   }
 
   return (
-    <Card className="spotify-elevated bg-card">
+    <Card className="bg-card">
       <CardHeader>
         <p className="spotify-label text-muted-foreground">Multi-Agent Research</p>
         <CardTitle className="text-lg">智能投研分析</CardTitle>

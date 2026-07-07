@@ -32,7 +32,7 @@ export function HomePage() {
     <div className="space-y-6">
       {errorMessage && (
         <div
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-[0_8px_8px_rgba(0,0,0,0.3)]"
           role="alert"
         >
           {errorMessage}

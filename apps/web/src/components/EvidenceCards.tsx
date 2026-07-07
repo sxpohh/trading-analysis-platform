@@ -36,7 +36,7 @@ export function EvidenceCards({ items, onJump }: EvidenceCardsProps) {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <p className="text-sm leading-relaxed">{item.claim}</p>
+                <p className="text-sm leading-snug">{item.claim}</p>
                 {onJump && (
                   <Button variant="link" size="sm" className="h-auto p-0" onClick={() => onJump(item.source)}>
                     查看章节

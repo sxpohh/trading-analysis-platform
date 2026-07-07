@@ -180,7 +180,7 @@ export function WatchlistPage() {
                       checked={selected.includes(item.ticker)}
                       onCheckedChange={() => toggleSelect(item.ticker)}
                     />
-                    <span className="font-mono text-sm font-medium">{item.ticker}</span>
+                    <span className="font-mono text-sm font-bold">{item.ticker}</span>
                     {item.note && (
                       <span className="text-sm text-muted-foreground">{item.note}</span>
                     )}

@@ -44,7 +44,7 @@ export function DecisionTrajectory({ ticker, currentJobId }: DecisionTrajectoryP
   if (items.length <= 1) return null
 
   return (
-    <Card size="sm" className="border-border/60" aria-label="历史决策轨迹">
+    <Card size="sm" aria-label="历史决策轨迹">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm">历史轨迹 · {ticker}</CardTitle>
       </CardHeader>

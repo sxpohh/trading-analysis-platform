@@ -8,7 +8,7 @@ type CompareThesisSectionProps = {
   rightDate: string
   left?: ReportInsights | null
   right?: ReportInsights | null
-  diff: { thesis: boolean; counterThesis: boolean }
+  diff: { thesis?: boolean; counterThesis?: boolean }
 }
 
 function ThesisBlock({
@@ -18,12 +18,12 @@ function ThesisBlock({
 }: {
   label: string
   text?: string | null
-  highlight: boolean
+  highlight?: boolean
 }) {
   return (
     <div className={cn('space-y-1 rounded-lg p-2', diffHighlightClass(highlight))}>
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="text-sm leading-relaxed">{text?.trim() || '暂无'}</p>
+      <p className="text-xs font-bold text-muted-foreground">{label}</p>
+      <p className="text-sm leading-snug">{text?.trim() || '暂无'}</p>
     </div>
   )
 }
@@ -35,34 +35,24 @@ export function CompareThesisSection({
   right,
   diff,
 }: CompareThesisSectionProps) {
-  const hasContent =
-    left?.thesis || left?.counter_thesis || right?.thesis || right?.counter_thesis
-  if (!hasContent) return null
+  if (!left && !right) return null
 
   return (
-    <Card aria-label="投资论点对比">
+    <Card aria-label="论点对比">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm">论点对比</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-3 rounded-lg border p-4">
-            <h4 className="text-sm font-medium">{leftDate}</h4>
-            <ThesisBlock label="核心论点" text={left?.thesis} highlight={diff.thesis} />
-            <ThesisBlock
-              label="主要反方"
-              text={left?.counter_thesis}
-              highlight={diff.counterThesis}
-            />
+          <div className="space-y-3 rounded-lg bg-[#1f1f1f] p-4 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+            <h4 className="text-sm font-bold">{leftDate}</h4>
+            <ThesisBlock label="主论点" text={left?.thesis} highlight={diff.thesis} />
+            <ThesisBlock label="反方论点" text={left?.counter_thesis} highlight={diff.counterThesis} />
           </div>
-          <div className="space-y-3 rounded-lg border p-4">
-            <h4 className="text-sm font-medium">{rightDate}</h4>
-            <ThesisBlock label="核心论点" text={right?.thesis} highlight={diff.thesis} />
-            <ThesisBlock
-              label="主要反方"
-              text={right?.counter_thesis}
-              highlight={diff.counterThesis}
-            />
+          <div className="space-y-3 rounded-lg bg-[#1f1f1f] p-4 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+            <h4 className="text-sm font-bold">{rightDate}</h4>
+            <ThesisBlock label="主论点" text={right?.thesis} highlight={diff.thesis} />
+            <ThesisBlock label="反方论点" text={right?.counter_thesis} highlight={diff.counterThesis} />
           </div>
         </div>
       </CardContent>

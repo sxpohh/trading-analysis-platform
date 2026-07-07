@@ -48,7 +48,7 @@ export function OnboardingGuide() {
     >
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader>
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
             新手上路 · {step + 1} / {STEPS.length}
           </p>
           <DialogTitle>{current.title}</DialogTitle>

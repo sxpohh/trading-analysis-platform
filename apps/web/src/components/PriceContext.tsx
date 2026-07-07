@@ -37,11 +37,11 @@ export function PriceContext({ ticker, decision }: PriceContextProps) {
   const stop = decision?.stop_loss
 
   return (
-    <Card size="sm" className="border-border/60" aria-label="现价对照">
+    <Card size="sm" aria-label="现价对照">
       <CardContent className="space-y-2 py-4 text-sm">
         <div className="flex flex-wrap items-baseline gap-2">
           <span className="text-xs text-muted-foreground">现价</span>
-          <span className="font-mono text-lg font-semibold">{lastPrice}</span>
+          <span className="font-mono text-lg font-bold">{lastPrice}</span>
           {asOf && <span className="text-xs text-muted-foreground">截至 {asOf}</span>}
           {source && <span className="text-xs text-muted-foreground">{source}</span>}
         </div>

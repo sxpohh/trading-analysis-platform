@@ -10,7 +10,7 @@ export function NewsSummaryCards({ items }: NewsSummaryCardsProps) {
 
   return (
     <section className="space-y-3" aria-label="新闻摘要">
-      <h3 className="text-sm font-medium">要闻速览</h3>
+      <h3 className="text-sm font-bold">要闻速览</h3>
       <ul className="grid gap-3">
         {items.map((item, i) => (
           <li key={`${item.date ?? 'na'}-${i}`}>
@@ -21,9 +21,9 @@ export function NewsSummaryCards({ items }: NewsSummaryCardsProps) {
                 )}
               </CardHeader>
               <CardContent className="space-y-1">
-                <p className="text-sm font-medium leading-snug">{item.title}</p>
+                <p className="text-sm font-bold leading-snug">{item.title}</p>
                 {item.summary && (
-                  <p className="text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
+                  <p className="text-sm leading-snug text-muted-foreground">{item.summary}</p>
                 )}
               </CardContent>
             </Card>

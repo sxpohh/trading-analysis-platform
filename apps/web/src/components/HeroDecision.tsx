@@ -25,7 +25,7 @@ export function HeroDecision({
 
   return (
     <Card
-      className={cn('border-l-4 border-border/60 bg-card/90', signalAccentClass(signal))}
+      className={cn('border-l-4 bg-card/90', signalAccentClass(signal))}
       aria-label="决策摘要"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
@@ -59,7 +59,7 @@ export function HeroDecision({
         {counterThesis && (
           <div className="rounded-lg bg-[#1f1f1f] px-3 py-2 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
             <p className="text-xs font-bold text-muted-foreground">主要反方</p>
-            <p className="mt-1 text-sm leading-relaxed">{counterThesis}</p>
+            <p className="mt-1 text-sm leading-snug">{counterThesis}</p>
           </div>
         )}
         <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">

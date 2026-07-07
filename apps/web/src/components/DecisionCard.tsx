@@ -28,11 +28,11 @@ export function DecisionCard({ decision, highlightDiff, compact }: DecisionCardP
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div className={cn('space-y-0.5', diff('confidence'))}>
             <p className="text-xs text-muted-foreground">置信度</p>
-            <p className="font-medium">{conf}</p>
+            <p className="font-bold">{conf}</p>
           </div>
           <div className={cn('space-y-0.5', diff('size_fraction'))}>
             <p className="text-xs text-muted-foreground">建议仓位</p>
-            <p className="font-medium">
+            <p className="font-bold">
               {decision.size_fraction != null
                 ? `${Math.round(decision.size_fraction * 100)}%`
                 : '—'}
@@ -40,16 +40,16 @@ export function DecisionCard({ decision, highlightDiff, compact }: DecisionCardP
           </div>
           <div className={cn('space-y-0.5', diff('target_price'))}>
             <p className="text-xs text-muted-foreground">目标价</p>
-            <p className="font-medium">{decision.target_price ?? '—'}</p>
+            <p className="font-bold">{decision.target_price ?? '—'}</p>
           </div>
           <div className={cn('space-y-0.5', diff('stop_loss'))}>
             <p className="text-xs text-muted-foreground">止损</p>
-            <p className="font-medium">{decision.stop_loss ?? '—'}</p>
+            <p className="font-bold">{decision.stop_loss ?? '—'}</p>
           </div>
         </div>
 
         {decision.rationale && (
-          <p className={cn('text-sm leading-relaxed text-muted-foreground', diff('rationale'))}>
+          <p className={cn('text-sm leading-snug text-muted-foreground', diff('rationale'))}>
             {decision.rationale}
           </p>
         )}

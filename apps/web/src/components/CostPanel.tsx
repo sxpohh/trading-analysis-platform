@@ -15,7 +15,7 @@ export function CostPanel({ meta }: CostPanelProps) {
   if (duration == null && !usage) return null
 
   return (
-    <Card size="sm" className="border-border/60">
+    <Card size="sm">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm">成本 / 耗时</CardTitle>
       </CardHeader>
@@ -24,7 +24,7 @@ export function CostPanel({ meta }: CostPanelProps) {
           {duration != null && (
             <div className="space-y-0.5">
               <p className="text-xs text-muted-foreground">分析耗时</p>
-              <p className="font-medium">
+              <p className="font-bold">
                 {duration < 60
                   ? `${Math.round(duration)} 秒`
                   : `${Math.floor(duration / 60)} 分 ${Math.round(duration % 60)} 秒`}
@@ -34,19 +34,19 @@ export function CostPanel({ meta }: CostPanelProps) {
           {usage?.estimated_tokens != null && (
             <div className="space-y-0.5">
               <p className="text-xs text-muted-foreground">估算 Token</p>
-              <p className="font-medium">{usage.estimated_tokens.toLocaleString()}</p>
+              <p className="font-bold">{usage.estimated_tokens.toLocaleString()}</p>
             </div>
           )}
           {usage?.estimated_cost_cny != null && (
             <div className="space-y-0.5">
               <p className="text-xs text-muted-foreground">估算费用</p>
-              <p className="font-medium">¥ {usage.estimated_cost_cny}</p>
+              <p className="font-bold">¥ {usage.estimated_cost_cny}</p>
             </div>
           )}
           {meta.provider && (
             <div className="space-y-0.5">
               <p className="text-xs text-muted-foreground">Provider</p>
-              <p className="font-medium">{meta.provider}</p>
+              <p className="font-bold">{meta.provider}</p>
             </div>
           )}
         </div>

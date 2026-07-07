@@ -10,7 +10,6 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { useRouteTransition } from '@/hooks/useGsapReveal'
 import { cn } from '@/lib/utils'
 
 const PAGE_TITLES: Record<string, string> = {
@@ -40,7 +39,6 @@ function mainMaxWidth(pathname: string): string {
 
 export function AppLayout() {
   const location = useLocation()
-  const mainRef = useRouteTransition(location.pathname)
   const title = useMemo(() => pageTitle(location.pathname), [location.pathname])
   const maxWidth = useMemo(() => mainMaxWidth(location.pathname), [location.pathname])
 
@@ -51,7 +49,7 @@ export function AppLayout() {
           <AppSidebar />
           <SidebarInset className="bg-background">
             <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 bg-background px-4 md:px-6">
-              <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
+              <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground md:hidden" />
               <h1 className="truncate text-sm font-bold text-foreground">{title}</h1>
               <div className="ml-auto">
                 <ThemeToggle />
@@ -59,7 +57,6 @@ export function AppLayout() {
             </header>
 
             <main
-              ref={mainRef}
               className={cn(
                 'mx-auto w-full flex-1 px-4 pb-20 md:px-6 md:pb-10',
                 maxWidth,

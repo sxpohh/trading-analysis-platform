@@ -126,22 +126,22 @@ export function HistoryPage() {
 
         {!loading && !error && filtered.length > 0 && (
           <div className="spotify-panel overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="spotify-table w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                  <th className="px-3 py-2" aria-label="选择" />
-                  <th className="px-3 py-2 font-medium">代码</th>
-                  <th className="px-3 py-2 font-medium">分析日</th>
-                  <th className="px-3 py-2 font-medium">信号</th>
-                  <th className="px-3 py-2 font-medium">状态</th>
-                  <th className="px-3 py-2 font-medium">耗时</th>
-                  <th className="px-3 py-2 font-medium">创建时间</th>
-                  <th className="px-3 py-2" />
+                <tr>
+                  <th aria-label="选择" />
+                  <th>代码</th>
+                  <th>分析日</th>
+                  <th>信号</th>
+                  <th>状态</th>
+                  <th>耗时</th>
+                  <th>创建时间</th>
+                  <th />
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((job) => (
-                  <tr key={job.id} className="border-b last:border-0">
+                  <tr key={job.id}>
                     <td className="px-3 py-2">
                       {job.status === 'completed' && (
                         <input

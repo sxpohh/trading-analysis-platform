@@ -7,7 +7,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
-import { useGsapReveal } from '@/hooks/useGsapReveal'
 import { humanizeError } from '@/utils/errors'
 import { signalVariant } from '@/lib/signals'
 import type { AnalysisPreset, DashboardResponse } from '@/types/api'
@@ -23,7 +22,6 @@ export function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { launch, launching, ethicsOpen, confirmEthics, cancelEthics } = useLaunchAnalysis()
-  const dashboardRef = useGsapReveal<HTMLDivElement>({ selector: '[data-reveal]', stagger: 0.09 })
 
   const reload = () =>
     fetchDashboard()
@@ -47,8 +45,8 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8" ref={dashboardRef}>
-      <header className="space-y-1" data-reveal>
+    <div className="space-y-8">
+      <header className="space-y-1">
         <p className="spotify-label text-muted-foreground">Morning Brief</p>
         <h1 className="text-2xl font-bold">投研工作台</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
@@ -58,24 +56,23 @@ export function DashboardPage() {
 
       {error && (
         <div
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-[0_8px_8px_rgba(0,0,0,0.3)]"
           role="alert"
-          data-reveal
         >
           {error}
         </div>
       )}
 
       {data && data.active_jobs.length > 0 && (
-        <section className="space-y-3" data-reveal>
+        <section className="space-y-3">
           <h2 className="text-sm font-bold">进行中</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.active_jobs.map((j) => (
               <li key={j.id}>
                 <Link to={`/run/${j.id}`}>
-                  <Card className="spotify-elevated-hover bg-card">
+                  <Card className="bg-card">
                     <CardContent className="flex items-center justify-between py-4">
-                      <span className="font-mono text-sm font-medium">{j.ticker}</span>
+                      <span className="font-mono text-sm font-bold">{j.ticker}</span>
                       <Badge variant="outline">{j.status}</Badge>
                     </CardContent>
                   </Card>
@@ -87,15 +84,15 @@ export function DashboardPage() {
       )}
 
       {data && data.recent_jobs.length > 0 && (
-        <section className="space-y-3" data-reveal>
-          <h2 className="text-sm font-medium">最近结论</h2>
+        <section className="space-y-3">
+          <h2 className="text-sm font-bold">最近结论</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.recent_jobs.map((j) => (
               <li key={j.id}>
                 <Link to={`/report/${j.id}`}>
-                  <Card className="spotify-elevated-hover bg-card">
+                  <Card className="bg-card">
                     <CardContent className="flex flex-wrap items-center gap-2 py-4">
-                      <span className="font-mono text-sm font-medium">{j.ticker}</span>
+                      <span className="font-mono text-sm font-bold">{j.ticker}</span>
                       {j.signal && (
                         <Badge variant={signalVariant(j.signal)}>{j.signal}</Badge>
                       )}
@@ -110,16 +107,16 @@ export function DashboardPage() {
       )}
 
       {data && data.watchlist.length > 0 && (
-        <section className="space-y-3" data-reveal>
-          <h2 className="text-sm font-medium">自选快照</h2>
-          <ul className="divide-y rounded-xl border bg-card/80">
+        <section className="space-y-3">
+          <h2 className="text-sm font-bold">自选快照</h2>
+          <ul className="spotify-panel divide-y divide-[#282828]">
             {data.watchlist.map((item) => (
               <li
                 key={item.id}
                 className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-sm font-medium">{item.ticker}</span>
+                  <span className="font-mono text-sm font-bold">{item.ticker}</span>
                   {item.note && <span className="text-sm text-muted-foreground">{item.note}</span>}
                   {item.last_signal ? (
                     <Badge variant={signalVariant(item.last_signal)}>{item.last_signal}</Badge>
@@ -152,8 +149,8 @@ export function DashboardPage() {
         </section>
       )}
 
-      <section className="space-y-3" data-reveal>
-        <h2 className="text-sm font-medium">发起分析</h2>
+      <section className="space-y-3">
+        <h2 className="text-sm font-bold">发起分析</h2>
         <Home onStart={handleStart} loading={launching} watchlist={data?.watchlist ?? []} />
       </section>
 

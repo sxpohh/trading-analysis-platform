@@ -29,7 +29,7 @@ export function MarketChartPanel({ ticker, tradeDate, targetPrice, stopLoss }: M
   }, [ticker, tradeDate])
 
   return (
-    <Card className="border-border/60 overflow-hidden" aria-label="K 线上下文">
+    <Card className="overflow-hidden" aria-label="K 线上下文">
       <CardHeader className="flex flex-row items-start justify-between gap-4 pb-3">
         <div className="space-y-1">
           <CardTitle className="text-base">
@@ -37,7 +37,7 @@ export function MarketChartPanel({ ticker, tradeDate, targetPrice, stopLoss }: M
           </CardTitle>
           {data?.last_price != null && (
             <p className="text-sm text-muted-foreground">
-              最新 <span className="font-mono font-medium text-foreground">{data.last_price}</span>{' '}
+              最新 <span className="font-mono font-bold text-foreground">{data.last_price}</span>{' '}
               {data.currency}
             </p>
           )}
