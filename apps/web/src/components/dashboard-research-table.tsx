@@ -422,9 +422,18 @@ export function DashboardResearchTable({
     >
       <div className="flex flex-col gap-3 px-4 lg:flex-row lg:items-center lg:justify-between lg:px-6">
         <div className="flex flex-wrap items-center gap-2">
-          <Select value={tab} onValueChange={(v) => v && onTabChange(v as DashboardTab)}>
-            <SelectTrigger className="w-40 @4xl/main:hidden" size="sm" aria-label="切换视图">
-              <SelectValue />
+          <Select
+            value={tab}
+            onValueChange={(v) => v && onTabChange(v as DashboardTab)}
+            items={(Object.keys(TAB_LABELS) as DashboardTab[]).map((key) => ({
+              label: `${TAB_LABELS[key]} (${counts[key]})`,
+              value: key,
+            }))}
+          >
+            <SelectTrigger className="w-44 @4xl/main:hidden" size="sm" aria-label="切换视图">
+              <SelectValue placeholder="选择视图">
+                {TAB_LABELS[tab]} ({counts[tab]})
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {(Object.keys(TAB_LABELS) as DashboardTab[]).map((key) => (
