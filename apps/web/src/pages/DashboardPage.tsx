@@ -3,14 +3,10 @@ import { Link } from 'react-router-dom'
 import { fetchDashboard } from '@/api/client'
 import { ChartAreaInteractive } from '@/components/chart-area-interactive'
 import { DashboardJobsTable } from '@/components/dashboard-jobs-table'
-import { EthicsDisclaimer } from '@/components/EthicsDisclaimer'
-import { Home } from '@/components/Home'
 import { SectionCards } from '@/components/section-cards'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { useIntervalWhenVisible } from '@/hooks/useIntervalWhenVisible'
-import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
 import {
   buildDashboardJobRows,
   buildJobActivitySeries,
@@ -18,12 +14,11 @@ import {
 } from '@/lib/dashboard-metrics'
 import { humanizeError } from '@/utils/errors'
 import { signalVariant } from '@/lib/signals'
-import type { AnalysisPreset, DashboardResponse } from '@/types/api'
+import type { DashboardResponse } from '@/types/api'
 
 export function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const { launch, launching, ethicsOpen, confirmEthics, cancelEthics } = useLaunchAnalysis()
 
   const reload = () =>
     fetchDashboard()
@@ -38,16 +33,6 @@ export function DashboardPage() {
     [data],
   )
   const jobRows = useMemo(() => (data ? buildDashboardJobRows(data) : []), [data])
-
-  const handleStart = async (ticker: string, date: string, preset: AnalysisPreset) => {
-    setError(null)
-    try {
-      await launch(ticker, date, preset)
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '分析启动失败'
-      setError(humanizeError(msg))
-    }
-  }
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 md:gap-6">
@@ -105,12 +90,9 @@ export function DashboardPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={launching}
-                    onClick={() => {
-                      const d = new Date()
-                      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-                      handleStart(item.ticker, date, 'standard')
-                    }}
+                    render={
+                      <Link to={`/analyze?ticker=${encodeURIComponent(item.ticker)}`} />
+                    }
                   >
                     再分析
                   </Button>
@@ -120,17 +102,6 @@ export function DashboardPage() {
           </ul>
         </section>
       )}
-
-      <section className="space-y-3 px-4 lg:px-6">
-        <h2 className="text-sm font-bold">发起分析</h2>
-        <Card className="bg-card">
-          <CardContent className="pt-6">
-            <Home onStart={handleStart} loading={launching} watchlist={data?.watchlist ?? []} />
-          </CardContent>
-        </Card>
-      </section>
-
-      <EthicsDisclaimer open={ethicsOpen} onConfirm={confirmEthics} onCancel={cancelEthics} />
     </div>
   )
 }
