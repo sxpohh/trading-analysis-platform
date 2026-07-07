@@ -31,7 +31,7 @@ const METRICS: { key: keyof BacktestReport; label: string; format: (v: number | 
 
 export function BacktestMetrics({ report }: BacktestMetricsProps) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
       {METRICS.map(({ key, label, format }) => (
         <Card key={key} size="sm">
           <CardContent className="space-y-0.5 py-4">

@@ -12,7 +12,7 @@ export function FundamentalsMetricsCard({ metrics }: FundamentalsMetricsCardProp
   return (
     <section className="space-y-3" aria-label="核心指标">
       <h3 className="text-sm font-bold">核心指标</h3>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
         {metrics.map((m) => (
           <Card
             key={m.key}

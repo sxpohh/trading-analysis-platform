@@ -134,7 +134,14 @@ textarea {
 @theme inline {
   --font-heading: var(--font-title);
   --font-sans: var(--font-sans);
-  /* Spotify breakpoints */
+  /* Spotify breakpoints — override Tailwind defaults */
+  --breakpoint-sm: 26.5625rem; /* 425px mobile */
+  --breakpoint-md: 36rem; /* 576px tablet */
+  --breakpoint-lg: 48rem; /* 768px tablet large */
+  --breakpoint-xl: 56rem; /* 896px desktop small / sidebar */
+  --breakpoint-2xl: 64rem; /* 1024px desktop */
+  --breakpoint-3xl: 80rem; /* 1280px large desktop */
+  /* Explicit aliases (same values) */
   --breakpoint-sp-mobile-sm: 26.5625rem;
   --breakpoint-sp-mobile: 36rem;
   --breakpoint-sp-tablet: 48rem;
@@ -183,7 +190,7 @@ textarea {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-transparent outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
@@ -222,7 +229,7 @@ textarea {
     @apply rounded-lg bg-card px-3 py-2 shadow-[0_8px_8px_rgba(0,0,0,0.3)] transition-colors hover:bg-popover;
   }
   .spotify-list-item-active {
-    @apply bg-popover ring-1 ring-ring;
+    @apply bg-popover shadow-[0_8px_16px_rgba(0,0,0,0.4)];
   }
   .spotify-table thead tr {
     @apply text-left text-muted-foreground;

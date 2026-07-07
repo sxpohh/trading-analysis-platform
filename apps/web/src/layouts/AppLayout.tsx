@@ -58,15 +58,15 @@ export function AppLayout() {
         <div className="flex min-h-svh w-full bg-background">
           <AppSidebar />
           <SidebarInset className="bg-background">
-            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 bg-background px-4 sp-tablet-lg:px-6">
-              <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground sp-tablet-lg:hidden" />
+            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 bg-background px-4 xl:px-6">
+              <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground xl:hidden" />
               <p className="truncate text-sm font-bold text-foreground">{title}</p>
             </header>
 
             <main
               id="main-content"
               className={cn(
-                'mx-auto w-full flex-1 px-4 pb-20 sp-tablet-lg:px-6 sp-tablet-lg:pb-10',
+                'mx-auto w-full flex-1 px-4 pb-20 xl:px-6 xl:pb-10',
                 maxWidth,
               )}
             >

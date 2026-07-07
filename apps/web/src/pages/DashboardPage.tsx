@@ -63,7 +63,7 @@ export function DashboardPage() {
       {data && data.active_jobs.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-bold">进行中</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
             {data.active_jobs.map((j) => (
               <li key={j.id}>
                 <Link to={`/run/${j.id}`}>
@@ -83,7 +83,7 @@ export function DashboardPage() {
       {data && data.recent_jobs.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-bold">最近结论</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
             {data.recent_jobs.map((j) => (
               <li key={j.id}>
                 <Link to={`/report/${j.id}`}>

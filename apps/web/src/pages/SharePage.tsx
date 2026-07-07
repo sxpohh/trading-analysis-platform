@@ -23,7 +23,7 @@ function ShareShell({ children }: { children: React.ReactNode }) {
           打开完整应用
         </Button>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">{children}</main>
     </div>
   )
 }

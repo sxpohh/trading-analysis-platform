@@ -43,7 +43,7 @@ export function CompareThesisSection({
         <CardTitle className="text-sm">论点对比</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3 rounded-lg bg-secondary p-4 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
             <h4 className="text-sm font-bold">{leftDate}</h4>
             <ThesisBlock label="主论点" text={left?.thesis} highlight={diff.thesis} />

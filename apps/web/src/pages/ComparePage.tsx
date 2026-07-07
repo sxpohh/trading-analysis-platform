@@ -142,7 +142,7 @@ export function ComparePage() {
 
       <CompareMetricsSection rows={metricsRows} />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
             <CardTitle className="text-base">{left.job.trade_date}</CardTitle>

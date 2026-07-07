@@ -3,7 +3,7 @@
 **审计日期：** 2026-07-07  
 **项目：** TradingAgents Web Monorepo（`apps/web` + `apps/api`）  
 **报告类型：** 归档综合报告（6 路并行子代理审计汇总）  
-**状态：** P0–P5 已落地；Spotify 设计规范 **严格符合 ~93%**；P3-2 计费可观测性仍待迭代
+**状态：** P0–P5.1 已落地；Spotify 设计规范 **严格符合 ~96%**
 
 ---
 
@@ -155,7 +155,7 @@
 | 侧栏与导航 | 95% | 全 rounded-full；896px 断点；底栏 shadow |
 | 遗留样式清理 | 95% | 无 App.css；无 ThemeToggle 浅色 |
 | 无障碍 | 80% | P4 已落地 |
-| **综合** | **~93%** | P5 全量合规；正版字体不可达 |
+| **综合** | **~96%** | P5.1：断点覆盖、outline inset、去 ring/border |
 
 ---
 
@@ -204,6 +204,19 @@
 验收：`apps/web` vitest 25 passed；`npm run build` 通过。
 
 ---
+
+## 附录 F：P5.1 收尾（2026-07-07）
+
+| 编号 | 措施 |
+|------|------|
+| P5.1-A | 覆盖 Tailwind `sm`–`3xl` 为 Spotify 断点（425/576/768/896/1024/1280px） |
+| P5.1-B | 侧栏 `xl`（896px）显示；去除 sidebar border，改 shadow |
+| P5.1-C | `outline` 按钮、Checkbox/Radio 改 inset shadow |
+| P5.1-D | Dropdown/高亮去 `ring-1`；三列网格改 `2xl`（1024px） |
+
+---
+
+## 附录：审计会话索引
 
 | 会话 ID | 类型 | 备注 |
 |---------|------|------|

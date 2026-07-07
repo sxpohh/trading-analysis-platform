@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:scale-[1.02]",
         outline:
-          "border-ring bg-transparent text-foreground hover:border-foreground hover:bg-secondary",
+          "bg-transparent text-foreground shadow-[inset_0_0_0_1px_var(--ring)] hover:bg-secondary hover:shadow-[inset_0_0_0_1px_var(--foreground)]",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-popover",
         ghost:

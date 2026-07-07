@@ -118,7 +118,7 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
                       className={cn(
                         'size-2 shrink-0 rounded-full',
                         st === 'completed' && 'bg-white',
-                        st === 'running' && 'bg-white ring-2 ring-ring/40',
+                        st === 'running' && 'bg-white shadow-[0_0_0_2px_var(--ring)]',
                         st !== 'completed' && st !== 'running' && 'bg-muted-foreground/40',
                       )}
                     />
@@ -134,7 +134,7 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
 
           <div className="flex flex-col gap-4">
             <div className="relative flex h-[4.5rem] items-center justify-center rounded-lg bg-secondary shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
-              <div className="size-11 animate-pulse rounded-full border-2 border-ring/50" />
+              <div className="size-11 animate-pulse rounded-full shadow-[inset_0_0_0_2px_var(--ring)]" />
               <p className="absolute bottom-2 text-[0.7rem] text-muted-foreground">多智能体协作</p>
             </div>
 

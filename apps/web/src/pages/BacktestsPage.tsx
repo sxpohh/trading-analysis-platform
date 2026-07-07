@@ -85,7 +85,7 @@ export function BacktestsPage() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_1fr]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,22rem)_1fr]">
       <Card>
         <CardHeader>
           <CardTitle>策略回测</CardTitle>

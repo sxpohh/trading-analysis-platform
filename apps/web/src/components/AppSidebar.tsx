@@ -74,7 +74,7 @@ export function AppSidebar() {
                         item.cta
                           ? cn(
                               'mx-1 my-2 bg-primary font-bold text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:text-primary-foreground',
-                              active && 'ring-2 ring-white/20',
+                              active && 'shadow-[0_8px_16px_rgba(0,0,0,0.4)]',
                             )
                           : active
                             ? 'bg-secondary font-bold text-white'
