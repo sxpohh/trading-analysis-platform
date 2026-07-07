@@ -8,6 +8,7 @@ import { HeroDecision } from './HeroDecision'
 import { MarketChartPanel } from './MarketChartPanel'
 import { NewsSummaryCards } from './NewsSummaryCards'
 import { PriceContext } from './PriceContext'
+import { ReportExportMenu } from './ReportExportMenu'
 import { VerdictBar } from './VerdictBar'
 import type { ReportData, ReportMeta, ReportTab, UserVerdict } from '../types/api'
 
@@ -68,6 +69,7 @@ export function ReportViewer({
   onSaveVerdict,
 }: ReportViewerProps) {
   const [detailMode, setDetailMode] = useState(false)
+  const [readingLight, setReadingLight] = useState(false)
   const [tab, setTab] = useState<ReportTab>('market')
   const [watchMsg, setWatchMsg] = useState<string | null>(null)
 
@@ -108,6 +110,22 @@ export function ReportViewer({
           </p>
         </div>
         <div className="panel-actions">
+          <ReportExportMenu
+            jobId={jobId}
+            ticker={ticker}
+            tradeDate={analysisDate}
+            markdown={report}
+            data={data}
+            verdict={verdict}
+          />
+          <button
+            type="button"
+            className={`btn-ghost${readingLight ? ' active' : ''}`}
+            onClick={() => setReadingLight((v) => !v)}
+            title="切换报告阅读区配色"
+          >
+            {readingLight ? '纸感亮' : '终端暗'}
+          </button>
           <button
             type="button"
             className={`btn-ghost${detailMode ? '' : ' active'}`}
@@ -161,7 +179,7 @@ export function ReportViewer({
           <DecisionTrajectory ticker={ticker} currentJobId={jobId} />
         </aside>
 
-        <div className="report-main">
+        <div className={`report-main${readingLight ? ' reading-light' : ''}`}>
           <MarketChartPanel
             ticker={ticker}
             tradeDate={analysisDate}

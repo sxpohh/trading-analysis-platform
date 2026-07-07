@@ -7,6 +7,8 @@ import {
   startAnalysis,
   startBatchAnalysis,
 } from '../api/client'
+import { EthicsDisclaimer } from '../components/EthicsDisclaimer'
+import { useLaunchAnalysis } from '../hooks/useLaunchAnalysis'
 import type { WatchlistItem } from '../types/api'
 
 function todayLocal(): string {
@@ -16,6 +18,7 @@ function todayLocal(): string {
 
 export function WatchlistPage() {
   const navigate = useNavigate()
+  const { runGated, launching, ethicsOpen, confirmEthics, cancelEthics } = useLaunchAnalysis()
   const [items, setItems] = useState<WatchlistItem[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [ticker, setTicker] = useState('')
@@ -68,9 +71,12 @@ export function WatchlistPage() {
 
   const handleAnalyze = async (symbol: string) => {
     setBusy(symbol)
+    setError(null)
     try {
-      const res = await startAnalysis(symbol, todayLocal())
-      navigate(`/run/${res.job_id}`)
+      await runGated(async () => {
+        const res = await startAnalysis(symbol, todayLocal())
+        navigate(`/run/${res.job_id}`)
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : '启动分析失败')
     } finally {
@@ -83,13 +89,15 @@ export function WatchlistPage() {
     setBusy('batch')
     setError(null)
     try {
-      const res = await startBatchAnalysis(selected, todayLocal())
-      const first = res.jobs[0]
-      if (first) {
-        navigate(`/run/${first.job_id}`)
-      } else {
-        navigate('/queue')
-      }
+      await runGated(async () => {
+        const res = await startBatchAnalysis(selected, todayLocal())
+        const first = res.jobs[0]
+        if (first) {
+          navigate(`/run/${first.job_id}`)
+        } else {
+          navigate('/queue')
+        }
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : '批量分析启动失败')
     } finally {
@@ -107,7 +115,7 @@ export function WatchlistPage() {
         <button
           type="button"
           className="btn-primary"
-          disabled={selected.length === 0 || busy === 'batch'}
+          disabled={selected.length === 0 || busy === 'batch' || launching}
           onClick={handleBatchAnalyze}
         >
           批量分析 ({selected.length})
@@ -181,6 +189,8 @@ export function WatchlistPage() {
           ))}
         </ul>
       )}
+
+      <EthicsDisclaimer open={ethicsOpen} onConfirm={confirmEthics} onCancel={cancelEthics} />
     </section>
   )
 }

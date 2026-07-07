@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { checkApiHealth, fetchDashboard, startAnalysis } from '../api/client'
+import { Link } from 'react-router-dom'
+import { fetchDashboard } from '../api/client'
+import { EthicsDisclaimer } from '../components/EthicsDisclaimer'
 import { Home } from '../components/Home'
+import { useLaunchAnalysis } from '../hooks/useLaunchAnalysis'
 import { humanizeError } from '../utils/errors'
-import { prefetchNotificationPermission } from '../utils/notifications'
 import type { AnalysisPreset, DashboardResponse } from '../types/api'
 
 function verdictLabel(v: string | null | undefined): string {
@@ -14,10 +15,9 @@ function verdictLabel(v: string | null | undefined): string {
 }
 
 export function DashboardPage() {
-  const navigate = useNavigate()
   const [data, setData] = useState<DashboardResponse | null>(null)
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { launch, launching, ethicsOpen, confirmEthics, cancelEthics } = useLaunchAnalysis()
 
   const reload = () =>
     fetchDashboard()
@@ -31,21 +31,12 @@ export function DashboardPage() {
   }, [])
 
   const handleStart = async (ticker: string, date: string, preset: AnalysisPreset) => {
-    setLoading(true)
     setError(null)
     try {
-      const healthy = await checkApiHealth()
-      if (!healthy) {
-        throw new Error('API 未连接')
-      }
-      const res = await startAnalysis(ticker, date, preset)
-      void prefetchNotificationPermission()
-      navigate(`/run/${res.job_id}`)
+      await launch(ticker, date, preset)
     } catch (err) {
       const msg = err instanceof Error ? err.message : '分析启动失败'
       setError(humanizeError(msg))
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -127,7 +118,7 @@ export function DashboardPage() {
                   <button
                     type="button"
                     className="btn-ghost"
-                    disabled={loading}
+                    disabled={launching}
                     onClick={() => {
                       const d = new Date()
                       const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -145,8 +136,10 @@ export function DashboardPage() {
 
       <section className="dashboard-section">
         <h2 className="section-title">发起分析</h2>
-        <Home onStart={handleStart} loading={loading} watchlist={data?.watchlist ?? []} />
+        <Home onStart={handleStart} loading={launching} watchlist={data?.watchlist ?? []} />
       </section>
+
+      <EthicsDisclaimer open={ethicsOpen} onConfirm={confirmEthics} onCancel={cancelEthics} />
     </div>
   )
 }

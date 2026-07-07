@@ -1723,6 +1723,37 @@
   }
 }
 
+.export-menu {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.report-main.reading-light {
+  --color-surface: oklch(0.98 0.01 95);
+  --color-surface-raised: oklch(0.96 0.012 95);
+  --color-border: oklch(0.88 0.02 95);
+  --color-ink: oklch(0.22 0.03 250);
+  --color-ink-secondary: oklch(0.38 0.03 250);
+  --color-ink-muted: oklch(0.52 0.02 250);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.report-main.reading-light .report-content,
+.report-main.reading-light .evidence-card,
+.report-main.reading-light .debate-bubble,
+.report-main.reading-light .news-summary-card,
+.report-main.reading-light .fundamentals-metric {
+  background: var(--color-surface-raised);
+  color: var(--color-ink-secondary);
+}
+
+.ethics-card strong {
+  color: var(--color-ink);
+}
+
 /* ── Phase 6: Onboarding ── */
 .onboarding-backdrop {
   position: fixed;

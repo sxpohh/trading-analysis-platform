@@ -38,15 +38,28 @@ async function parseError(res: Response): Promise<string> {
   return `请求失败 (${res.status})`
 }
 
-export async function checkApiHealth(): Promise<boolean> {
+export type ApiHealth = {
+  ok: boolean
+  mode?: string
+}
+
+export async function fetchApiHealth(): Promise<ApiHealth> {
   try {
     const res = await fetch(`${API_BASE}/health`)
-    if (!res.ok) return false
+    if (!res.ok) return { ok: false }
     const body = await res.json()
-    return body.service === 'trading-analysis-api'
+    return {
+      ok: body.service === 'trading-analysis-api',
+      mode: typeof body.mode === 'string' ? body.mode : undefined,
+    }
   } catch {
-    return false
+    return { ok: false }
   }
+}
+
+export async function checkApiHealth(): Promise<boolean> {
+  const health = await fetchApiHealth()
+  return health.ok
 }
 
 export async function startAnalysis(
