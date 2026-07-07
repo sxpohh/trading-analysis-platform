@@ -67,6 +67,20 @@ export type ReportResponse = {
   error?: string | null
 }
 
-export type AppView = 'home' | 'progress' | 'report'
-
 export type ReportTab = 'summary' | 'market' | 'sentiment' | 'news' | 'fundamentals' | 'debate' | 'full'
+
+export type JobSummary = {
+  id: string
+  ticker: string
+  trade_date: string
+  status: string
+  mode: string
+  created_at: string
+  completed_at?: string | null
+  duration_sec?: number | null
+  signal?: string | null
+}
+
+export type JobsResponse = {
+  jobs: JobSummary[]
+}

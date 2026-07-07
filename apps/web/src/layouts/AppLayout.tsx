@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { checkApiHealth } from '../api/client'
+
+const NAV = [
+  { to: '/', label: '首页' },
+  { to: '/history', label: '历史' },
+] as const
+
+export function AppLayout() {
+  const [apiReady, setApiReady] = useState<boolean | null>(null)
+  const location = useLocation()
+
+  useEffect(() => {
+    checkApiHealth().then(setApiReady)
+  }, [])
+
+  return (
+    <div className="app">
+      <nav className="topbar" aria-label="主导航">
+        <div className="topbar-brand">
+          <Link to="/" className="logo-link">
+            <span className="logo">TradingAgents</span>
+            <span className="logo-sub">智能投研</span>
+          </Link>
+        </div>
+
+        <div className="topbar-nav">
+          {NAV.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`nav-link${location.pathname === item.to ? ' active' : ''}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+
+        {apiReady === false && <span className="api-warning">API 未连接 :8001</span>}
+        {apiReady === true && <span className="api-ok">API 已连接</span>}
+      </nav>
+
+      <main className="main">
+        <Outlet />
+      </main>
+
+      <footer className="footer">
+        <span>A股 · 港股 · 美股</span>
+        <span>API :8001</span>
+      </footer>
+    </div>
+  )
+}

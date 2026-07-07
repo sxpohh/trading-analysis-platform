@@ -102,16 +102,46 @@ def get_job_row(job_id: str) -> dict[str, Any] | None:
     return data
 
 
-def list_jobs(limit: int = 20) -> list[dict[str, Any]]:
+def list_jobs(limit: int = 20, ticker: str | None = None) -> list[dict[str, Any]]:
+    query = """
+            SELECT id, ticker, trade_date, status, mode, created_at, completed_at,
+                   duration_sec, report_json
+            FROM jobs
+            """
+    params: list[Any] = []
+    if ticker:
+        query += " WHERE ticker = ?"
+        params.append(ticker.upper())
+    query += " ORDER BY created_at DESC LIMIT ?"
+    params.append(limit)
+
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
-        rows = conn.execute(
-            """
-            SELECT id, ticker, trade_date, status, mode, created_at, completed_at, duration_sec
-            FROM jobs
-            ORDER BY created_at DESC
-            LIMIT ?
-            """,
-            (limit,),
-        ).fetchall()
-    return [dict(r) for r in rows]
+        rows = conn.execute(query, params).fetchall()
+
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        item = {
+            "id": row["id"],
+            "ticker": row["ticker"],
+            "trade_date": row["trade_date"],
+            "status": row["status"],
+            "mode": row["mode"],
+            "created_at": row["created_at"],
+            "completed_at": row["completed_at"],
+            "duration_sec": row["duration_sec"],
+            "signal": _signal_from_report_json(row["report_json"]),
+        }
+        result.append(item)
+    return result
+
+
+def _signal_from_report_json(report_json: str | None) -> str | None:
+    if not report_json:
+        return None
+    try:
+        report = json.loads(report_json)
+    except json.JSONDecodeError:
+        return None
+    decision = report.get("decision") or {}
+    return decision.get("signal")

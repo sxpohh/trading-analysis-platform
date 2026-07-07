@@ -41,7 +41,20 @@ def test_list_jobs_endpoint(api_client):
     api_client.post("/analyze", json={"ticker": "000021.SZ", "date": "2026-07-04"})
     r = api_client.get("/jobs")
     assert r.status_code == 200
-    assert "jobs" in r.json()
+    body = r.json()
+    assert "jobs" in body
+    assert len(body["jobs"]) >= 1
+    assert "signal" in body["jobs"][0]
+
+
+def test_get_job_endpoint(api_client):
+    created = api_client.post("/analyze", json={"ticker": "AAPL", "date": "2026-07-04"}).json()
+    job_id = created["job_id"]
+    r = api_client.get(f"/jobs/{job_id}")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["id"] == job_id
+    assert body["ticker"] == "AAPL"
 
 
 def test_mock_analysis_completes_with_report(monkeypatch):

@@ -132,10 +132,33 @@ async def stream(job_id: str):
 
 
 @app.get("/jobs")
-async def list_jobs(limit: int = 20):
+async def list_jobs(limit: int = 20, ticker: str | None = None):
     from services import db as job_db
 
-    return {"jobs": job_db.list_jobs(limit=min(limit, 100))}
+    return {"jobs": job_db.list_jobs(limit=min(limit, 100), ticker=ticker)}
+
+
+@app.get("/jobs/{job_id}")
+async def get_job(job_id: str):
+    from services import db as job_db
+
+    row = job_db.get_job_row(job_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Job not found")
+    signal = None
+    if row.get("report"):
+        signal = (row["report"].get("decision") or {}).get("signal")
+    return {
+        "id": row["id"],
+        "ticker": row["ticker"],
+        "trade_date": row["trade_date"],
+        "status": row["status"],
+        "mode": row["mode"],
+        "created_at": row["created_at"],
+        "completed_at": row.get("completed_at"),
+        "duration_sec": row.get("duration_sec"),
+        "signal": signal,
+    }
 
 
 @app.get("/reports/{job_id}")

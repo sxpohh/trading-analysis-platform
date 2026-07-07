@@ -23,6 +23,40 @@
   gap: var(--space-2);
 }
 
+.logo-link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+
+.topbar-nav {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: var(--space-4);
+}
+
+.nav-link {
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.nav-link:hover {
+  color: var(--color-ink-secondary);
+  background: var(--color-surface-raised);
+}
+
+.nav-link.active {
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
 .logo {
   font-weight: 700;
   font-size: 1.05rem;
@@ -603,4 +637,110 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.error-banner.page-error {
+  margin: 0 0 var(--space-4);
+}
+
+/* ── History ── */
+.history-panel .history-filter {
+  max-width: 16rem;
+  margin-bottom: var(--space-5);
+}
+
+.history-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.history-table th,
+.history-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.history-table th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: var(--color-surface-raised);
+}
+
+.history-table tbody tr:hover {
+  background: oklch(0.21 0.03 250 / 0.5);
+}
+
+.history-table .mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.signal-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-full);
+}
+
+.signal-pill.signal-buy {
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
+.signal-pill.signal-sell {
+  color: var(--color-danger);
+  background: var(--color-danger-dim);
+}
+
+.signal-pill.signal-hold {
+  color: var(--color-ink-muted);
+  background: oklch(0.58 0.02 250 / 0.12);
+}
+
+.status-pill {
+  font-size: 0.72rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-full);
+}
+
+.status-pill.status-completed {
+  color: var(--color-info);
+  background: var(--color-info-dim);
+}
+
+.status-pill.status-running,
+.status-pill.status-pending {
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
+.status-pill.status-failed {
+  color: var(--color-danger);
+  background: var(--color-danger-dim);
+}
+
+.table-link {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.table-link:hover {
+  text-decoration: underline;
+}
+
+.text-muted {
+  color: var(--color-ink-muted);
 }

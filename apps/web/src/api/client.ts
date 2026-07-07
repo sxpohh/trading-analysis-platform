@@ -1,4 +1,4 @@
-import type { AgentEvent, AnalyzeResponse, ReportResponse } from '../types/api'
+import type { AgentEvent, AnalyzeResponse, JobSummary, JobsResponse, ReportResponse } from '../types/api'
 
 const API_BASE = '/api'
 
@@ -50,6 +50,21 @@ export async function startAnalysis(ticker: string, date: string): Promise<Analy
 export async function fetchReport(jobId: string): Promise<ReportResponse> {
   const res = await fetch(`${API_BASE}/reports/${jobId}`)
   if (!res.ok) throw new Error(`获取报告失败: ${res.status}`)
+  return res.json()
+}
+
+export async function fetchJobs(ticker?: string): Promise<JobsResponse> {
+  const params = new URLSearchParams()
+  if (ticker?.trim()) params.set('ticker', ticker.trim().toUpperCase())
+  const qs = params.toString()
+  const res = await fetch(`${API_BASE}/jobs${qs ? `?${qs}` : ''}`)
+  if (!res.ok) throw new Error(`获取历史失败: ${res.status}`)
+  return res.json()
+}
+
+export async function fetchJob(jobId: string): Promise<JobSummary> {
+  const res = await fetch(`${API_BASE}/jobs/${jobId}`)
+  if (!res.ok) throw new Error(`获取任务失败: ${res.status}`)
   return res.json()
 }
 
