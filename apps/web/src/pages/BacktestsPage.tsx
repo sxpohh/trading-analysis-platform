@@ -148,8 +148,8 @@ export function BacktestsPage() {
                   <Link
                     to={`/backtests/${item.id}`}
                     className={cn(
-                      'flex flex-col gap-1 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-muted/50',
-                      backtestId === item.id && 'border-primary bg-primary/5',
+                      'spotify-list-item flex flex-col gap-1 text-sm',
+                      backtestId === item.id && 'spotify-list-item-active',
                     )}
                   >
                     <span className="font-mono font-medium">{item.tickers.join(', ')}</span>
@@ -182,7 +182,7 @@ export function BacktestsPage() {
             <div className="space-y-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="font-serif text-xl font-semibold">
+                  <h2 className="text-xl font-bold">
                     {detail.tickers.join(', ')} 回测报告
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -204,10 +204,10 @@ export function BacktestsPage() {
               {detail.report && (
                 <>
                   <BacktestMetrics report={detail.report} />
-                  <div className="overflow-x-auto rounded-lg border">
+                  <div className="spotify-panel overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b bg-muted/40 text-left text-muted-foreground">
+                        <tr className="border-b border-[#282828] text-left text-muted-foreground">
                           <th className="px-3 py-2 font-medium">日期</th>
                           <th className="px-3 py-2 font-medium">标的</th>
                           <th className="px-3 py-2 font-medium">信号</th>

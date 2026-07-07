@@ -16,10 +16,10 @@ export function CompareMetricsSection({ rows }: CompareMetricsSectionProps) {
         <CardTitle className="text-sm">关键指标对比</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="spotify-panel overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-left text-muted-foreground">
+              <tr className="border-b border-[#282828] text-left text-muted-foreground">
                 <th className="px-3 py-2 font-medium" scope="col">
                   指标
                 </th>
@@ -35,7 +35,7 @@ export function CompareMetricsSection({ rows }: CompareMetricsSectionProps) {
               {rows.map((row) => (
                 <tr
                   key={row.key}
-                  className={cn('border-b last:border-0', row.changed && 'bg-primary/5')}
+                  className={cn('border-b border-[#282828] last:border-0', row.changed && 'bg-[#282828]')}
                 >
                   <th className="px-3 py-2 font-medium" scope="row">
                     {row.label}
@@ -43,7 +43,7 @@ export function CompareMetricsSection({ rows }: CompareMetricsSectionProps) {
                   <td
                     className={cn(
                       'px-3 py-2',
-                      row.changed && 'bg-primary/10 font-medium text-primary',
+                      row.changed && 'font-bold text-white',
                     )}
                   >
                     {row.leftValue}
@@ -51,7 +51,7 @@ export function CompareMetricsSection({ rows }: CompareMetricsSectionProps) {
                   <td
                     className={cn(
                       'px-3 py-2',
-                      row.changed && 'bg-primary/10 font-medium text-primary',
+                      row.changed && 'font-bold text-white',
                     )}
                   >
                     {row.rightValue}

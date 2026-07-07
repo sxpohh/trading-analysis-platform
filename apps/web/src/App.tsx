@@ -10,8 +10,6 @@ import { ReportPage } from './pages/ReportPage'
 import { RunPage } from './pages/RunPage'
 import { SharePage } from './pages/SharePage'
 import { WatchlistPage } from './pages/WatchlistPage'
-import './App.css'
-
 function App() {
   return (
     <BrowserRouter>

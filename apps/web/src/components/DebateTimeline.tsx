@@ -8,23 +8,11 @@ type DebateTimelineProps = {
   risk?: ReportSection
 }
 
-const ROLE_STYLES: Record<string, string> = {
-  bull: 'border-l-[#b3b3b3] bg-[#181818]',
-  bear: 'border-l-[#f3727f] bg-[#181818]',
-  judge: 'border-l-[#539df5] bg-[#181818]',
-  risk: 'border-l-[#ffa42b] bg-[#181818]',
-}
-
-function bubbleClass(role: string): string {
-  if (role.includes('Bull')) return ROLE_STYLES.bull
-  if (role.includes('Bear')) return ROLE_STYLES.bear
-  if (role === '研究经理') return ROLE_STYLES.judge
-  return ROLE_STYLES.risk
-}
+const DEBATE_BORDER = 'border-l-[#4d4d4d] bg-[#181818]'
 
 function DebateBubble({ role, text }: { role: string; text: string }) {
   return (
-    <Card size="sm" className={cn('border-l-4 hover:bg-[#282828]', bubbleClass(role))}>
+    <Card size="sm" className={cn('border-l-4 hover:bg-[#282828]', DEBATE_BORDER)}>
       <CardHeader className="pb-1">
         <CardTitle className="text-xs font-bold">{role}</CardTitle>
       </CardHeader>

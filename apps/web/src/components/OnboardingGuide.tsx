@@ -61,7 +61,7 @@ export function OnboardingGuide() {
               key={i}
               className={cn(
                 'size-2 rounded-full bg-muted transition-colors',
-                i === step && 'bg-primary',
+                i === step && 'bg-white',
               )}
             />
           ))}

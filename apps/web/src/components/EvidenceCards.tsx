@@ -9,7 +9,7 @@ type EvidenceCardsProps = {
 }
 
 const POLARITY_BORDER: Record<string, string> = {
-  positive: 'border-l-[#1ed760]',
+  positive: 'border-l-[#b3b3b3]',
   negative: 'border-l-[#f3727f]',
   neutral: 'border-l-[#4d4d4d]',
 }
@@ -19,7 +19,7 @@ export function EvidenceCards({ items, onJump }: EvidenceCardsProps) {
 
   return (
     <section aria-label="关键证据" className="space-y-3">
-      <h3 className="text-sm font-medium">关键证据</h3>
+      <h3 className="text-sm font-bold">关键证据</h3>
       <ul className="grid gap-3 sm:grid-cols-2">
         {items.map((item, i) => (
           <li key={`${item.source}-${i}`}>
@@ -31,7 +31,7 @@ export function EvidenceCards({ items, onJump }: EvidenceCardsProps) {
               )}
             >
               <CardHeader className="pb-1">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
+                <CardTitle className="text-xs font-bold text-muted-foreground">
                   {item.label}
                 </CardTitle>
               </CardHeader>

@@ -59,7 +59,7 @@ export function AppSidebar() {
   }, [])
 
   return (
-    <Sidebar collapsible="icon" className="border-none bg-black">
+    <Sidebar collapsible="icon" className="border-none bg-black max-md:hidden">
       <SidebarHeader className="px-3 py-4">
         <SidebarMenu>
           <SidebarMenuItem>
@@ -68,7 +68,7 @@ export function AppSidebar() {
               render={<Link to="/" />}
               className="hover:bg-transparent data-active:bg-transparent"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-[#1f1f1f] text-white">
                 <Sparkles className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
@@ -94,17 +94,21 @@ export function AppSidebar() {
                       render={<Link to={item.to} />}
                       className={cn(
                         'rounded-md text-sm transition-colors',
-                        active
-                          ? 'bg-[#1f1f1f] font-bold text-white'
-                          : 'font-normal text-[#b3b3b3] hover:bg-[#1f1f1f] hover:text-white',
-                        item.cta && !active && 'text-white',
+                        item.cta
+                          ? cn(
+                              'mx-1 my-2 rounded-full bg-primary font-bold text-primary-foreground hover:bg-[#1db954] hover:text-primary-foreground',
+                              active && 'ring-2 ring-white/20',
+                            )
+                          : active
+                            ? 'bg-[#1f1f1f] font-bold text-white'
+                            : 'font-normal text-[#b3b3b3] hover:bg-[#1f1f1f] hover:text-white',
                       )}
                     >
-                      <item.icon className={cn(active && 'text-primary')} />
+                      <item.icon className={cn(item.cta ? 'text-primary-foreground' : active && 'text-white')} />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
                     {item.badge === 'queue' && queueActive > 0 && (
-                      <SidebarMenuBadge className="bg-primary text-primary-foreground">
+                      <SidebarMenuBadge className="bg-[#282828] font-bold text-white">
                         {queueActive}
                       </SidebarMenuBadge>
                     )}

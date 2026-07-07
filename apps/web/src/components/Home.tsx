@@ -112,7 +112,7 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="rounded-lg"
+                className="rounded-full"
               />
             </div>
           </div>
@@ -132,7 +132,7 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
                   htmlFor={`preset-${p.id}`}
                   className={cn(
                     'flex cursor-pointer items-start gap-3 rounded-lg bg-[#1f1f1f] p-3 transition-colors hover:bg-[#282828]',
-                    preset === p.id && 'ring-1 ring-primary',
+                    preset === p.id && 'ring-1 ring-[#7c7c7c] bg-[#282828]',
                   )}
                 >
                   <RadioGroupItem value={p.id} id={`preset-${p.id}`} className="mt-0.5" />

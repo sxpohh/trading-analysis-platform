@@ -29,7 +29,7 @@ export function HeroDecision({
       aria-label="决策摘要"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-        <Badge variant={signalVariant(signal)} className="text-base font-semibold px-3 py-1">
+        <Badge variant={signalVariant(signal)} className="px-3 py-1 text-base font-bold">
           {signal}
         </Badge>
         {confidenceExplanation ? (
@@ -54,11 +54,11 @@ export function HeroDecision({
 
       <CardContent className="space-y-3">
         {(thesis || decision.rationale) && (
-          <p className="font-serif text-sm leading-relaxed">{thesis || decision.rationale}</p>
+          <p className="text-sm leading-snug text-[#b3b3b3]">{thesis || decision.rationale}</p>
         )}
         {counterThesis && (
-          <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
-            <p className="text-xs font-medium text-muted-foreground">主要反方</p>
+          <div className="rounded-lg bg-[#1f1f1f] px-3 py-2 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+            <p className="text-xs font-bold text-muted-foreground">主要反方</p>
             <p className="mt-1 text-sm leading-relaxed">{counterThesis}</p>
           </div>
         )}

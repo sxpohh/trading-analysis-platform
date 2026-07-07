@@ -62,7 +62,7 @@ export function QueuePage() {
         )}
 
         {jobs.length > 0 && (
-          <ul className="divide-y rounded-lg border">
+          <ul className="spotify-panel divide-y divide-[#282828]">
             {jobs.map((job) => (
               <li
                 key={job.id}

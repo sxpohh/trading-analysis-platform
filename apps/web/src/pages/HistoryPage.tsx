@@ -125,7 +125,7 @@ export function HistoryPage() {
         )}
 
         {!loading && !error && filtered.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="spotify-panel overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b bg-muted/40 text-left text-muted-foreground">

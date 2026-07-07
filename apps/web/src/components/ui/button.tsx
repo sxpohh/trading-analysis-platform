@@ -18,7 +18,7 @@ const buttonVariants = cva(
           "bg-transparent text-muted-foreground hover:bg-[#1f1f1f] hover:text-foreground",
         destructive:
           "bg-destructive/15 text-destructive hover:bg-destructive/25",
-        link: "normal-case tracking-normal text-primary underline-offset-4 hover:underline font-semibold",
+        link: "normal-case tracking-normal text-[#b3b3b3] underline-offset-4 hover:text-white hover:underline font-semibold",
         pill:
           "bg-[#1f1f1f] text-foreground hover:bg-[#282828] normal-case tracking-[0.08em] font-semibold",
         play:

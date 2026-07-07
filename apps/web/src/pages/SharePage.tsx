@@ -92,7 +92,7 @@ export function SharePage() {
         <Card>
           <CardContent className="space-y-6 py-6">
             <div>
-              <h1 className="font-serif text-2xl font-semibold">
+              <h1 className="text-2xl font-bold">
                 {payload.tickers?.join(', ')} · 回测分享
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -100,10 +100,10 @@ export function SharePage() {
               </p>
             </div>
             <BacktestMetrics report={payload.report} />
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="spotify-panel overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b bg-muted/40 text-left text-muted-foreground">
+                  <tr className="border-b border-[#282828] text-left text-muted-foreground">
                     <th className="px-3 py-2 font-medium">日期</th>
                     <th className="px-3 py-2 font-medium">标的</th>
                     <th className="px-3 py-2 font-medium">信号</th>

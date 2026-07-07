@@ -169,7 +169,7 @@ export function WatchlistPage() {
           )}
 
           {!loading && items.length > 0 && (
-            <ul className="divide-y rounded-lg border">
+            <ul className="spotify-panel divide-y divide-[#282828]">
               {items.map((item) => (
                 <li
                   key={item.id}

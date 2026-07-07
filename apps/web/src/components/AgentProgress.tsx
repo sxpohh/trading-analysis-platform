@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import gsap from 'gsap'
 import type { AgentEvent } from '@/types/api'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,18 +16,6 @@ type AgentProgressProps = {
   onBack?: () => void
 }
 
-const AGENT_COLORS: Record<string, string> = {
-  'Market Analyst': '#22c55e',
-  'News Analyst': '#3b82f6',
-  'Bull Researcher': '#f59e0b',
-  'Bear Researcher': '#ef4444',
-  'Research Manager': '#a855f7',
-  'Risk Manager': '#06b6d4',
-  System: '#94a3b8',
-  Tool: '#64748b',
-  Assistant: '#22d3ee',
-}
-
 const STATUS_LABEL: Record<AgentProgressProps['status'], string> = {
   connecting: '连接中',
   running: '运行中',
@@ -36,9 +23,14 @@ const STATUS_LABEL: Record<AgentProgressProps['status'], string> = {
   error: '异常',
 }
 
+const PHASE_CLASS: Record<string, string> = {
+  completed: 'font-normal text-white',
+  running: 'bg-[#282828] font-bold text-white',
+  pending: 'font-normal text-muted-foreground',
+}
+
 export function AgentProgress({ ticker, events, status, errorMessage, onBack }: AgentProgressProps) {
   const logRef = useRef<HTMLDivElement>(null)
-  const phaseRefs = useRef<Record<string, HTMLLIElement | null>>({})
   const phaseStates = useMemo(() => derivePhaseStates(events), [events])
 
   const progressPct = useMemo(() => {
@@ -56,19 +48,6 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
   }, [events])
-
-  useEffect(() => {
-    for (const phase of ANALYSIS_PHASES) {
-      const el = phaseRefs.current[phase.id]
-      if (!el) continue
-      if (phaseStates[phase.id] === 'running') {
-        gsap.fromTo(el, { scale: 1 }, { scale: 1.02, duration: 0.3, yoyo: true, repeat: 1 })
-      }
-      if (phaseStates[phase.id] === 'completed') {
-        gsap.fromTo(el, { opacity: 0.6 }, { opacity: 1, duration: 0.4 })
-      }
-    }
-  }, [phaseStates])
 
   return (
     <Card>
@@ -89,7 +68,7 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
       <CardContent className="space-y-4">
         {errorMessage && (
           <div
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-[0_8px_8px_rgba(0,0,0,0.3)]"
             role="alert"
           >
             <span>{errorMessage}</span>
@@ -109,64 +88,69 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
 
         <p className="text-xs text-muted-foreground">
           可关闭本页，分析会在后台继续。{' '}
-          <Link to="/queue" className="text-primary underline-offset-4 hover:underline">
+          <Link to="/queue" className="spotify-link">
             查看队列
           </Link>
           {' · '}
-          <Link to="/history" className="text-primary underline-offset-4 hover:underline">
+          <Link to="/history" className="spotify-link">
             历史记录
           </Link>
           {' · '}
-          <Link to="/" className="text-primary underline-offset-4 hover:underline">
+          <Link to="/" className="spotify-link">
             工作台
           </Link>
         </p>
 
-        <div className="theater-layout">
-          <aside className="phase-timeline" aria-label="分析阶段">
-            <ul>
+        <div className="grid gap-4 sm:grid-cols-[11rem_1fr]">
+          <aside aria-label="分析阶段">
+            <ul className="flex flex-col gap-2">
               {ANALYSIS_PHASES.map((phase) => {
                 const st = phaseStates[phase.id]
                 return (
                   <li
                     key={phase.id}
-                    ref={(el) => {
-                      phaseRefs.current[phase.id] = el
-                    }}
-                    className={cn('phase-item', `phase-${st}`)}
+                    className={cn(
+                      'flex items-center gap-2 rounded-md px-3 py-2 text-xs transition-colors',
+                      PHASE_CLASS[st] ?? PHASE_CLASS.pending,
+                    )}
                   >
-                    <span className="phase-dot" />
-                    <span className="phase-label">{phase.label}</span>
-                    {st === 'running' && <span className="phase-hint">{phase.hint}</span>}
+                    <span
+                      className={cn(
+                        'size-2 shrink-0 rounded-full',
+                        st === 'completed' && 'bg-white',
+                        st === 'running' && 'bg-white ring-2 ring-[#7c7c7c]/40',
+                        st !== 'completed' && st !== 'running' && 'bg-[#4d4d4d]',
+                      )}
+                    />
+                    <span className="flex-1">{phase.label}</span>
+                    {st === 'running' && (
+                      <span className="text-[0.65rem] text-muted-foreground">{phase.hint}</span>
+                    )}
                   </li>
                 )
               })}
             </ul>
           </aside>
 
-          <div className="theater-main">
-            <div className="theater-stage">
-              <div className="pulse-ring" />
-              <p className="stage-label">多智能体协作</p>
+          <div className="flex flex-col gap-4">
+            <div className="relative flex h-[4.5rem] items-center justify-center rounded-lg bg-[#1f1f1f] shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
+              <div className="size-11 animate-pulse rounded-full border-2 border-[#7c7c7c]/50" />
+              <p className="absolute bottom-2 text-[0.7rem] text-muted-foreground">多智能体协作</p>
             </div>
 
-            <div className="event-log rounded-lg border bg-muted/20" ref={logRef}>
+            <div
+              className="spotify-panel flex max-h-[22.5rem] flex-col divide-y divide-[#282828]"
+              ref={logRef}
+            >
               {events.length === 0 && (
-                <p className="event-placeholder p-4 text-sm text-muted-foreground">
-                  等待智能体响应…
-                </p>
+                <p className="p-4 text-sm text-muted-foreground">等待智能体响应…</p>
               )}
               {events
                 .filter((ev) => ev.type === 'message' || ev.type === 'phase')
                 .map((ev, i) => (
-                  <article key={i} className={`event event-${ev.type} border-b px-4 py-2 last:border-0`}>
-                    <span
-                      className="event-agent text-xs font-medium"
-                      style={{ color: AGENT_COLORS[ev.agent] ?? '#94a3b8' }}
-                    >
-                      {ev.agent}
-                    </span>
-                    <p className="event-message mt-0.5 text-sm">{ev.message}</p>
+                  <article key={i} className="px-4 py-2">
+                    <span className="text-xs font-bold text-[#b3b3b3]">{ev.agent}</span>
+                    <p className="mt-0.5 text-sm text-foreground">{ev.message}</p>
                   </article>
                 ))}
             </div>

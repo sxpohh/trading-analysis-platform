@@ -51,10 +51,10 @@ export function VerdictBar({ initial, onSave }: VerdictBarProps) {
               key={o.id}
               htmlFor={`verdict-${o.id}`}
               className={cn(
-                'flex cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-sm transition-colors',
+                'flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm transition-colors',
                 selected === o.id
-                  ? 'border-primary bg-primary/10 font-medium'
-                  : 'border-border hover:bg-muted/50',
+                  ? 'bg-[#282828] font-bold text-white ring-1 ring-[#7c7c7c]'
+                  : 'bg-[#181818] shadow-[0_8px_8px_rgba(0,0,0,0.3)] hover:bg-[#282828]',
               )}
             >
               <RadioGroupItem value={o.id} id={`verdict-${o.id}`} className="sr-only" />

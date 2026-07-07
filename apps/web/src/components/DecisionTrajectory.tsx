@@ -54,8 +54,8 @@ export function DecisionTrajectory({ ticker, currentJobId }: DecisionTrajectoryP
             <li
               key={item.id}
               className={cn(
-                'rounded-lg border px-3 py-2 text-sm',
-                item.id === currentJobId && 'border-primary bg-primary/5',
+                'spotify-list-item text-sm',
+                item.id === currentJobId && 'spotify-list-item-active',
               )}
             >
               <div className="flex flex-wrap items-center gap-2">

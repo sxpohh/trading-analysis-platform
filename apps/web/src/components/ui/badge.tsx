@@ -14,7 +14,7 @@ const badgeVariants = cva(
         destructive: "bg-destructive/15 text-destructive",
         outline: "border-[#7c7c7c] text-foreground",
         ghost: "text-muted-foreground",
-        link: "text-primary underline-offset-4",
+        link: "text-[#b3b3b3] underline-offset-4 hover:text-white",
         announcement: "bg-[#539df5]/15 text-[#539df5]",
         warning: "bg-[#ffa42b]/15 text-[#ffa42b]",
       },

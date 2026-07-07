@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { AppSidebar } from '@/components/AppSidebar'
+import { MobileNav } from '@/components/MobileNav'
 import { OnboardingGuide } from '@/components/OnboardingGuide'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import {
@@ -59,12 +60,16 @@ export function AppLayout() {
 
             <main
               ref={mainRef}
-              className={cn('mx-auto w-full flex-1 px-4 pb-8 md:px-6 md:pb-10', maxWidth)}
+              className={cn(
+                'mx-auto w-full flex-1 px-4 pb-20 md:px-6 md:pb-10',
+                maxWidth,
+              )}
             >
               <Outlet />
             </main>
           </SidebarInset>
 
+          <MobileNav />
           <OnboardingGuide />
         </div>
       </SidebarProvider>
