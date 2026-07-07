@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { checkApiHealth, fetchWatchlist, startAnalysis } from '../api/client'
 import { Home } from '../components/Home'
 import { humanizeError } from '../utils/errors'
+import { prefetchNotificationPermission } from '../utils/notifications'
 import type { AnalysisPreset, WatchlistItem } from '../types/api'
 
 export function HomePage() {
@@ -29,6 +30,7 @@ export function HomePage() {
         )
       }
       const res = await startAnalysis(ticker, date, preset)
+      void prefetchNotificationPermission()
       navigate(`/run/${res.job_id}`, { state: { ticker: res.ticker, date: res.date } })
     } catch (err) {
       const msg = err instanceof Error ? err.message : '分析启动失败'

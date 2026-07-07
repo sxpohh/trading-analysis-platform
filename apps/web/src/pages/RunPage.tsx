@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { fetchJob, fetchReport, subscribeToStream } from '../api/client'
 import { AgentProgress } from '../components/AgentProgress'
+import { notifyAnalysisComplete, prefetchNotificationPermission } from '../utils/notifications'
 import type { AgentEvent } from '../types/api'
 
 export function RunPage() {
@@ -29,6 +30,7 @@ export function RunPage() {
           setErrorMessage('该任务已失败')
         } else {
           setCanStream(true)
+          void prefetchNotificationPermission()
         }
       })
       .catch(() => {
@@ -67,6 +69,11 @@ export function RunPage() {
         setStreamStatus('done')
         try {
           const data = await fetchReport(jobId)
+          notifyAnalysisComplete({
+            ticker,
+            jobId,
+            signal: data.data?.decision?.signal,
+          })
           if (data.report) {
             navigate(`/report/${jobId}`, { replace: true })
           } else if (data.status === 'failed') {

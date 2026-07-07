@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { fetchJob, fetchReport } from '../api/client'
+import { CompareMetricsSection } from '../components/CompareMetricsSection'
+import { CompareThesisSection } from '../components/CompareThesisSection'
 import { DecisionCard } from '../components/DecisionCard'
+import { buildMetricsDiff, insightsDiff } from '../utils/compareDiff'
 import type { JobSummary, ReportData, TradeDecision } from '../types/api'
 
 type CompareSide = {
@@ -76,6 +79,16 @@ export function ComparePage() {
     [left, right],
   )
 
+  const thesisDiff = useMemo(
+    () => insightsDiff(left?.data?.insights, right?.data?.insights),
+    [left, right],
+  )
+
+  const metricsRows = useMemo(
+    () => buildMetricsDiff(left?.data?.highlights, right?.data?.highlights),
+    [left, right],
+  )
+
   if (!leftId || !rightId) {
     return (
       <section className="panel">
@@ -106,6 +119,16 @@ export function ComparePage() {
           返回历史
         </Link>
       </header>
+
+      <CompareThesisSection
+        leftDate={left.job.trade_date}
+        rightDate={right.job.trade_date}
+        left={left.data?.insights}
+        right={right.data?.insights}
+        diff={thesisDiff}
+      />
+
+      <CompareMetricsSection rows={metricsRows} />
 
       <div className="compare-grid">
         <article className="compare-col">

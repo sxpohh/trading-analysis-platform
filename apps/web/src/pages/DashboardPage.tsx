@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { checkApiHealth, fetchDashboard, startAnalysis } from '../api/client'
 import { Home } from '../components/Home'
 import { humanizeError } from '../utils/errors'
+import { prefetchNotificationPermission } from '../utils/notifications'
 import type { AnalysisPreset, DashboardResponse } from '../types/api'
 
 function verdictLabel(v: string | null | undefined): string {
@@ -38,6 +39,7 @@ export function DashboardPage() {
         throw new Error('API 未连接')
       }
       const res = await startAnalysis(ticker, date, preset)
+      void prefetchNotificationPermission()
       navigate(`/run/${res.job_id}`)
     } catch (err) {
       const msg = err instanceof Error ? err.message : '分析启动失败'
