@@ -17,6 +17,7 @@ def build_report_payload(
     recommendation: TradeRecommendation | None,
     mode: str,
     duration_sec: float | None = None,
+    llm_info: dict[str, str] | None = None,
 ) -> dict:
     invest = final_state.investment_debate_state
     risk = final_state.risk_debate_state
@@ -48,22 +49,36 @@ def build_report_payload(
         "final_decision": {"markdown": final_state.final_trade_decision or ""},
     }
 
-    markdown = build_markdown(ticker, date, sections, decision, mode)
+    markdown = build_markdown(ticker, date, sections, decision, mode, duration_sec, llm_info)
+
+    meta: dict[str, Any] = {
+        "ticker": ticker,
+        "date": date,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "duration_sec": duration_sec,
+        "mode": mode,
+        "engine": "TradingAgents (LangGraph)",
+    }
+    if llm_info:
+        meta.update(llm_info)
 
     return {
         "job_id": job_id,
         "status": "completed",
-        "meta": {
-            "ticker": ticker,
-            "date": date,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "duration_sec": duration_sec,
-            "mode": mode,
-        },
+        "meta": meta,
         "decision": decision,
         "sections": sections,
         "exports": {"markdown": markdown},
     }
+
+
+def _format_duration(seconds: float | None) -> str:
+    if seconds is None:
+        return "—"
+    total = int(round(seconds))
+    if total < 60:
+        return f"{total} 秒"
+    return f"{total // 60} 分 {total % 60} 秒"
 
 
 def build_markdown(
@@ -72,13 +87,22 @@ def build_markdown(
     sections: dict,
     decision: dict | None,
     mode: str,
+    duration_sec: float | None = None,
+    llm_info: dict[str, str] | None = None,
 ) -> str:
+    duration_label = _format_duration(duration_sec)
     lines = [
         f"# {ticker} 智能分析报告",
         "",
-        f"> 分析日期：{date} | 模式：{mode}",
-        "",
+        f"> 分析日期：{date} | 模式：{mode} | 耗时：{duration_label}",
     ]
+    if llm_info and mode == "live":
+        lines.append(
+            f"> 模型：快速 `{llm_info.get('quick_think_llm', '—')}` · "
+            f"深度 `{llm_info.get('deep_think_llm', '—')}` · "
+            f"{llm_info.get('provider', '')}"
+        )
+    lines.append("")
 
     if decision:
         signal = decision.get("signal", "HOLD")

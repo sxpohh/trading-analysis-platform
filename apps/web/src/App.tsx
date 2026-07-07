@@ -3,7 +3,7 @@ import { checkApiHealth, fetchReport, startAnalysis, subscribeToStream } from '.
 import { AgentProgress } from './components/AgentProgress'
 import { Home } from './components/Home'
 import { ReportViewer } from './components/ReportViewer'
-import type { AgentEvent, AppView } from './types/api'
+import type { AgentEvent, AppView, ReportMeta } from './types/api'
 import './App.css'
 
 function App() {
@@ -14,6 +14,7 @@ function App() {
   const [events, setEvents] = useState<AgentEvent[]>([])
   const [streamStatus, setStreamStatus] = useState<'connecting' | 'running' | 'done' | 'error'>('connecting')
   const [report, setReport] = useState<string | null>(null)
+  const [reportMeta, setReportMeta] = useState<ReportMeta | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [apiReady, setApiReady] = useState<boolean | null>(null)
 
@@ -27,6 +28,7 @@ function App() {
     setTicker(t)
     setEvents([])
     setReport(null)
+    setReportMeta(null)
     setStreamStatus('connecting')
 
     try {
@@ -79,6 +81,7 @@ function App() {
           const data = await fetchReport(jobId)
           if (data.report) {
             setReport(data.report)
+            setReportMeta(data.data?.meta ?? null)
             setView('report')
           } else if (data.status === 'failed') {
             setErrorMessage('分析失败，请查看事件日志')
@@ -104,6 +107,7 @@ function App() {
     setJobId(null)
     setEvents([])
     setReport(null)
+    setReportMeta(null)
     setTicker('')
     setErrorMessage(null)
     setStreamStatus('connecting')
@@ -136,7 +140,7 @@ function App() {
           />
         )}
         {view === 'report' && report && (
-          <ReportViewer ticker={ticker} report={report} onReset={handleReset} />
+          <ReportViewer ticker={ticker} report={report} meta={reportMeta} onReset={handleReset} />
         )}
       </main>
 

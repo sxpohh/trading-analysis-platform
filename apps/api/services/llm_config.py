@@ -46,6 +46,23 @@ def _strip_model_prefix(model: str) -> str:
     return model
 
 
+def get_llm_display_info() -> dict[str, str]:
+    """Return human-readable LLM info for report metadata."""
+    provider = os.getenv("LLM_PROVIDER", "openai").lower()
+    deep_model = _strip_model_prefix(os.getenv("DEEP_THINK_MODEL", "deepseek-reasoner"))
+    quick_model = _strip_model_prefix(os.getenv("QUICK_THINK_MODEL", "deepseek-chat"))
+    if os.getenv("DEEPSEEK_API_KEY"):
+        provider_label = "DeepSeek（OpenAI 兼容 API）"
+    else:
+        provider_label = provider
+    return {
+        "provider": provider_label,
+        "deep_think_llm": deep_model,
+        "quick_think_llm": quick_model,
+        "response_language": os.getenv("RESPONSE_LANGUAGE", "zh-CN"),
+    }
+
+
 def build_trading_config(job_id: str) -> TradingAgentsConfig:
     setup_llm_env()
 

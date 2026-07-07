@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from services.llm_config import build_trading_config, get_analysis_mode, has_llm_key
+from services.llm_config import build_trading_config, get_analysis_mode, get_llm_display_info, has_llm_key
 from services.report_builder import build_report_payload
 from services.stream_mapper import PhaseTracker, message_to_event
 from services.ticker import normalize_trade_date
@@ -127,6 +127,7 @@ def _run_propagate(job: AnalysisJob) -> None:
         recommendation=recommendation,
         mode="live",
         duration_sec=round(duration, 1),
+        llm_info=get_llm_display_info(),
     )
     job.events.append(
         {
