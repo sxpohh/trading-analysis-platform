@@ -46,6 +46,8 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 | `OPENAI_API_KEY` | OpenAI API Key | — |
 | `DEEP_THINK_MODEL` | 深度推理模型 | `deepseek-reasoner` |
 | `QUICK_THINK_MODEL` | 快速响应模型 | `deepseek-chat` |
+| `API_KEY` | 保护写操作与敏感读；未设置时开发模式放行 | — |
+| `RATE_LIMIT_PER_MINUTE` | 分析/回测/分享等端点每 IP 每分钟上限 | `30` |
 
 ## Mock 模式
 

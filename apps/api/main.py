@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from services.analyzer import analyzer_service
+from services.api_security import SecurityMiddleware
 from services.llm_config import get_analysis_mode, has_llm_key
 from services.market import fetch_market
 from services.presets import DEFAULT_PRESET, normalize_preset
@@ -48,6 +49,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(SecurityMiddleware)
 
 
 class AnalyzeRequest(BaseModel):
@@ -470,3 +472,14 @@ async def get_shared_resource(token: str):
         return resolve_share_payload(token)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/share/{token}/revoke")
+async def revoke_shared_resource(token: str):
+    from services.share_service import revoke_share_link
+
+    try:
+        revoke_share_link(token)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"ok": True, "token": token}

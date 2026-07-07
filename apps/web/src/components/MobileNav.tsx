@@ -1,24 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { History, LayoutDashboard, ListOrdered, Sparkles, Star } from 'lucide-react'
+import { isNavActive, NAV_ITEMS } from '@/config/nav'
 import { cn } from '@/lib/utils'
-
-const ITEMS: {
-  to: string
-  label: string
-  icon: typeof LayoutDashboard
-  cta?: boolean
-}[] = [
-  { to: '/', label: '工作台', icon: LayoutDashboard },
-  { to: '/analyze', label: '分析', icon: Sparkles, cta: true },
-  { to: '/watchlist', label: '自选', icon: Star },
-  { to: '/queue', label: '队列', icon: ListOrdered },
-  { to: '/history', label: '历史', icon: History },
-] 
-
-function isActive(pathname: string, to: string): boolean {
-  if (to === '/') return pathname === '/'
-  return pathname === to || pathname.startsWith(`${to}/`)
-}
 
 export function MobileNav() {
   const location = useLocation()
@@ -28,8 +10,8 @@ export function MobileNav() {
       className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#282828] bg-black px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
       aria-label="主导航"
     >
-      {ITEMS.map((item) => {
-        const active = isActive(location.pathname, item.to)
+      {NAV_ITEMS.map((item) => {
+        const active = isNavActive(location.pathname, item.to)
         return (
           <Link
             key={item.to}
@@ -52,7 +34,7 @@ export function MobileNav() {
             >
               <item.icon className="size-4" />
             </span>
-            <span className="truncate">{item.label}</span>
+            <span className="truncate">{item.mobileLabel}</span>
           </Link>
         )
       })}

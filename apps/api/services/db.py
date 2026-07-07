@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -80,10 +80,13 @@ def init_db() -> None:
                 token TEXT PRIMARY KEY,
                 resource_type TEXT NOT NULL,
                 resource_id TEXT NOT NULL,
-                created_at TEXT NOT NULL
+                created_at TEXT NOT NULL,
+                expires_at TEXT,
+                revoked INTEGER NOT NULL DEFAULT 0
             )
             """
         )
+        _ensure_share_links_lifecycle(conn)
         conn.commit()
 
 
@@ -97,6 +100,25 @@ def _ensure_jobs_preset_column(conn: sqlite3.Connection) -> None:
     cols = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
     if "preset" not in cols:
         conn.execute("ALTER TABLE jobs ADD COLUMN preset TEXT NOT NULL DEFAULT 'standard'")
+
+
+def _ensure_share_links_lifecycle(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(share_links)")}
+    if "expires_at" not in cols:
+        conn.execute("ALTER TABLE share_links ADD COLUMN expires_at TEXT")
+    if "revoked" not in cols:
+        conn.execute("ALTER TABLE share_links ADD COLUMN revoked INTEGER NOT NULL DEFAULT 0")
+
+    rows = conn.execute(
+        "SELECT token, created_at FROM share_links WHERE expires_at IS NULL OR expires_at = ''"
+    ).fetchall()
+    for token, created_at in rows:
+        try:
+            base = datetime.fromisoformat(created_at)
+        except (TypeError, ValueError):
+            base = datetime.now(timezone.utc)
+        expires = (base + timedelta(days=30)).isoformat()
+        conn.execute("UPDATE share_links SET expires_at = ? WHERE token = ?", (expires, token))
 
 
 def _now_iso() -> str:
@@ -549,16 +571,36 @@ def list_backtests(limit: int = 20) -> list[dict[str, Any]]:
     return result
 
 
-def insert_share_link(token: str, resource_type: str, resource_id: str) -> None:
+def insert_share_link(
+    token: str,
+    resource_type: str,
+    resource_id: str,
+    *,
+    expires_at: str | None = None,
+) -> str:
+    created = _now_iso()
+    if expires_at is None:
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
     with sqlite3.connect(_DB_PATH) as conn:
         conn.execute(
             """
-            INSERT INTO share_links (token, resource_type, resource_id, created_at)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO share_links (token, resource_type, resource_id, created_at, expires_at, revoked)
+            VALUES (?, ?, ?, ?, ?, 0)
             """,
-            (token, resource_type, resource_id, _now_iso()),
+            (token, resource_type, resource_id, created, expires_at),
         )
         conn.commit()
+    return expires_at
+
+
+def revoke_share_link(token: str) -> bool:
+    with sqlite3.connect(_DB_PATH) as conn:
+        cur = conn.execute(
+            "UPDATE share_links SET revoked = 1 WHERE token = ? AND revoked = 0",
+            (token,),
+        )
+        conn.commit()
+        return cur.rowcount > 0
 
 
 def get_share_link(token: str) -> dict[str, Any] | None:

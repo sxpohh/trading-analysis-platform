@@ -1,15 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import {
-  History,
-  LayoutDashboard,
-  LineChart,
-  ListOrdered,
-  Sparkles,
-  Star,
-} from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { checkApiHealth, fetchQueue } from '@/api/client'
 import { Badge } from '@/components/ui/badge'
+import { isNavActive, NAV_ITEMS } from '@/config/nav'
 import {
   Sidebar,
   SidebarContent,
@@ -24,20 +18,6 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
-
-const NAV = [
-  { to: '/', label: '工作台', icon: LayoutDashboard },
-  { to: '/analyze', label: '发起分析', icon: Sparkles, cta: true },
-  { to: '/watchlist', label: '自选股', icon: Star },
-  { to: '/queue', label: '任务队列', icon: ListOrdered, badge: 'queue' as const },
-  { to: '/backtests', label: '回测', icon: LineChart },
-  { to: '/history', label: '历史', icon: History },
-]
-
-function isActive(pathname: string, to: string): boolean {
-  if (to === '/') return pathname === '/'
-  return pathname === to || pathname.startsWith(`${to}/`)
-}
 
 export function AppSidebar() {
   const location = useLocation()
@@ -84,8 +64,8 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {NAV.map((item) => {
-                const active = isActive(location.pathname, item.to)
+              {NAV_ITEMS.map((item) => {
+                const active = isNavActive(location.pathname, item.to)
                 return (
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton

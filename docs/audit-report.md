@@ -163,4 +163,17 @@
 
 ---
 
+## 附录 B：P1 修复记录（2026-07-07）
+
+| 编号 | 措施 |
+|------|------|
+| H-1 | `API_KEY` + `X-API-Key` 中间件（`services/api_security.py`），保护写操作与敏感读 |
+| H-2 | 内存速率限制：`POST /analyze`、`/analyze/batch`、`/backtests`、`/reports/*/share` |
+| H-4 | `share_links.expires_at`（默认 30 天）+ `revoked` + `POST /share/{token}/revoke` |
+| H-8 | `config/nav.ts` 统一侧栏与 `MobileNav`，移动端可访问 `/backtests` |
+
+环境变量见 `apps/api/.env.example`（`API_KEY`、`RATE_LIMIT_PER_MINUTE`）。
+
+---
+
 *本报告由项目负责人根据并行审计结果归档合成。后续修复请以 Git 提交与 pytest/vitest 结果为验收依据。*

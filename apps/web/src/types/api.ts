@@ -337,6 +337,7 @@ export type CreateBacktestResponse = {
 export type ShareLinkResponse = {
   token: string
   path: string
+  expires_at?: string
 }
 
 type ShareBase = {
