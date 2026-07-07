@@ -10,13 +10,14 @@ export function signalVariant(signal: string | null | undefined): SignalBadgeVar
   return 'secondary'
 }
 
+/** Inset shadow accent — no raw borders (Spotify depth spec). */
 export function signalAccentClass(signal: string | null | undefined): string {
   const s = (signal ?? 'hold').toLowerCase()
-  if (s === 'buy') return 'border-l-white'
-  if (s === 'sell') return 'border-l-[#f3727f]'
-  return 'border-l-[#4d4d4d]'
+  if (s === 'buy') return 'shadow-[var(--signal-accent-buy)]'
+  if (s === 'sell') return 'shadow-[var(--signal-accent-sell)]'
+  return 'shadow-[var(--signal-accent-hold)]'
 }
 
 export function diffHighlightClass(active?: boolean): string {
-  return active ? 'rounded-md bg-popover ring-1 ring-ring' : ''
+  return active ? 'rounded-full bg-popover ring-1 ring-ring' : ''
 }

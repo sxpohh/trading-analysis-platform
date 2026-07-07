@@ -24,10 +24,7 @@ export function HeroDecision({
     decision.confidence != null ? `${Math.round(decision.confidence * 100)}%` : '—'
 
   return (
-    <Card
-      className={cn('border-l-4 bg-card/90', signalAccentClass(signal))}
-      aria-label="决策摘要"
-    >
+    <Card className={cn('bg-card/90', signalAccentClass(signal))} aria-label="决策摘要">
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
         <Badge variant={signalVariant(signal)} className="px-3 py-1 text-base font-bold">
           {signal}
@@ -54,7 +51,7 @@ export function HeroDecision({
 
       <CardContent className="space-y-3">
         {(thesis || decision.rationale) && (
-          <p className="text-sm leading-snug text-[#b3b3b3]">{thesis || decision.rationale}</p>
+          <p className="text-sm leading-snug text-muted-foreground">{thesis || decision.rationale}</p>
         )}
         {counterThesis && (
           <div className="rounded-lg bg-secondary px-3 py-2 shadow-[0_8px_8px_rgba(0,0,0,0.3)]">

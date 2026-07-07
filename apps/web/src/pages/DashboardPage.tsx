@@ -106,11 +106,11 @@ export function DashboardPage() {
       {data && data.watchlist.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-bold">自选快照</h2>
-          <ul className="spotify-panel divide-y divide-border">
+          <ul className="flex flex-col gap-1">
             {data.watchlist.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="spotify-list-item flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm font-bold">{item.ticker}</span>

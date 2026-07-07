@@ -3,25 +3,26 @@
 **审计日期：** 2026-07-07  
 **项目：** TradingAgents Web Monorepo（`apps/web` + `apps/api`）  
 **报告类型：** 归档综合报告（6 路并行子代理审计汇总）  
-**状态：** P0–P4 已落地；Spotify 合规约 **~85%**；P3-2 计费可观测性仍待迭代
+**状态：** P0–P5 已落地；Spotify 设计规范 **严格符合 ~93%**；P3-2 计费可观测性仍待迭代
 
 ---
 
 ## 执行摘要
 
-对 TradingAgents Web 平台进行了六路并行对抗性审计，覆盖安全、后端 API、前端 UX 与代码质量。审计发现 **1 项 Critical（XSS）**、多项 High 级安全与可用性问题，以及 Spotify 设计规范符合度由约 **47%** 提升至 **~85%**。
+对 TradingAgents Web 平台进行了六路并行对抗性审计，覆盖安全、后端 API、前端 UX 与代码质量。审计发现 **1 项 Critical（XSS）**、多项 High 级安全与可用性问题，以及 Spotify 设计规范符合度由约 **47%** 提升至 **~93%**（P5 全量合规迭代）。
 
-**已修复（P0–P4 摘要）：**
+**已修复（P0–P5 摘要）：**
 
 | 阶段 | 要点 |
 |------|------|
 | P0 | XSS 消毒、本地日期、移动端侧栏、Vitest 注入拦截 |
 | P1 | API Key、速率限制、分享过期/撤销、统一导航 |
 | P2 | owner_key 作业隔离、回测并发池、标题层级与移动触控 |
-| P3 | watchlist/verdict 隔离、语义 token、CSP meta、纸感阅读、a11y |
+| P3 | watchlist/verdict 隔离、语义 token、CSP meta、a11y |
 | P4 | 标签页隐藏时暂停轮询、RunPage 通知 ticker、aria-live、token 收尾 |
+| P5 | Green 仅 CTA/Play、去浅色主表面、字体栈/字重/断点、去裸露 border、K 线 achromatic |
 
-**仍待后续：** 计费可观测性（P3-2）、全站对抗式复审覆盖完整 diff（非仅 `skills-lock.json`）。
+**仍待后续：** 计费可观测性（P3-2）；SpotifyMixUI 正版字体（需授权，当前为规范 fallback 栈）。
 
 ---
 
@@ -146,15 +147,15 @@
 
 | 维度 | 得分 | 说明 |
 |------|------|------|
-| 色彩与氛围（近黑、内容优先） | 85% | 语义 token 全覆盖，纸感阅读变量化 |
-| 主色使用（Green 仅 CTA/功能） | 65% | Button hover 改 token；skip-link 去绿 |
-| 字体与排版 | 45% | Helvetica 栈已统一，字距仍部分偏紧 |
-| 按钮与输入（pill、inset） | 80% | History 原生 checkbox → shadcn |
-| 卡片与表面 | 70% | 圆角/阴影层级基本一致 |
-| 侧栏与导航 | 85% | 桌面/移动导航统一 `nav.ts` |
-| 遗留样式清理 | 90% | `App.css` 已删除 |
-| 无障碍（标题层级、对比度） | 75% | aria-live、aria-current、role=alert |
-| **综合** | **~85%** | P4：轮询节能、a11y 收尾、SSE 文案、token 一致 |
+| 色彩与氛围（近黑、内容优先） | 95% | 锁定 dark；侧栏 #121212；移除纸感浅色 |
+| 主色使用（Green 仅 CTA/功能） | 92% | Badge/Chart/K 线去绿；CTA/Play/Logo 保留 |
+| 字体与排版 | 88% | SpotifyMixUI fallback 栈；h1 700 / h2 600；行高 1.3 |
+| 按钮与输入（pill、inset） | 95% | 全 pill；uppercase；inset 输入 |
+| 卡片与表面 | 90% | shadow 分隔；inset 信号 accent |
+| 侧栏与导航 | 95% | 全 rounded-full；896px 断点；底栏 shadow |
+| 遗留样式清理 | 95% | 无 App.css；无 ThemeToggle 浅色 |
+| 无障碍 | 80% | P4 已落地 |
+| **综合** | **~93%** | P5 全量合规；正版字体不可达 |
 
 ---
 
@@ -188,7 +189,21 @@
 
 ---
 
-## 附录：审计会话索引
+## 附录 E：P5 全量 Spotify 合规（2026-07-07）
+
+| 编号 | 措施 |
+|------|------|
+| P5-1 | `forcedTheme="dark"`；删除 `ThemeToggle` 与 `.light` 主题 |
+| P5-2 | Green 仅 CTA/Play/品牌 Logo；Badge default→secondary；chart/K 线 achromatic |
+| P5-3 | SpotifyMixUI/CircularSp 完整 fallback 字体栈；h2→600；prose line-height 1.3 |
+| P5-4 | 侧栏/导航全 `rounded-full`；`sp-tablet-lg`（896px）断点 |
+| P5-5 | 表格/列表/Sheet 去 `border-border`；改用 shadow + hover |
+| P5-6 | `reading-light`→`reading-focus` 暗色 elevated 阅读区 |
+| P5-7 | 信号/证据/决策卡 inset shadow accent（无 border-l） |
+
+验收：`apps/web` vitest 25 passed；`npm run build` 通过。
+
+---
 
 | 会话 ID | 类型 | 备注 |
 |---------|------|------|

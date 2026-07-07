@@ -37,22 +37,22 @@ export function CandlestickChart({
       height,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: '#94a3b8',
+        textColor: '#b3b3b3',
       },
       grid: {
-        vertLines: { color: 'rgba(30, 41, 54, 0.8)' },
-        horzLines: { color: 'rgba(30, 41, 54, 0.8)' },
+        vertLines: { color: 'rgba(77, 77, 77, 0.35)' },
+        horzLines: { color: 'rgba(77, 77, 77, 0.35)' },
       },
-      rightPriceScale: { borderColor: '#1e2936' },
-      timeScale: { borderColor: '#1e2936' },
+      rightPriceScale: { borderColor: '#4d4d4d' },
+      timeScale: { borderColor: '#4d4d4d' },
     })
 
     const series = chart.addSeries(CandlestickSeries, {
-      upColor: '#22c55e',
-      downColor: '#ef4444',
+      upColor: '#ffffff',
+      downColor: '#f3727f',
       borderVisible: false,
-      wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444',
+      wickUpColor: '#ffffff',
+      wickDownColor: '#f3727f',
     })
 
     series.setData(
@@ -70,7 +70,7 @@ export function CandlestickChart({
         {
           time: markerDate as `${number}-${number}-${number}`,
           position: 'aboveBar',
-          color: '#22c55e',
+          color: '#ffffff',
           shape: 'circle',
           text: '分析日',
         },
@@ -113,7 +113,7 @@ export function CandlestickChart({
       priceLinesRef.current.push(
         series.createPriceLine({
           price: targetPrice,
-          color: '#22c55e',
+          color: '#ffffff',
           lineWidth: 1,
           lineStyle: 2,
           axisLabelVisible: true,
@@ -125,7 +125,7 @@ export function CandlestickChart({
       priceLinesRef.current.push(
         series.createPriceLine({
           price: stopLoss,
-          color: '#ef4444',
+          color: '#f3727f',
           lineWidth: 1,
           lineStyle: 2,
           axisLabelVisible: true,

@@ -18,10 +18,7 @@ export function DecisionCard({ decision, highlightDiff, compact }: DecisionCardP
   const diff = (key: keyof TradeDecision) => diffHighlightClass(highlightDiff?.[key])
 
   return (
-    <Card
-      size={compact ? 'sm' : 'default'}
-      className={cn('border-l-4', signalAccentClass(signal))}
-    >
+    <Card size={compact ? 'sm' : 'default'} className={signalAccentClass(signal)}>
       <CardContent className={cn('space-y-3', compact ? 'py-3' : 'py-4')}>
         <Badge variant={signalVariant(signal)}>{signal}</Badge>
 

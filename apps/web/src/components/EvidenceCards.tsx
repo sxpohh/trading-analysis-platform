@@ -8,10 +8,10 @@ type EvidenceCardsProps = {
   onJump?: (source: string) => void
 }
 
-const POLARITY_BORDER: Record<string, string> = {
-  positive: 'border-l-[#b3b3b3]',
-  negative: 'border-l-[#f3727f]',
-  neutral: 'border-l-[#4d4d4d]',
+const POLARITY_SURFACE: Record<string, string> = {
+  positive: 'bg-card shadow-[inset_4px_0_0_0_#ffffff]',
+  negative: 'bg-destructive/5 shadow-[inset_4px_0_0_0_#f3727f]',
+  neutral: 'bg-secondary shadow-[inset_4px_0_0_0_#4d4d4d]',
 }
 
 export function EvidenceCards({ items, onJump }: EvidenceCardsProps) {
@@ -25,10 +25,7 @@ export function EvidenceCards({ items, onJump }: EvidenceCardsProps) {
           <li key={`${item.source}-${i}`}>
             <Card
               size="sm"
-              className={cn(
-                'border-l-4',
-                POLARITY_BORDER[item.polarity] ?? POLARITY_BORDER.neutral,
-              )}
+              className={cn(POLARITY_SURFACE[item.polarity] ?? POLARITY_SURFACE.neutral)}
             >
               <CardHeader className="pb-1">
                 <CardTitle className="text-xs font-bold text-muted-foreground">

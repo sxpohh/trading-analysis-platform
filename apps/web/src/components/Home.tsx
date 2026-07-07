@@ -125,7 +125,7 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
                   htmlFor={`preset-${p.id}`}
                   className={cn(
                     'flex cursor-pointer items-start gap-3 rounded-lg bg-secondary p-3 transition-colors hover:bg-popover',
-                    preset === p.id && 'ring-1 ring-ring bg-popover',
+                    preset === p.id && 'bg-popover shadow-[var(--spotify-shadow-medium)]',
                   )}
                 >
                   <RadioGroupItem value={p.id} id={`preset-${p.id}`} className="mt-0.5" />

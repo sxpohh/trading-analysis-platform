@@ -4,7 +4,6 @@ import { ExternalLink } from 'lucide-react'
 import { fetchShare } from '@/api/client'
 import { BacktestMetrics, formatSignedPercent } from '@/components/BacktestMetrics'
 import { ReportViewer } from '@/components/ReportViewer'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -14,18 +13,15 @@ import type { SharePayload } from '@/types/api'
 
 function ShareShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-svh bg-[#121212]">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-[#121212] px-4 py-3">
+    <div className="min-h-svh bg-background">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-background px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
         <Badge variant="secondary" className="font-normal capitalize">
           只读分享 · 仅供研究
         </Badge>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Button variant="outline" size="sm" render={<Link to="/" />}>
-            <ExternalLink />
-            打开完整应用
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" render={<Link to="/" />}>
+          <ExternalLink />
+          打开完整应用
+        </Button>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">{children}</main>
     </div>
@@ -112,7 +108,7 @@ export function SharePage() {
                 </thead>
                 <tbody>
                   {(payload.report.trades ?? []).map((trade) => (
-                    <tr key={`${trade.ticker}-${trade.decision_date}`} className="border-b last:border-0">
+                    <tr key={`${trade.ticker}-${trade.decision_date}`}>
                       <td className="px-3 py-2">{trade.decision_date}</td>
                       <td className="px-3 py-2 font-mono">{trade.ticker}</td>
                       <td className="px-3 py-2">{trade.recommendation?.signal ?? '—'}</td>

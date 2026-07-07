@@ -63,7 +63,7 @@ export function ReportViewer({
   onSaveVerdict,
 }: ReportViewerProps) {
   const [detailMode, setDetailMode] = useState(false)
-  const [readingLight, setReadingLight] = useState(true)
+  const [readingFocus, setReadingFocus] = useState(false)
   const [tab, setTab] = useState<ReportTab>('market')
   const [watchMsg, setWatchMsg] = useState<string | null>(null)
 
@@ -126,13 +126,13 @@ export function ReportViewer({
 
         <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-secondary p-1">
           <Button
-            variant={readingLight ? 'pill' : 'ghost'}
+            variant={readingFocus ? 'pill' : 'ghost'}
             size="sm"
-            onClick={() => setReadingLight((v) => !v)}
-            title="切换报告阅读区配色"
+            onClick={() => setReadingFocus((v) => !v)}
+            title="切换报告阅读区布局"
           >
             <BookOpen />
-            {readingLight ? '纸感阅读' : '沉浸阅读'}
+            {readingFocus ? '聚焦阅读' : '标准阅读'}
           </Button>
           <Button
             variant={!detailMode ? 'pill' : 'ghost'}
@@ -188,7 +188,7 @@ export function ReportViewer({
           <MemoryReflectionPanel context={memoryContext} />
         </aside>
 
-        <div className={cn('report-main', readingLight && 'reading-light')}>
+        <div className={cn('report-main', readingFocus && 'reading-focus')}>
           <MarketChartPanel
             ticker={ticker}
             tradeDate={analysisDate}

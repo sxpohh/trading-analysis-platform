@@ -19,10 +19,20 @@
   --spotify-shadow-medium: 0 8px 8px rgba(0, 0, 0, 0.3);
   --spotify-inset-border: inset 0 0 0 1px rgb(124 124 124), 0 1px 0 0 rgb(18 18 18);
 
-  --font-display: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  /* SpotifyMixUI / CircularSp — proprietary; fallbacks per design spec */
+  --font-title:
+    SpotifyMixUITitle, CircularSp-Arab, CircularSp-Hebr, CircularSp-Cyrl, CircularSp-Grek,
+    CircularSp-Deva, 'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+    Meiryo, 'MS Gothic', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    sans-serif;
+  --font-display: var(--font-title);
+  --font-sans:
+    SpotifyMixUI, CircularSp-Arab, CircularSp-Hebr, CircularSp-Cyrl, CircularSp-Grek,
+    CircularSp-Deva, 'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+    Meiryo, 'MS Gothic', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    sans-serif;
   --font-mono: ui-monospace, 'Source Code Pro', monospace;
-  --font-prose: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif;
+  --font-prose: var(--font-sans);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -53,7 +63,6 @@
   --color-ink-secondary: var(--spotify-silver);
   --color-ink-muted: var(--spotify-silver);
   --color-accent: var(--spotify-green);
-  --color-accent-dim: rgb(30 215 96 / 0.12);
   --color-accent-ink: #000000;
   --color-danger: var(--spotify-negative);
   --color-info: var(--spotify-announcement);
@@ -62,8 +71,7 @@
   --signal-sell: var(--spotify-negative);
   --signal-hold: var(--spotify-silver);
 
-  --reading-paper-bg: #faf8f5;
-  --reading-paper-ink: #1a1a1a;
-  --reading-paper-heading: #0d0d0d;
-  --reading-paper-muted: #535353;
+  --signal-accent-buy: inset 4px 0 0 0 var(--spotify-white);
+  --signal-accent-sell: inset 4px 0 0 0 var(--spotify-negative);
+  --signal-accent-hold: inset 4px 0 0 0 var(--spotify-border);
 }

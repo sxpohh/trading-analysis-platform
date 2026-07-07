@@ -51,9 +51,9 @@ export function VerdictBar({ initial, onSave }: VerdictBarProps) {
               key={o.id}
               htmlFor={`verdict-${o.id}`}
               className={cn(
-                'flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm transition-colors',
+                'flex cursor-pointer items-center justify-center rounded-full px-3 py-2 text-sm transition-colors',
                 selected === o.id
-                  ? 'bg-popover font-bold text-white ring-1 ring-ring'
+                  ? 'bg-popover font-bold text-white shadow-[var(--spotify-shadow-medium)]'
                   : 'bg-card shadow-[0_8px_8px_rgba(0,0,0,0.3)] hover:bg-popover',
               )}
             >

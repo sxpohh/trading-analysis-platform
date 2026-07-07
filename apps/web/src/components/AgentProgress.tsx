@@ -118,8 +118,8 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
                       className={cn(
                         'size-2 shrink-0 rounded-full',
                         st === 'completed' && 'bg-white',
-                        st === 'running' && 'bg-white ring-2 ring-[#7c7c7c]/40',
-                        st !== 'completed' && st !== 'running' && 'bg-[#4d4d4d]',
+                        st === 'running' && 'bg-white ring-2 ring-ring/40',
+                        st !== 'completed' && st !== 'running' && 'bg-muted-foreground/40',
                       )}
                     />
                     <span className="flex-1">{phase.label}</span>
@@ -134,12 +134,12 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
 
           <div className="flex flex-col gap-4">
             <div className="relative flex h-[4.5rem] items-center justify-center rounded-lg bg-secondary shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
-              <div className="size-11 animate-pulse rounded-full border-2 border-[#7c7c7c]/50" />
+              <div className="size-11 animate-pulse rounded-full border-2 border-ring/50" />
               <p className="absolute bottom-2 text-[0.7rem] text-muted-foreground">多智能体协作</p>
             </div>
 
             <div
-              className="spotify-panel flex max-h-[22.5rem] flex-col divide-y divide-border"
+              className="spotify-panel flex max-h-[22.5rem] flex-col gap-px"
               ref={logRef}
             >
               {events.length === 0 && (
@@ -149,7 +149,7 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
                 .filter((ev) => ev.type === 'message' || ev.type === 'phase')
                 .map((ev, i) => (
                   <article key={i} className="px-4 py-2">
-                    <span className="text-xs font-bold text-[#b3b3b3]">{ev.agent}</span>
+                    <span className="text-xs font-bold text-muted-foreground">{ev.agent}</span>
                     <p className="mt-0.5 text-sm text-foreground">{ev.message}</p>
                   </article>
                 ))}

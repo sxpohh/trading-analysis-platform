@@ -6,14 +6,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Spotify dark — default immersive theme */
+/* Spotify dark — immersive theme only (no light primary surfaces) */
 :root,
 .dark {
   --background: #121212;
   --foreground: #ffffff;
   --card: #181818;
   --card-foreground: #ffffff;
-  --popover: #282828;
+  --popover: #252525;
   --popover-foreground: #ffffff;
   --primary: #1ed760;
   --primary-foreground: #000000;
@@ -27,15 +27,15 @@
   --border: #4d4d4d;
   --input: #1f1f1f;
   --ring: #7c7c7c;
-  --chart-1: #1ed760;
+  --chart-1: #ffffff;
   --chart-2: #539df5;
   --chart-3: #ffa42b;
   --chart-4: #f3727f;
   --chart-5: #b3b3b3;
   --radius: 0.5rem;
-  --sidebar: #000000;
+  --sidebar: #121212;
   --sidebar-foreground: #b3b3b3;
-  --sidebar-primary: #1ed760;
+  --sidebar-primary: #ffffff;
   --sidebar-primary-foreground: #000000;
   --sidebar-accent: #1f1f1f;
   --sidebar-accent-foreground: #ffffff;
@@ -48,38 +48,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Rare light mode — marketing / consent style */
-.light {
-  --background: #eeeeee;
-  --foreground: #181818;
-  --card: #ffffff;
-  --card-foreground: #181818;
-  --popover: #ffffff;
-  --popover-foreground: #181818;
-  --primary: #1ed760;
-  --primary-foreground: #000000;
-  --secondary: #e5e5e5;
-  --secondary-foreground: #181818;
-  --muted: #e5e5e5;
-  --muted-foreground: #535353;
-  --accent: #e5e5e5;
-  --accent-foreground: #181818;
-  --destructive: #f3727f;
-  --border: #d4d4d4;
-  --input: #ffffff;
-  --ring: #7c7c7c;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #535353;
-  --sidebar-accent: #f5f5f5;
-  --sidebar-accent-foreground: #181818;
-  --sidebar-border: #e5e5e5;
-
-  --color-bg: #eeeeee;
-  --color-ink: #181818;
-  --color-ink-secondary: #535353;
-  --color-ink-muted: #727272;
+  color-scheme: dark;
 }
 
 *,
@@ -102,18 +71,23 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-title);
   line-height: 1.2;
   letter-spacing: normal;
 }
 
 h1 {
   font-size: 1.5rem;
+  font-weight: 700;
 }
 
 h2 {
   font-size: 1.125rem;
+  font-weight: 600;
+}
+
+h3,
+h4 {
   font-weight: 700;
 }
 
@@ -158,8 +132,15 @@ textarea {
 }
 
 @theme inline {
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-title);
   --font-sans: var(--font-sans);
+  /* Spotify breakpoints */
+  --breakpoint-sp-mobile-sm: 26.5625rem;
+  --breakpoint-sp-mobile: 36rem;
+  --breakpoint-sp-tablet: 48rem;
+  --breakpoint-sp-tablet-lg: 56rem;
+  --breakpoint-sp-desktop-sm: 64rem;
+  --breakpoint-sp-desktop: 80rem;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -244,15 +225,18 @@ textarea {
     @apply bg-popover ring-1 ring-ring;
   }
   .spotify-table thead tr {
-    @apply border-b border-border text-left text-muted-foreground;
+    @apply text-left text-muted-foreground;
   }
   .spotify-table th {
-    @apply px-3 py-2 font-bold;
+    @apply px-3 py-2 text-[0.875rem] font-bold;
   }
   .spotify-table td {
     @apply px-3 py-2;
   }
   .spotify-table tbody tr {
-    @apply border-b border-border last:border-0;
+    @apply rounded-md transition-colors hover:bg-popover;
+  }
+  .spotify-table tbody tr + tr {
+    margin-top: 2px;
   }
 }

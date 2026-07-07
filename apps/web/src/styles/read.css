@@ -71,35 +71,35 @@
   min-width: 0;
 }
 
-.report-main.reading-light {
+.report-main.reading-focus {
   padding: var(--space-5);
   border-radius: var(--radius-lg);
-  background: var(--reading-paper-bg);
-  color: var(--reading-paper-ink);
+  background: var(--spotify-surface);
+  box-shadow: var(--spotify-shadow-medium);
 }
 
-.report-main.reading-light .report-content,
-.report-main.reading-light .report-prose {
-  color: var(--reading-paper-ink);
+.report-main.reading-focus .report-content,
+.report-main.reading-focus .report-prose {
+  color: var(--foreground);
 }
 
-.report-main.reading-light .report-content h1,
-.report-main.reading-light .report-content h2,
-.report-main.reading-light .report-content h3,
-.report-main.reading-light .report-prose h1,
-.report-main.reading-light .report-prose h2,
-.report-main.reading-light .report-prose h3 {
-  color: var(--reading-paper-heading);
+.report-main.reading-focus .report-content h1,
+.report-main.reading-focus .report-content h2,
+.report-main.reading-focus .report-content h3,
+.report-main.reading-focus .report-prose h1,
+.report-main.reading-focus .report-prose h2,
+.report-main.reading-focus .report-prose h3 {
+  color: var(--foreground);
 }
 
-.report-main.reading-light .report-prose .report-empty {
-  color: var(--reading-paper-muted);
+.report-main.reading-focus .report-prose .report-empty {
+  color: var(--muted-foreground);
 }
 
 .report-content,
 .report-prose {
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.3;
   max-width: var(--container-read);
 }
 

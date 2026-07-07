@@ -213,7 +213,7 @@ export function BacktestsPage() {
                       </thead>
                       <tbody>
                         {(detail.report.trades ?? []).map((trade) => (
-                          <tr key={`${trade.ticker}-${trade.decision_date}`} className="border-b last:border-0">
+                          <tr key={`${trade.ticker}-${trade.decision_date}`}>
                             <td className="px-3 py-2">{trade.decision_date}</td>
                             <td className="px-3 py-2 font-mono">{trade.ticker}</td>
                             <td className="px-3 py-2">{trade.recommendation?.signal ?? '—'}</td>

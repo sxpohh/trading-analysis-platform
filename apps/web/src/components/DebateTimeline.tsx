@@ -1,23 +1,20 @@
 import type { ReportSection } from '@/types/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buildDebateExportBubbles, hasDebateExportContent } from '@/utils/debateExport'
-import { cn } from '@/lib/utils'
 
 type DebateTimelineProps = {
   investment?: ReportSection
   risk?: ReportSection
 }
 
-const DEBATE_BORDER = 'border-l-border bg-card'
-
 function DebateBubble({ role, text }: { role: string; text: string }) {
   return (
-    <Card size="sm" className={cn('border-l-4 hover:bg-popover', DEBATE_BORDER)}>
+    <Card size="sm" className="bg-card hover:bg-popover">
       <CardHeader className="pb-1">
         <CardTitle className="text-xs font-bold">{role}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm leading-snug text-[#b3b3b3]">{text}</p>
+        <p className="text-sm leading-snug text-muted-foreground">{text}</p>
       </CardContent>
     </Card>
   )

@@ -63,11 +63,11 @@ export function QueuePage() {
         )}
 
         {jobs.length > 0 && (
-          <ul className="spotify-panel divide-y divide-border">
+          <ul className="flex flex-col gap-1">
             {jobs.map((job) => (
               <li
                 key={job.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                className="spotify-list-item flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm font-bold">{job.ticker}</span>

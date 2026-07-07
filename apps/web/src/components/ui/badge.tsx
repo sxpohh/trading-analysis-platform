@@ -9,12 +9,12 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground",
+        default: "bg-secondary text-foreground",
         secondary: "bg-secondary text-muted-foreground",
         destructive: "bg-destructive/15 text-destructive",
-        outline: "border-[#7c7c7c] text-foreground",
+        outline: "text-foreground shadow-[var(--spotify-inset-border)]",
         ghost: "text-muted-foreground",
-        link: "text-[#b3b3b3] underline-offset-4 hover:text-white",
+        link: "text-muted-foreground underline-offset-4 hover:text-white",
         announcement: "bg-[#539df5]/15 text-[#539df5]",
         warning: "bg-[#ffa42b]/15 text-[#ffa42b]",
       },

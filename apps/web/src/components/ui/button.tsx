@@ -20,9 +20,9 @@ const buttonVariants = cva(
           "bg-destructive/15 text-destructive hover:bg-destructive/25",
         link: "normal-case tracking-normal text-muted-foreground underline-offset-4 hover:text-foreground hover:underline font-bold",
         pill:
-          "bg-secondary text-foreground hover:bg-popover normal-case tracking-[0.08em] font-bold",
+          "bg-secondary text-foreground hover:bg-popover font-bold uppercase tracking-[0.1em]",
         play:
-          "rounded-full bg-primary text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:scale-105 shadow-[0_8px_24px_rgba(0,0,0,0.5)] normal-case tracking-normal",
+          "rounded-full bg-primary text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:scale-105 shadow-[0_8px_24px_rgba(0,0,0,0.5)]",
       },
       size: {
         default: "h-9 gap-2 px-4 text-[0.875rem]",

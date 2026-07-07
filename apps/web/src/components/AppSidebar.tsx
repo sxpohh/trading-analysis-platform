@@ -36,16 +36,16 @@ export function AppSidebar() {
   }, 8000)
 
   return (
-    <Sidebar collapsible="icon" className="border-none bg-black">
+    <Sidebar collapsible="icon" className="border-none bg-sidebar">
       <SidebarHeader className="px-3 py-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               render={<Link to="/" />}
-              className="hover:bg-transparent data-active:bg-transparent"
+              className="rounded-full hover:bg-transparent data-active:bg-transparent"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-secondary text-white">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Sparkles className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
@@ -70,10 +70,10 @@ export function AppSidebar() {
                       tooltip={item.label}
                       render={<Link to={item.to} />}
                       className={cn(
-                        'rounded-md text-sm transition-colors',
+                        'rounded-full text-sm transition-colors',
                         item.cta
                           ? cn(
-                              'mx-1 my-2 rounded-full bg-primary font-bold text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:text-primary-foreground',
+                              'mx-1 my-2 bg-primary font-bold text-primary-foreground hover:bg-[var(--spotify-green-hover)] hover:text-primary-foreground',
                               active && 'ring-2 ring-white/20',
                             )
                           : active
@@ -100,7 +100,9 @@ export function AppSidebar() {
       <SidebarFooter className="px-3 pb-4">
         <div className="flex flex-col gap-2 group-data-[collapsible=icon]:items-center">
           <Badge
-            variant={apiReady === false ? 'destructive' : apiReady === true ? 'default' : 'secondary'}
+            variant={
+              apiReady === false ? 'destructive' : apiReady === true ? 'outline' : 'secondary'
+            }
             className="w-fit justify-center font-bold capitalize"
           >
             {apiReady === false ? 'API 离线' : apiReady === true ? '服务在线' : '连接中'}

@@ -7,7 +7,7 @@ export function MobileNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-black px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around bg-background px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.5)] sp-tablet-lg:hidden"
       aria-label="主导航"
     >
       {NAV_ITEMS.map((item) => {
@@ -19,10 +19,10 @@ export function MobileNav() {
             className={cn(
               'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[0.625rem] transition-colors',
               item.cta
-                ? 'text-black'
+                ? 'text-primary-foreground'
                 : active
                   ? 'font-bold text-white'
-                  : 'font-normal text-[#b3b3b3] hover:text-white',
+                  : 'font-normal text-muted-foreground hover:text-white',
             )}
           >
             <span

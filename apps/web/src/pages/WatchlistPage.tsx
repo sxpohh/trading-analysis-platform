@@ -165,11 +165,11 @@ export function WatchlistPage() {
           )}
 
           {!loading && items.length > 0 && (
-            <ul className="spotify-panel divide-y divide-border">
+            <ul className="flex flex-col gap-1">
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="spotify-list-item flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <label className="flex cursor-pointer items-center gap-3">
                     <Checkbox
