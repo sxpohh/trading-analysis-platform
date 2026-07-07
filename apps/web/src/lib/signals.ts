@@ -12,11 +12,11 @@ export function signalVariant(signal: string | null | undefined): SignalBadgeVar
 
 export function signalAccentClass(signal: string | null | undefined): string {
   const s = (signal ?? 'hold').toLowerCase()
-  if (s === 'buy') return 'border-l-emerald-500'
-  if (s === 'sell') return 'border-l-destructive'
-  return 'border-l-muted-foreground'
+  if (s === 'buy') return 'border-l-[#1ed760]'
+  if (s === 'sell') return 'border-l-[#f3727f]'
+  return 'border-l-[#4d4d4d]'
 }
 
 export function diffHighlightClass(active?: boolean): string {
-  return active ? 'rounded-md bg-primary/5 ring-2 ring-primary/30' : ''
+  return active ? 'rounded-md bg-[#1ed760]/10 ring-1 ring-[#1ed760]/40' : ''
 }

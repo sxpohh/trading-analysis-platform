@@ -47,17 +47,15 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
   }
 
   return (
-    <Card className="border-border/60 bg-card/90 shadow-sm">
-      <CardHeader className="border-b">
-        <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-          Multi-Agent Research
-        </p>
-        <CardTitle className="font-serif text-2xl">智能投研分析</CardTitle>
-        <CardDescription>
-          TradingAgents 多智能体协作引擎 — 输入代码，获取结构化研报与决策摘要。
+    <Card className="spotify-elevated bg-card">
+      <CardHeader>
+        <p className="spotify-label text-muted-foreground">Multi-Agent Research</p>
+        <CardTitle className="text-lg">智能投研分析</CardTitle>
+        <CardDescription className="text-[0.875rem]">
+          输入代码，获取结构化研报与决策摘要。
         </CardDescription>
-        <div className="flex flex-wrap gap-2 pt-2">
-          {['10 Agents', 'CN · HK · US', 'Structured Output'].map((tag) => (
+        <div className="flex flex-wrap gap-2 pt-1">
+          {['10 Agents', 'CN · HK · US', 'Structured'].map((tag) => (
             <Badge key={tag} variant="secondary">
               {tag}
             </Badge>
@@ -65,16 +63,18 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-6 pt-6">
+      <CardContent className="space-y-5">
         {watchlist.length > 0 && (
           <div className="space-y-2">
-            <Label className="text-muted-foreground">自选股</Label>
+            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              自选股
+            </Label>
             <div className="flex flex-wrap gap-2">
               {watchlist.map((item) => (
                 <Button
                   key={item.id}
                   type="button"
-                  variant="outline"
+                  variant="pill"
                   size="sm"
                   onClick={() => setTicker(item.ticker)}
                 >
@@ -89,7 +89,9 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="ticker">股票代码</Label>
+              <Label htmlFor="ticker" className="text-xs font-bold text-foreground">
+                股票代码
+              </Label>
               <Input
                 id="ticker"
                 type="text"
@@ -98,22 +100,27 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
                 onChange={(e) => setTicker(e.target.value)}
                 autoComplete="off"
               />
-              <p className="text-xs text-muted-foreground">后缀 .SS / .SZ / .HK 或美股 ticker</p>
+              <p className="text-xs text-muted-foreground">.SS / .SZ / .HK 或美股 ticker</p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="trade-date">分析日期</Label>
+              <Label htmlFor="trade-date" className="text-xs font-bold text-foreground">
+                分析日期
+              </Label>
               <Input
                 id="trade-date"
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
+                className="rounded-lg"
               />
             </div>
           </div>
 
           <fieldset className="space-y-3">
-            <legend className="text-sm font-medium">分析预设</legend>
+            <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              分析预设
+            </legend>
             <RadioGroup
               value={preset}
               onValueChange={(v) => setPreset(v as AnalysisPreset)}
@@ -124,15 +131,13 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
                   key={p.id}
                   htmlFor={`preset-${p.id}`}
                   className={cn(
-                    'flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors',
-                    preset === p.id
-                      ? 'border-primary bg-primary/5'
-                      : 'border-border hover:bg-muted/50',
+                    'flex cursor-pointer items-start gap-3 rounded-lg bg-[#1f1f1f] p-3 transition-colors hover:bg-[#282828]',
+                    preset === p.id && 'ring-1 ring-primary',
                   )}
                 >
                   <RadioGroupItem value={p.id} id={`preset-${p.id}`} className="mt-0.5" />
                   <div className="space-y-0.5">
-                    <span className="text-sm font-medium">{p.label}</span>
+                    <span className="text-sm font-bold">{p.label}</span>
                     <p className="text-xs text-muted-foreground">{p.hint}</p>
                   </div>
                 </label>
@@ -140,7 +145,7 @@ export function Home({ onStart, loading, watchlist = [] }: HomeProps) {
             </RadioGroup>
           </fieldset>
 
-          <Button type="submit" size="lg" disabled={loading || !ticker.trim()} className="w-full sm:w-auto">
+          <Button type="submit" size="lg" disabled={loading || !ticker.trim()}>
             {loading ? '启动中…' : '开始分析'}
           </Button>
         </form>

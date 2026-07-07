@@ -14,10 +14,10 @@ import type { SharePayload } from '@/types/api'
 
 function ShareShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-svh bg-background">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background/90 px-4 py-3 backdrop-blur-md">
-        <Badge variant="outline" className="font-normal">
-          只读分享 · 仅供研究，不构成投资建议
+    <div className="min-h-svh bg-[#121212]">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-[#121212] px-4 py-3">
+        <Badge variant="secondary" className="font-normal capitalize">
+          只读分享 · 仅供研究
         </Badge>
         <div className="flex items-center gap-2">
           <ThemeToggle />

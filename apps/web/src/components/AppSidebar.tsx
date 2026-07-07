@@ -59,31 +59,31 @@ export function AppSidebar() {
   }, [])
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
-      <SidebarHeader className="border-b border-sidebar-border/60">
+    <Sidebar collapsible="icon" className="border-none bg-black">
+      <SidebarHeader className="px-3 py-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               render={<Link to="/" />}
-              className="data-active:bg-transparent"
+              className="hover:bg-transparent data-active:bg-transparent"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Sparkles className="size-4" />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">TradingAgents</span>
-                <span className="truncate text-xs text-muted-foreground">Research Desk</span>
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-bold text-white">TradingAgents</span>
+                <span className="truncate text-xs font-normal text-[#b3b3b3]">Research Desk</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="px-2">
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1">
               {NAV.map((item) => {
                 const active = isActive(location.pathname, item.to)
                 return (
@@ -91,15 +91,22 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       isActive={active}
                       tooltip={item.label}
-                      variant={item.cta ? 'outline' : 'default'}
                       render={<Link to={item.to} />}
-                      className={cn(item.cta && 'border-primary/30 bg-primary/5 font-medium')}
+                      className={cn(
+                        'rounded-md text-sm transition-colors',
+                        active
+                          ? 'bg-[#1f1f1f] font-bold text-white'
+                          : 'font-normal text-[#b3b3b3] hover:bg-[#1f1f1f] hover:text-white',
+                        item.cta && !active && 'text-white',
+                      )}
                     >
-                      <item.icon />
+                      <item.icon className={cn(active && 'text-primary')} />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
                     {item.badge === 'queue' && queueActive > 0 && (
-                      <SidebarMenuBadge>{queueActive}</SidebarMenuBadge>
+                      <SidebarMenuBadge className="bg-primary text-primary-foreground">
+                        {queueActive}
+                      </SidebarMenuBadge>
                     )}
                   </SidebarMenuItem>
                 )
@@ -109,19 +116,15 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border/60">
-        <div className="flex flex-col gap-2 px-2 py-1 group-data-[collapsible=icon]:items-center">
+      <SidebarFooter className="px-3 pb-4">
+        <div className="flex flex-col gap-2 group-data-[collapsible=icon]:items-center">
           <Badge
-            variant="outline"
-            className={cn(
-              'w-fit justify-center font-normal',
-              apiReady === true && 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400',
-              apiReady === false && 'border-destructive/40 text-destructive',
-            )}
+            variant={apiReady === false ? 'destructive' : apiReady === true ? 'default' : 'secondary'}
+            className="w-fit justify-center font-semibold capitalize"
           >
             {apiReady === false ? 'API 离线' : apiReady === true ? '服务在线' : '连接中'}
           </Badge>
-          <p className="text-[0.65rem] leading-snug text-muted-foreground group-data-[collapsible=icon]:hidden">
+          <p className="text-[0.625rem] leading-snug text-[#b3b3b3] group-data-[collapsible=icon]:hidden">
             仅供研究，不构成投资建议
           </p>
         </div>

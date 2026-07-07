@@ -9,10 +9,10 @@ type DebateTimelineProps = {
 }
 
 const ROLE_STYLES: Record<string, string> = {
-  bull: 'border-l-amber-500 bg-amber-500/5',
-  bear: 'border-l-rose-500 bg-rose-500/5',
-  judge: 'border-l-violet-500 bg-violet-500/5',
-  risk: 'border-l-cyan-500 bg-cyan-500/5',
+  bull: 'border-l-[#b3b3b3] bg-[#181818]',
+  bear: 'border-l-[#f3727f] bg-[#181818]',
+  judge: 'border-l-[#539df5] bg-[#181818]',
+  risk: 'border-l-[#ffa42b] bg-[#181818]',
 }
 
 function bubbleClass(role: string): string {
@@ -24,12 +24,12 @@ function bubbleClass(role: string): string {
 
 function DebateBubble({ role, text }: { role: string; text: string }) {
   return (
-    <Card size="sm" className={cn('border-l-4', bubbleClass(role))}>
+    <Card size="sm" className={cn('border-l-4 hover:bg-[#282828]', bubbleClass(role))}>
       <CardHeader className="pb-1">
-        <CardTitle className="text-xs font-medium">{role}</CardTitle>
+        <CardTitle className="text-xs font-bold">{role}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm leading-relaxed">{text}</p>
+        <p className="text-sm leading-snug text-[#b3b3b3]">{text}</p>
       </CardContent>
     </Card>
   )
@@ -49,7 +49,7 @@ export function DebateTimeline({ investment, risk }: DebateTimelineProps) {
     <section className="space-y-4" aria-label="辩论时间线">
       {investmentBubbles.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-medium">多空辩论</h3>
+          <h3 className="text-sm font-bold">多空辩论</h3>
           <div className="grid gap-3">
             {investmentBubbles.map((bubble) => (
               <DebateBubble key={bubble.role} role={bubble.role} text={bubble.text} />
@@ -59,7 +59,7 @@ export function DebateTimeline({ investment, risk }: DebateTimelineProps) {
       )}
       {riskBubbles.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-medium">风控辩论</h3>
+          <h3 className="text-sm font-bold">风控辩论</h3>
           <div className="grid gap-3">
             {riskBubbles.map((bubble) => (
               <DebateBubble key={bubble.role} role={bubble.role} text={bubble.text} />

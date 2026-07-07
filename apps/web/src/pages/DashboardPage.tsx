@@ -48,12 +48,10 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8" ref={dashboardRef}>
-      <header className="space-y-2" data-reveal>
-        <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-          Morning Brief
-        </p>
-        <h1 className="font-serif text-3xl font-semibold tracking-tight">投研工作台</h1>
-        <p className="max-w-2xl text-muted-foreground">
+      <header className="space-y-1" data-reveal>
+        <p className="spotify-label text-muted-foreground">Morning Brief</p>
+        <h1 className="text-2xl font-bold">投研工作台</h1>
+        <p className="max-w-2xl text-sm text-muted-foreground">
           进行中任务、最近结论与自选一览 — 三分钟内判断该不该动
         </p>
       </header>
@@ -70,12 +68,12 @@ export function DashboardPage() {
 
       {data && data.active_jobs.length > 0 && (
         <section className="space-y-3" data-reveal>
-          <h2 className="text-sm font-medium">进行中</h2>
+          <h2 className="text-sm font-bold">进行中</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.active_jobs.map((j) => (
               <li key={j.id}>
                 <Link to={`/run/${j.id}`}>
-                  <Card className="transition-colors hover:bg-muted/40">
+                  <Card className="spotify-elevated-hover bg-card">
                     <CardContent className="flex items-center justify-between py-4">
                       <span className="font-mono text-sm font-medium">{j.ticker}</span>
                       <Badge variant="outline">{j.status}</Badge>
@@ -95,7 +93,7 @@ export function DashboardPage() {
             {data.recent_jobs.map((j) => (
               <li key={j.id}>
                 <Link to={`/report/${j.id}`}>
-                  <Card className="transition-colors hover:bg-muted/40">
+                  <Card className="spotify-elevated-hover bg-card">
                     <CardContent className="flex flex-wrap items-center gap-2 py-4">
                       <span className="font-mono text-sm font-medium">{j.ticker}</span>
                       {j.signal && (

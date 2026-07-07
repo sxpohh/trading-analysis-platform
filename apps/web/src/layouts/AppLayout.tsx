@@ -1,9 +1,8 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { AppSidebar } from '@/components/AppSidebar'
 import { OnboardingGuide } from '@/components/OnboardingGuide'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { Separator } from '@/components/ui/separator'
 import {
   SidebarInset,
   SidebarProvider,
@@ -12,10 +11,6 @@ import {
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useRouteTransition } from '@/hooks/useGsapReveal'
 import { cn } from '@/lib/utils'
-
-const AmbientScene = lazy(() =>
-  import('@/components/AmbientScene').then((m) => ({ default: m.AmbientScene })),
-)
 
 const PAGE_TITLES: Record<string, string> = {
   '/': '投研工作台',
@@ -51,31 +46,24 @@ export function AppLayout() {
   return (
     <TooltipProvider>
       <SidebarProvider defaultOpen>
-        <div className="relative min-h-svh">
-          <Suspense fallback={null}>
-            <AmbientScene />
-          </Suspense>
+        <div className="flex min-h-svh w-full bg-background">
+          <AppSidebar />
+          <SidebarInset className="bg-background">
+            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 bg-background px-4 md:px-6">
+              <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
+              <h1 className="truncate text-sm font-bold text-foreground">{title}</h1>
+              <div className="ml-auto">
+                <ThemeToggle />
+              </div>
+            </header>
 
-          <div className="relative z-[1] flex min-h-svh w-full">
-            <AppSidebar />
-            <SidebarInset className="bg-background/80 backdrop-blur-sm">
-              <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur-md">
-                <SidebarTrigger className="-ml-1" />
-                <Separator orientation="vertical" className="mr-1 h-4" />
-                <h1 className="truncate text-sm font-medium">{title}</h1>
-                <div className="ml-auto">
-                  <ThemeToggle />
-                </div>
-              </header>
-
-              <main
-                ref={mainRef}
-                className={cn('mx-auto w-full flex-1 px-4 py-6 md:px-8 md:py-8', maxWidth)}
-              >
-                <Outlet />
-              </main>
-            </SidebarInset>
-          </div>
+            <main
+              ref={mainRef}
+              className={cn('mx-auto w-full flex-1 px-4 pb-8 md:px-6 md:pb-10', maxWidth)}
+            >
+              <Outlet />
+            </main>
+          </SidebarInset>
 
           <OnboardingGuide />
         </div>

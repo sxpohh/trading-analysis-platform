@@ -1,87 +1,64 @@
 :root {
-  /* ── Editorial ink + warm accent ── */
-  --color-bg: oklch(0.108 0.014 268);
-  --color-bg-elevated: oklch(0.128 0.016 268);
-  --color-surface: oklch(0.145 0.014 268 / 0.62);
-  --color-surface-raised: oklch(0.175 0.016 268 / 0.72);
-  --color-surface-solid: oklch(0.155 0.015 268);
-  --color-border: oklch(0.34 0.02 268 / 0.32);
-  --color-border-strong: oklch(0.48 0.022 268 / 0.45);
-  --color-ink: oklch(0.95 0.01 90);
-  --color-ink-secondary: oklch(0.76 0.014 90);
-  --color-ink-muted: oklch(0.6 0.012 90);
-  --color-accent: oklch(0.78 0.09 82);
-  --color-accent-dim: oklch(0.78 0.09 82 / 0.12);
-  --color-accent-ink: oklch(0.16 0.02 82);
-  --color-danger: oklch(0.62 0.14 25);
-  --color-danger-dim: oklch(0.62 0.14 25 / 0.12);
-  --color-info: oklch(0.68 0.06 250);
-  --color-info-dim: oklch(0.68 0.06 250 / 0.12);
+  /* Spotify palette */
+  --spotify-green: #1ed760;
+  --spotify-green-hover: #1db954;
+  --spotify-black: #121212;
+  --spotify-surface: #181818;
+  --spotify-elevated: #1f1f1f;
+  --spotify-card: #252525;
+  --spotify-card-alt: #272727;
+  --spotify-white: #ffffff;
+  --spotify-silver: #b3b3b3;
+  --spotify-silver-bright: #cbcbcb;
+  --spotify-border: #4d4d4d;
+  --spotify-border-light: #7c7c7c;
+  --spotify-negative: #f3727f;
+  --spotify-warning: #ffa42b;
+  --spotify-announcement: #539df5;
+  --spotify-shadow-heavy: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --spotify-shadow-medium: 0 8px 8px rgba(0, 0, 0, 0.3);
+  --spotify-inset-border: inset 0 0 0 1px rgb(124 124 124), 0 1px 0 0 rgb(18 18 18);
 
-  --signal-buy: oklch(0.7 0.1 155);
-  --signal-sell: var(--color-danger);
-  --signal-hold: var(--color-ink-muted);
+  --font-display: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, 'Source Code Pro', monospace;
+  --font-prose: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif;
 
-  --bg: var(--color-bg);
-  --surface: var(--color-surface-solid);
-  --surface-2: var(--color-surface-raised);
-  --border: var(--color-border);
-  --text-primary: var(--color-ink);
-  --text-secondary: var(--color-ink-secondary);
-  --text-muted: var(--color-ink-muted);
-  --accent: var(--color-accent);
-  --accent-dim: var(--color-accent-dim);
-
-  /* Spacing — 8px grid + 4px sub-grid */
-  --space-1: 0.25rem; /* 4 */
-  --space-2: 0.5rem; /* 8 */
-  --space-3: 0.75rem; /* 12 */
-  --space-4: 1rem; /* 16 */
-  --space-5: 1.5rem; /* 24 */
-  --space-6: 2rem; /* 32 */
-  --space-7: 3rem; /* 48 */
-  --space-8: 4rem; /* 64 */
-  --space-9: 6rem; /* 96 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
 
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-full: 999px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-fast: 160ms;
-  --duration-normal: 280ms;
-  --duration-slow: 520ms;
-
-  --font-display: 'Spectral', 'Noto Serif SC', Georgia, serif;
-  --font-sans: 'Figtree', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'Source Code Pro', ui-monospace, monospace;
-  --font-prose: 'Spectral', 'Noto Serif SC', Georgia, serif;
-
-  --text-xs: 0.6875rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2.25rem;
-
-  --glass-blur: 20px;
-  --shadow-soft: 0 32px 96px oklch(0.04 0.02 268 / 0.5);
-  --hairline: 1px solid var(--color-border);
-
-  /* Layout */
-  --sidebar-width: 260px;
-  --sidebar-rail: 76px;
   --container-read: 45rem;
   --container-app: 75rem;
   --container-wide: 87.5rem;
-  --content-gutter: var(--space-6);
 
-  --z-ambient: 0;
-  --z-base: 1;
-  --z-sidebar: 30;
-  --z-overlay: 40;
-  --z-modal: 50;
+  --color-bg: var(--spotify-black);
+  --color-bg-elevated: var(--spotify-surface);
+  --color-surface: var(--spotify-elevated);
+  --color-surface-raised: var(--spotify-card);
+  --color-surface-solid: var(--spotify-surface);
+  --color-border: var(--spotify-border);
+  --color-border-strong: var(--spotify-border-light);
+  --color-ink: var(--spotify-white);
+  --color-ink-secondary: var(--spotify-silver);
+  --color-ink-muted: var(--spotify-silver);
+  --color-accent: var(--spotify-green);
+  --color-accent-dim: rgb(30 215 96 / 0.12);
+  --color-accent-ink: #000000;
+  --color-danger: var(--spotify-negative);
+  --color-info: var(--spotify-announcement);
+
+  --signal-buy: var(--spotify-green);
+  --signal-sell: var(--spotify-negative);
+  --signal-hold: var(--spotify-silver);
 }

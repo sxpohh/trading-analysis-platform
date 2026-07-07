@@ -124,7 +124,7 @@ export function ReportViewer({
       </header>
 
       <div className="report-toolbar">
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-muted/30 p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#1f1f1f] p-1">
           <ReportExportMenu
             jobId={jobId}
             ticker={ticker}
@@ -138,9 +138,9 @@ export function ReportViewer({
           {!readOnly && <ShareLinkButton resourceType="report" resourceId={jobId} />}
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-muted/30 p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#1f1f1f] p-1">
           <Button
-            variant={readingLight ? 'secondary' : 'ghost'}
+            variant={readingLight ? 'pill' : 'ghost'}
             size="sm"
             onClick={() => setReadingLight((v) => !v)}
             title="切换报告阅读区配色"
@@ -149,7 +149,7 @@ export function ReportViewer({
             {readingLight ? '纸感阅读' : '深色阅读'}
           </Button>
           <Button
-            variant={!detailMode ? 'secondary' : 'ghost'}
+            variant={!detailMode ? 'pill' : 'ghost'}
             size="sm"
             onClick={() => setDetailMode(false)}
           >
@@ -157,7 +157,7 @@ export function ReportViewer({
             摘要
           </Button>
           <Button
-            variant={detailMode ? 'secondary' : 'ghost'}
+            variant={detailMode ? 'pill' : 'ghost'}
             size="sm"
             onClick={() => setDetailMode(true)}
           >

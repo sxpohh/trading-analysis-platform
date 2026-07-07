@@ -9,9 +9,9 @@ type EvidenceCardsProps = {
 }
 
 const POLARITY_BORDER: Record<string, string> = {
-  positive: 'border-l-emerald-500',
-  negative: 'border-l-destructive',
-  neutral: 'border-l-muted-foreground',
+  positive: 'border-l-[#1ed760]',
+  negative: 'border-l-[#f3727f]',
+  neutral: 'border-l-[#4d4d4d]',
 }
 
 export function EvidenceCards({ items, onJump }: EvidenceCardsProps) {
