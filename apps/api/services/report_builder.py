@@ -19,6 +19,7 @@ def build_report_payload(
     mode: str,
     duration_sec: float | None = None,
     llm_info: dict[str, str] | None = None,
+    memory_context: dict[str, Any] | None = None,
 ) -> dict:
     invest = final_state.investment_debate_state
     risk = final_state.risk_debate_state
@@ -74,7 +75,7 @@ def build_report_payload(
     insights = build_insights(sections, decision)
     highlights = build_highlights(sections)
 
-    return {
+    payload: dict[str, Any] = {
         "job_id": job_id,
         "status": "completed",
         "meta": meta,
@@ -84,6 +85,9 @@ def build_report_payload(
         "highlights": highlights,
         "exports": {"markdown": markdown},
     }
+    if memory_context is not None:
+        payload["memory_context"] = memory_context
+    return payload
 
 
 def _format_duration(seconds: float | None) -> str:

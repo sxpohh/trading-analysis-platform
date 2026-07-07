@@ -81,3 +81,7 @@ def test_mock_report_has_section_highlights(monkeypatch):
     pe = next(m for m in highlights["fundamentals"] if m["key"] == "pe")
     assert pe["available"] is True
     assert pe["value"] == "28.5"
+
+    memory = job.report.get("memory_context", {})
+    assert memory.get("slots")
+    assert memory["reflection"]["recent_lessons"]

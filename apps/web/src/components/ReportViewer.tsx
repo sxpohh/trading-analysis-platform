@@ -6,6 +6,7 @@ import { EvidenceCards } from './EvidenceCards'
 import { FundamentalsMetricsCard } from './FundamentalsMetricsCard'
 import { HeroDecision } from './HeroDecision'
 import { MarketChartPanel } from './MarketChartPanel'
+import { MemoryReflectionPanel } from './MemoryReflectionPanel'
 import { NewsSummaryCards } from './NewsSummaryCards'
 import { PriceContext } from './PriceContext'
 import { ReportExportMenu } from './ReportExportMenu'
@@ -77,6 +78,7 @@ export function ReportViewer({
   const decision = data?.decision
   const insights = data?.insights
   const highlights = data?.highlights
+  const memoryContext = data?.memory_context
   const analysisDate = tradeDate ?? meta?.date ?? null
   const isLive = meta?.mode === 'live'
 
@@ -177,6 +179,7 @@ export function ReportViewer({
           )}
 
           <DecisionTrajectory ticker={ticker} currentJobId={jobId} />
+          <MemoryReflectionPanel context={memoryContext} />
         </aside>
 
         <div className={`report-main${readingLight ? ' reading-light' : ''}`}>

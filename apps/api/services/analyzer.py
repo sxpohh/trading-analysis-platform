@@ -10,6 +10,7 @@ from typing import Any
 
 from services.llm_config import build_trading_config, get_analysis_mode, get_llm_display_info, has_llm_key
 from services import db as job_db
+from services.memory_context import build_memory_context, build_mock_memory_context
 from services.report_builder import build_report_payload
 from services.stream_mapper import PhaseTracker, message_to_event
 from services.presets import DEFAULT_PRESET, PRESET_SLEEP_SEC, normalize_preset
@@ -123,6 +124,7 @@ def _mock_report(ticker: str, date: str, preset: str = DEFAULT_PRESET) -> dict:
         "exports": {"markdown": markdown},
     }
     payload["highlights"] = build_highlights(payload["sections"])
+    payload["memory_context"] = build_mock_memory_context(ticker, date)
     return payload
 
 
@@ -193,6 +195,8 @@ def _run_propagate(job: AnalysisJob) -> None:
     )
 
     duration = time.monotonic() - started
+    situation_query = final_state.situation_summary or final_state.combined_reports
+    memory_context = build_memory_context(graph, situation_query)
     job.report = build_report_payload(
         job_id=job.job_id,
         ticker=job.ticker,
@@ -202,6 +206,7 @@ def _run_propagate(job: AnalysisJob) -> None:
         mode="live",
         duration_sec=round(duration, 1),
         llm_info=get_llm_display_info(),
+        memory_context=memory_context,
     )
     job.events.append(
         {

@@ -91,6 +91,42 @@ export type ReportHighlights = {
   fundamentals?: FundamentalsMetric[]
 }
 
+export type MemoryMatchRow = {
+  situation: string
+  lesson: string
+  similarity: number
+  metadata?: Record<string, unknown>
+}
+
+export type MemorySlotContext = {
+  key: string
+  label: string
+  stored_count: number
+  matches: MemoryMatchRow[]
+}
+
+export type ReflectionLesson = {
+  component: string
+  label: string
+  ticker?: string | null
+  trade_date?: string | null
+  signal?: string | null
+  realised_return?: number | null
+  lesson: string
+}
+
+export type ReflectionContext = {
+  ran_for_this_run?: boolean
+  note?: string
+  recent_lessons?: ReflectionLesson[]
+}
+
+export type MemoryContext = {
+  query_preview?: string
+  slots?: MemorySlotContext[]
+  reflection?: ReflectionContext
+}
+
 export type UserVerdict = {
   job_id: string
   verdict: string
@@ -105,6 +141,7 @@ export type ReportData = {
   decision?: TradeDecision | null
   insights?: ReportInsights | null
   highlights?: ReportHighlights | null
+  memory_context?: MemoryContext | null
   sections?: Record<string, ReportSection>
   exports?: { markdown?: string }
 }
