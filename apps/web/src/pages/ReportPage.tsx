@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { addToWatchlist, fetchReport, saveVerdict } from '../api/client'
-import { ReportSkeleton } from '../components/ReportSkeleton'
-import { ReportViewer } from '../components/ReportViewer'
-import type { ReportData, ReportMeta, UserVerdict } from '../types/api'
+import { addToWatchlist, fetchReport, saveVerdict } from '@/api/client'
+import { ReportSkeleton } from '@/components/ReportSkeleton'
+import { ReportViewer } from '@/components/ReportViewer'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import type { ReportData, ReportMeta, UserVerdict } from '@/types/api'
 
 export function ReportPage() {
   const { jobId } = useParams<{ jobId: string }>()
@@ -48,12 +50,14 @@ export function ReportPage() {
 
   if (errorMessage || !report) {
     return (
-      <section className="panel">
-        <p className="empty">{errorMessage ?? '暂无报告'}</p>
-        <button type="button" className="btn-ghost" onClick={() => navigate('/')}>
-          返回首页
-        </button>
-      </section>
+      <Card>
+        <CardContent className="flex flex-col items-start gap-4 py-8">
+          <p className="text-sm text-muted-foreground">{errorMessage ?? '暂无报告'}</p>
+          <Button variant="outline" onClick={() => navigate('/')}>
+            返回首页
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 

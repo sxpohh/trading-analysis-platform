@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
-import type { AgentEvent } from '../types/api'
-import { ANALYSIS_PHASES, derivePhaseStates, estimateEtaMinutes } from '../utils/phases'
+import type { AgentEvent } from '@/types/api'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
+import { ANALYSIS_PHASES, derivePhaseStates, estimateEtaMinutes } from '@/utils/phases'
+import { cn } from '@/lib/utils'
 
 type AgentProgressProps = {
   ticker: string
@@ -22,6 +27,13 @@ const AGENT_COLORS: Record<string, string> = {
   System: '#94a3b8',
   Tool: '#64748b',
   Assistant: '#22d3ee',
+}
+
+const STATUS_LABEL: Record<AgentProgressProps['status'], string> = {
+  connecting: '连接中',
+  running: '运行中',
+  done: '已完成',
+  error: '异常',
 }
 
 export function AgentProgress({ ticker, events, status, errorMessage, onBack }: AgentProgressProps) {
@@ -59,96 +71,108 @@ export function AgentProgress({ ticker, events, status, errorMessage, onBack }: 
   }, [phaseStates])
 
   return (
-    <section className="panel progress-panel">
-      <header className="panel-header">
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
-          <h2>{ticker} · 分析进行中</h2>
-          <p className="subtitle-sm">多智能体协作 · 进度 {progressPct}% · 预计剩余 {eta}</p>
+          <CardTitle>
+            {ticker} · 分析进行中
+          </CardTitle>
+          <CardDescription>
+            多智能体协作 · 进度 {progressPct}% · 预计剩余 {eta}
+          </CardDescription>
         </div>
-        <span className={`status-badge status-${status}`}>
-          {status === 'connecting' && '连接中'}
-          {status === 'running' && '运行中'}
-          {status === 'done' && '已完成'}
-          {status === 'error' && '异常'}
-        </span>
-      </header>
+        <Badge variant={status === 'error' ? 'destructive' : 'outline'}>
+          {STATUS_LABEL[status]}
+        </Badge>
+      </CardHeader>
 
-      {errorMessage && (
-        <div className="error-banner" role="alert">
-          {errorMessage}
-          {onBack && (
-            <button type="button" className="btn-ghost" onClick={onBack}>
-              返回
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className="eta-bar" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="eta-bar-fill" style={{ width: `${progressPct}%` }} />
-      </div>
-      <p className="eta-hint">
-        {runningPhase ? `当前：${runningPhase.label} — ${runningPhase.hint}` : '智能体正在准备…'}
-      </p>
-      <p className="resume-hint">
-        可关闭本页，分析会在后台继续。
-        <Link to="/queue">查看队列</Link>
-        <span aria-hidden="true"> · </span>
-        <Link to="/history">历史记录</Link>
-        <span aria-hidden="true"> · </span>
-        <Link to="/">工作台</Link>
-      </p>
-
-      <div className="theater-layout">
-        <aside className="phase-timeline" aria-label="分析阶段">
-          <ul>
-            {ANALYSIS_PHASES.map((phase) => {
-              const st = phaseStates[phase.id]
-              return (
-                <li
-                  key={phase.id}
-                  ref={(el) => {
-                    phaseRefs.current[phase.id] = el
-                  }}
-                  className={`phase-item phase-${st}`}
-                >
-                  <span className="phase-dot" />
-                  <span className="phase-label">{phase.label}</span>
-                  {st === 'running' && (
-                    <span className="phase-hint">{phase.hint}</span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </aside>
-
-        <div className="theater-main">
-          <div className="theater-stage">
-            <div className="pulse-ring" />
-            <p className="stage-label">多智能体协作</p>
-          </div>
-
-          <div className="event-log" ref={logRef}>
-            {events.length === 0 && (
-              <p className="event-placeholder">等待智能体响应…</p>
+      <CardContent className="space-y-4">
+        {errorMessage && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            role="alert"
+          >
+            <span>{errorMessage}</span>
+            {onBack && (
+              <Button variant="outline" size="sm" onClick={onBack}>
+                返回
+              </Button>
             )}
-            {events
-              .filter((ev) => ev.type === 'message' || ev.type === 'phase')
-              .map((ev, i) => (
-                <article key={i} className={`event event-${ev.type}`}>
-                  <span
-                    className="event-agent"
-                    style={{ color: AGENT_COLORS[ev.agent] ?? '#94a3b8' }}
+          </div>
+        )}
+
+        <Progress value={progressPct} aria-label="分析进度" className="w-full [&>[data-slot=progress-track]]:w-full" />
+
+        <p className="text-xs text-muted-foreground">
+          {runningPhase ? `当前：${runningPhase.label} — ${runningPhase.hint}` : '智能体正在准备…'}
+        </p>
+
+        <p className="text-xs text-muted-foreground">
+          可关闭本页，分析会在后台继续。{' '}
+          <Link to="/queue" className="text-primary underline-offset-4 hover:underline">
+            查看队列
+          </Link>
+          {' · '}
+          <Link to="/history" className="text-primary underline-offset-4 hover:underline">
+            历史记录
+          </Link>
+          {' · '}
+          <Link to="/" className="text-primary underline-offset-4 hover:underline">
+            工作台
+          </Link>
+        </p>
+
+        <div className="theater-layout">
+          <aside className="phase-timeline" aria-label="分析阶段">
+            <ul>
+              {ANALYSIS_PHASES.map((phase) => {
+                const st = phaseStates[phase.id]
+                return (
+                  <li
+                    key={phase.id}
+                    ref={(el) => {
+                      phaseRefs.current[phase.id] = el
+                    }}
+                    className={cn('phase-item', `phase-${st}`)}
                   >
-                    {ev.agent}
-                  </span>
-                  <p className="event-message">{ev.message}</p>
-                </article>
-              ))}
+                    <span className="phase-dot" />
+                    <span className="phase-label">{phase.label}</span>
+                    {st === 'running' && <span className="phase-hint">{phase.hint}</span>}
+                  </li>
+                )
+              })}
+            </ul>
+          </aside>
+
+          <div className="theater-main">
+            <div className="theater-stage">
+              <div className="pulse-ring" />
+              <p className="stage-label">多智能体协作</p>
+            </div>
+
+            <div className="event-log rounded-lg border bg-muted/20" ref={logRef}>
+              {events.length === 0 && (
+                <p className="event-placeholder p-4 text-sm text-muted-foreground">
+                  等待智能体响应…
+                </p>
+              )}
+              {events
+                .filter((ev) => ev.type === 'message' || ev.type === 'phase')
+                .map((ev, i) => (
+                  <article key={i} className={`event event-${ev.type} border-b px-4 py-2 last:border-0`}>
+                    <span
+                      className="event-agent text-xs font-medium"
+                      style={{ color: AGENT_COLORS[ev.agent] ?? '#94a3b8' }}
+                    >
+                      {ev.agent}
+                    </span>
+                    <p className="event-message mt-0.5 text-sm">{ev.message}</p>
+                  </article>
+                ))}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   )
 }

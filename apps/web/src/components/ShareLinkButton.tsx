@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { createBacktestShare, createReportShare } from '../api/client'
+import { Share2 } from 'lucide-react'
+import { createBacktestShare, createReportShare } from '@/api/client'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 type ShareLinkButtonProps = {
   resourceType: 'report' | 'backtest'
@@ -30,11 +33,16 @@ export function ShareLinkButton({ resourceType, resourceId, disabled }: ShareLin
   }
 
   return (
-    <span className="share-link-wrap">
-      <button type="button" className="btn-ghost" onClick={handleShare} disabled={disabled || busy}>
+    <span className="inline-flex items-center gap-2">
+      <Button variant="outline" size="sm" onClick={handleShare} disabled={disabled || busy}>
+        <Share2 />
         分享
-      </button>
-      {message && <span className="share-link-msg">{message}</span>}
+      </Button>
+      {message && (
+        <span className={cn('text-xs', message.includes('失败') ? 'text-destructive' : 'text-muted-foreground')}>
+          {message}
+        </span>
+      )}
     </span>
   )
 }

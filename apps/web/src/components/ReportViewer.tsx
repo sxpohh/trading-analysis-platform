@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BookOpen, LayoutList } from 'lucide-react'
 import { CostPanel } from './CostPanel'
 import { DebateTimeline } from './DebateTimeline'
 import { DecisionTrajectory } from './DecisionTrajectory'
@@ -12,7 +13,10 @@ import { PriceContext } from './PriceContext'
 import { ReportExportMenu } from './ReportExportMenu'
 import { ShareLinkButton } from './ShareLinkButton'
 import { VerdictBar } from './VerdictBar'
-import type { ReportData, ReportMeta, ReportTab, UserVerdict } from '../types/api'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
+import type { ReportData, ReportMeta, ReportTab, UserVerdict } from '@/types/api'
 
 type ReportViewerProps = {
   jobId: string
@@ -106,7 +110,7 @@ export function ReportViewer({
   }
 
   return (
-    <article className="panel report-panel-v2 report-page">
+    <article className="report-page report-panel-v2 w-full">
       <header className="report-masthead">
         <p className="eyebrow">Research Report</p>
         <h1>
@@ -120,7 +124,7 @@ export function ReportViewer({
       </header>
 
       <div className="report-toolbar">
-        <div className="report-toolbar-group">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-muted/30 p-1">
           <ReportExportMenu
             jobId={jobId}
             ticker={ticker}
@@ -133,43 +137,46 @@ export function ReportViewer({
           />
           {!readOnly && <ShareLinkButton resourceType="report" resourceId={jobId} />}
         </div>
-        <div className="report-toolbar-group">
-          <button
-            type="button"
-            className={`btn-ghost${readingLight ? ' active' : ''}`}
+
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-muted/30 p-1">
+          <Button
+            variant={readingLight ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setReadingLight((v) => !v)}
             title="切换报告阅读区配色"
           >
+            <BookOpen />
             {readingLight ? '纸感阅读' : '深色阅读'}
-          </button>
-          <button
-            type="button"
-            className={`btn-ghost${detailMode ? '' : ' active'}`}
+          </Button>
+          <Button
+            variant={!detailMode ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setDetailMode(false)}
           >
+            <LayoutList />
             摘要
-          </button>
-          <button
-            type="button"
-            className={`btn-ghost${detailMode ? ' active' : ''}`}
+          </Button>
+          <Button
+            variant={detailMode ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setDetailMode(true)}
           >
             章节
-          </button>
+          </Button>
           {onAddWatchlist && !readOnly && (
-            <button type="button" className="btn-ghost" onClick={handleWatchlist}>
+            <Button variant="ghost" size="sm" onClick={handleWatchlist}>
               加入自选
-            </button>
+            </Button>
           )}
           {!readOnly && (
-            <button type="button" className="btn-ghost" onClick={onReset}>
+            <Button variant="ghost" size="sm" onClick={onReset}>
               新分析
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
-      {watchMsg && <p className="subtitle-sm">{watchMsg}</p>}
+      {watchMsg && <p className="text-sm text-muted-foreground">{watchMsg}</p>}
 
       <div className="report-layout">
         <aside className="report-sidebar">
@@ -181,24 +188,21 @@ export function ReportViewer({
               confidenceExplanation={insights?.confidence_explanation}
             />
           ) : (
-            <p className="empty">暂无结构化决策</p>
+            <p className="text-sm text-muted-foreground">暂无结构化决策</p>
           )}
 
           <PriceContext ticker={ticker} decision={decision} />
           <CostPanel meta={meta} />
 
           {onSaveVerdict && !readOnly && (
-            <VerdictBar
-              initial={verdict}
-              onSave={(v, n) => onSaveVerdict(v, n)}
-            />
+            <VerdictBar initial={verdict} onSave={(v, n) => onSaveVerdict(v, n)} />
           )}
 
           {!readOnly && <DecisionTrajectory ticker={ticker} currentJobId={jobId} />}
           <MemoryReflectionPanel context={memoryContext} />
         </aside>
 
-        <div className={`report-main${readingLight ? ' reading-light' : ''}`}>
+        <div className={cn('report-main', readingLight && 'reading-light')}>
           <MarketChartPanel
             ticker={ticker}
             tradeDate={analysisDate}
@@ -208,70 +212,49 @@ export function ReportViewer({
 
           {!detailMode && (
             <>
-              <EvidenceCards
-                items={insights?.evidence ?? []}
-                onJump={jumpToSource}
-              />
-              <DebateTimeline
-                investment={sections.investment_debate}
-                risk={sections.risk_debate}
-              />
+              <EvidenceCards items={insights?.evidence ?? []} onJump={jumpToSource} />
+              <DebateTimeline investment={sections.investment_debate} risk={sections.risk_debate} />
             </>
           )}
 
           {detailMode && (
-            <>
-              <nav className="report-tabs" aria-label="报告章节">
+            <Tabs value={tab} onValueChange={(v) => setTab(v as ReportTab)} className="gap-4">
+              <TabsList className="w-full flex-wrap h-auto">
                 {TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`report-tab ${tab === t.id ? 'active' : ''}`}
-                    onClick={() => setTab(t.id)}
-                  >
+                  <TabsTrigger key={t.id} value={t.id}>
                     {t.label}
-                  </button>
+                  </TabsTrigger>
                 ))}
-              </nav>
-              <article className="report-content report-prose">
-                {tab === 'market' && (
-                  <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('market')) }} />
-                )}
-                {tab === 'sentiment' && (
-                  <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('sentiment')) }} />
-                )}
-                {tab === 'news' && (
-                  <>
-                    <NewsSummaryCards items={highlights?.news ?? []} />
-                    <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('news')) }} />
-                  </>
-                )}
-                {tab === 'fundamentals' && (
-                  <>
-                    <FundamentalsMetricsCard metrics={highlights?.fundamentals ?? []} />
-                    <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('fundamentals')) }} />
-                  </>
-                )}
-                {tab === 'debate' && (
-                  <DebateTimeline
-                    investment={sections.investment_debate}
-                    risk={sections.risk_debate}
-                  />
-                )}
-                {tab === 'full' && (
-                  <div
-                    className="report-prose report-content"
-                    dangerouslySetInnerHTML={{ __html: renderMarkdown(report) }}
-                  />
-                )}
-              </article>
-            </>
+              </TabsList>
+
+              <TabsContent value="market" className="report-content report-prose">
+                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('market')) }} />
+              </TabsContent>
+              <TabsContent value="sentiment" className="report-content report-prose">
+                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('sentiment')) }} />
+              </TabsContent>
+              <TabsContent value="news" className="report-content report-prose space-y-4">
+                <NewsSummaryCards items={highlights?.news ?? []} />
+                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('news')) }} />
+              </TabsContent>
+              <TabsContent value="fundamentals" className="report-content report-prose space-y-4">
+                <FundamentalsMetricsCard metrics={highlights?.fundamentals ?? []} />
+                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(sectionMd('fundamentals')) }} />
+              </TabsContent>
+              <TabsContent value="debate">
+                <DebateTimeline investment={sections.investment_debate} risk={sections.risk_debate} />
+              </TabsContent>
+              <TabsContent value="full" className="report-content report-prose">
+                <div dangerouslySetInnerHTML={{ __html: renderMarkdown(report) }} />
+              </TabsContent>
+            </Tabs>
           )}
         </div>
       </div>
 
       <footer className="report-disclaimer">
-        本报告由 TradingAgents 多智能体引擎生成，仅供学术研究，不构成投资建议。Job {jobId.slice(0, 8)}
+        本报告由 TradingAgents 多智能体引擎生成，仅供学术研究，不构成投资建议。Job{' '}
+        {jobId.slice(0, 8)}
       </footer>
     </article>
   )
