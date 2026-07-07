@@ -24,8 +24,7 @@ export function MobileNav() {
             <span
               className={cn(
                 'flex size-8 items-center justify-center rounded-full',
-                item.cta && active && 'bg-primary text-primary-foreground',
-                !item.cta && active && 'bg-secondary',
+                active && 'bg-primary text-primary-foreground',
               )}
             >
               <item.icon className="size-4" />

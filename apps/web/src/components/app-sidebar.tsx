@@ -69,9 +69,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           render={<Link to={item.to} />}
                           className={cn(
                             item.cta && 'rounded-full font-bold',
-                            item.cta &&
-                              active &&
-                              'bg-primary text-primary-foreground hover:bg-[var(--spotify-green-hover)] data-active:bg-primary data-active:text-primary-foreground',
+                            'data-active:bg-primary data-active:font-bold data-active:text-primary-foreground hover:data-active:bg-[var(--spotify-green-hover)]',
                           )}
                         >
                           <item.icon />
