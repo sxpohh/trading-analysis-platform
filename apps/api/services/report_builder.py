@@ -20,6 +20,7 @@ def build_report_payload(
     duration_sec: float | None = None,
     llm_info: dict[str, str] | None = None,
     memory_context: dict[str, Any] | None = None,
+    data_sources: list[str] | None = None,
 ) -> dict:
     invest = final_state.investment_debate_state
     risk = final_state.risk_debate_state
@@ -63,6 +64,8 @@ def build_report_payload(
     }
     if llm_info:
         meta.update(llm_info)
+    if data_sources:
+        meta["data_sources"] = data_sources
 
     if duration_sec is not None and mode == "live":
         est_tokens = int(duration_sec * 800)

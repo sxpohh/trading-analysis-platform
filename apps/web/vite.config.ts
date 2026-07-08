@@ -38,6 +38,13 @@ export default defineConfig({
         timeout: 0,
         proxyTimeout: 0,
       },
+      '/vibe-api': {
+        target: 'http://127.0.0.1:8899',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/vibe-api/, ''),
+        timeout: 0,
+        proxyTimeout: 0,
+      },
     },
   },
   preview: {
@@ -49,6 +56,13 @@ export default defineConfig({
         target: 'http://127.0.0.1:8001',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
+        timeout: 0,
+        proxyTimeout: 0,
+      },
+      '/vibe-api': {
+        target: 'http://127.0.0.1:8899',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/vibe-api/, ''),
         timeout: 0,
         proxyTimeout: 0,
       },

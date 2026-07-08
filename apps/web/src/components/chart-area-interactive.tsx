@@ -49,6 +49,7 @@ type ChartAreaInteractiveProps = {
   data: JobActivityPoint[]
   selectedDate?: string | null
   onDateSelect?: (date: string | null) => void
+  loading?: boolean
 }
 
 function filterByRange(data: JobActivityPoint[], timeRange: string): JobActivityPoint[] {
@@ -66,6 +67,7 @@ export function ChartAreaInteractive({
   data,
   selectedDate,
   onDateSelect,
+  loading = false,
 }: ChartAreaInteractiveProps) {
   const isMobile = useIsMobile()
   const [timeRange, setTimeRange] = React.useState('90d')
@@ -93,7 +95,9 @@ export function ChartAreaInteractive({
           <span className="hidden @[540px]/card:block">
             近期完成与采纳趋势 · 点击数据点可筛选下方表格
           </span>
-          <span className="@[540px]/card:hidden">完成 / 采纳</span>
+          <span className="@[540px]/card:hidden">
+            {isMobile ? '点击图表数据点可筛选表格' : '完成 / 采纳'}
+          </span>
         </CardDescription>
         <CardAction>
           <ToggleGroup
@@ -137,7 +141,11 @@ export function ChartAreaInteractive({
         </CardAction>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        {filteredData.length === 0 ? (
+        {loading ? (
+          <div className="flex aspect-auto h-[250px] items-center justify-center text-sm text-muted-foreground">
+            加载活动数据…
+          </div>
+        ) : filteredData.length === 0 ? (
           <div className="flex aspect-auto h-[250px] flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">
             <p>还没有分析记录，完成第一次分析后这里会显示趋势。</p>
             <Button size="sm" render={<Link to="/analyze" />}>

@@ -35,8 +35,20 @@ load_dotenv(_API_DIR / ".env", override=True)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from services import db as job_db
+    from services.startup_config import validate_startup_config
 
+    validate_startup_config()
     job_db.init_db()
+    stale = job_db.fail_stale_running_jobs("服务重启，任务已中断，请重新发起分析")
+    if stale:
+        import logging
+
+        logging.getLogger(__name__).info("Marked %s stale running jobs as failed", stale)
+    rehydrated = await job_queue.rehydrate_queued(analyzer_service)
+    if rehydrated:
+        import logging
+
+        logging.getLogger(__name__).info("Re-enqueued %s queued jobs after restart", rehydrated)
     yield
 
 
@@ -79,6 +91,7 @@ class WatchlistRequest(BaseModel):
 class BatchAnalyzeRequest(BaseModel):
     tickers: list[str] = Field(..., min_length=1, max_length=20)
     date: str = Field(..., examples=["2026-07-07"])
+    preset: str = Field(default=DEFAULT_PRESET, examples=["quick", "standard", "deep"])
 
 
 class BacktestRequest(BaseModel):
@@ -101,6 +114,8 @@ VALID_FREQUENCIES = frozenset({"weekly", "daily"})
 
 @app.get("/health")
 async def health():
+    from services.akshare_config import akshare_feature_enabled, akshare_master_enabled
+    from services.akshare_injection import get_active_akshare_patches
     from services.backtest_runner import backtest_supported
 
     return {
@@ -109,6 +124,13 @@ async def health():
         "mode": get_analysis_mode(),
         "llm_configured": has_llm_key(),
         "backtest_supported": backtest_supported(),
+        "akshare_tools_enabled": akshare_master_enabled(),
+        "akshare_features": {
+            "statements": akshare_feature_enabled("statements"),
+            "news": akshare_feature_enabled("news"),
+            "holders": akshare_feature_enabled("holders"),
+        },
+        "akshare_tools_patched": get_active_akshare_patches(),
         "default_ticker": DEFAULT_TICKER,
         "queue": job_queue.stats(),
     }
@@ -136,6 +158,7 @@ async def analyze(req: AnalyzeRequest, request: Request):
 async def analyze_batch(req: BatchAnalyzeRequest, request: Request):
     try:
         date = normalize_trade_date(req.date)
+        preset = normalize_preset(req.preset)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -152,7 +175,7 @@ async def analyze_batch(req: BatchAnalyzeRequest, request: Request):
             continue
         seen.add(ticker)
         job_id = str(uuid.uuid4())
-        jobs.append(analyzer_service.create_job(job_id, ticker, date, DEFAULT_PRESET, owner_key=owner))
+        jobs.append(analyzer_service.create_job(job_id, ticker, date, preset, owner_key=owner))
 
     if not jobs:
         raise HTTPException(status_code=422, detail="无有效 ticker")
@@ -186,7 +209,7 @@ async def get_batch(batch_id: str):
 
 
 @app.get("/stream/{job_id}")
-async def stream(job_id: str, request: Request):
+async def stream(job_id: str, request: Request, after: int = 0):
     from services import db as job_db
 
     row = job_db.get_job_row(job_id)
@@ -198,8 +221,10 @@ async def stream(job_id: str, request: Request):
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
 
+    sent = max(0, after)
+
     async def event_generator():
-        sent = 0
+        nonlocal sent
         while True:
             while sent < len(job.events):
                 event = job.events[sent]
@@ -208,7 +233,10 @@ async def stream(job_id: str, request: Request):
                 await asyncio.sleep(0.05)
 
             if job.status in ("completed", "failed"):
-                if job.status == "completed" and sent >= len(job.events):
+                has_terminal_event = any(
+                    e.get("type") in ("complete", "error") for e in job.events
+                )
+                if job.status == "completed" and sent >= len(job.events) and not has_terminal_event:
                     yield {
                         "event": "complete",
                         "data": json.dumps(
@@ -216,7 +244,7 @@ async def stream(job_id: str, request: Request):
                             ensure_ascii=False,
                         ),
                     }
-                if job.status == "failed" and sent >= len(job.events):
+                if job.status == "failed" and sent >= len(job.events) and not has_terminal_event:
                     yield {
                         "event": "error",
                         "data": json.dumps(
@@ -325,6 +353,19 @@ async def list_jobs(request: Request, limit: int = 20, ticker: str | None = None
     return {"jobs": job_db.list_jobs(limit=min(limit, 100), ticker=ticker, owner_key=owner)}
 
 
+@app.get("/jobs/{job_id}/events")
+async def get_job_events(job_id: str, request: Request):
+    from services import db as job_db
+
+    row = job_db.get_job_row(job_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Job not found")
+    check_resource_access(request, row.get("owner_key"))
+    job = analyzer_service.get_job(job_id)
+    events = job.events if job else job_db.get_job_events(job_id)
+    return {"events": events}
+
+
 @app.get("/jobs/{job_id}")
 async def get_job(job_id: str, request: Request):
     from services import db as job_db
@@ -346,6 +387,7 @@ async def get_job(job_id: str, request: Request):
         "completed_at": row.get("completed_at"),
         "duration_sec": row.get("duration_sec"),
         "signal": signal,
+        "error": row.get("error"),
     }
 
 
@@ -546,3 +588,132 @@ async def revoke_shared_resource(token: str):
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return {"ok": True, "token": token}
+
+
+# ---- Auth & Research (Vibe native UI) ----
+
+
+class RegisterRequest(BaseModel):
+    email: str = Field(..., examples=["user@example.com"])
+    password: str = Field(..., min_length=8)
+    display_name: str = Field(default="")
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class ResearchSessionRegisterRequest(BaseModel):
+    vibe_session_id: str = Field(..., min_length=8)
+    title: str = Field(default="")
+
+
+@app.post("/auth/register")
+async def auth_register(body: RegisterRequest):
+    from services.auth import register_user
+
+    return register_user(body.email, body.password, body.display_name)
+
+
+@app.post("/auth/login")
+async def auth_login(body: LoginRequest):
+    from services.auth import login_user
+
+    return login_user(body.email, body.password)
+
+
+@app.get("/auth/me")
+async def auth_me_route(request: Request):
+    from services.auth import authenticate_request
+
+    user = authenticate_request(request)
+    return {"user": user}
+
+
+@app.get("/research/sessions")
+async def list_user_research_sessions(request: Request):
+    from services import db as job_db
+    from services.auth import authenticate_request
+
+    user = authenticate_request(request)
+    sessions = job_db.list_research_sessions(user["id"])
+    return {"sessions": sessions}
+
+
+@app.post("/research/sessions")
+async def register_research_session(body: ResearchSessionRegisterRequest, request: Request):
+    import sqlite3
+
+    from fastapi.responses import JSONResponse
+
+    from services import db as job_db
+    from services.auth import authenticate_request
+
+    user = authenticate_request(request)
+    existing_owner = job_db.get_research_session_owner(body.vibe_session_id)
+    if existing_owner and existing_owner != user["id"]:
+        raise HTTPException(status_code=403, detail="Session already registered to another user")
+    existing = job_db.get_research_session(user["id"], body.vibe_session_id)
+    if existing:
+        return JSONResponse(
+            status_code=200,
+            content={
+                "id": existing["id"],
+                "vibe_session_id": body.vibe_session_id,
+                "title": existing.get("title") or body.title,
+            },
+        )
+    try:
+        row_id = job_db.insert_research_session(user["id"], body.vibe_session_id, body.title)
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(status_code=409, detail="Session id already registered") from exc
+    return JSONResponse(
+        status_code=201,
+        content={"id": row_id, "vibe_session_id": body.vibe_session_id, "title": body.title},
+    )
+
+
+@app.api_route(
+    "/vibe/{path:path}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+)
+async def vibe_bff_proxy(path: str, request: Request):
+    from services.auth import authenticate_request
+    from services.vibe_proxy import (
+        auto_register_session,
+        auto_register_swarm_run,
+        parse_created_session_id,
+        parse_created_swarm_run_id,
+        proxy_to_vibe,
+    )
+
+    normalized = path.strip("/")
+    if normalized == "health" and request.method == "GET":
+        return await proxy_to_vibe(request, path, user_id="")
+
+    user = authenticate_request(request)
+    response = await proxy_to_vibe(request, path, user["id"])
+    if request.method == "POST" and path.strip("/") == "sessions":
+        session_id = parse_created_session_id(response)
+        if session_id:
+            title = ""
+            try:
+                payload = json.loads(response.body)
+                if isinstance(payload, dict) and isinstance(payload.get("title"), str):
+                    title = payload["title"]
+            except (json.JSONDecodeError, TypeError):
+                pass
+            auto_register_session(user["id"], session_id, title)
+    if request.method == "POST" and path.strip("/") == "swarm/runs":
+        swarm_run_id = parse_created_swarm_run_id(response)
+        if swarm_run_id:
+            preset_name = ""
+            try:
+                payload = json.loads(response.body)
+                if isinstance(payload, dict) and isinstance(payload.get("preset_name"), str):
+                    preset_name = payload["preset_name"]
+            except (json.JSONDecodeError, TypeError):
+                pass
+            auto_register_swarm_run(user["id"], swarm_run_id, preset_name)
+    return response

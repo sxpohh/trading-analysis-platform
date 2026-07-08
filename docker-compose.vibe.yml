@@ -1,0 +1,31 @@
+# Vibe-Trading 侧车（可选）
+# 用法: docker compose -f docker-compose.vibe.yml up -d
+# 注意: 首次启动会 pip install，耗时较长；生产建议预构建镜像。
+
+services:
+  vibe-trading:
+    image: python:3.11-slim
+    working_dir: /opt/vibe
+    ports:
+      - "8899:8899"
+    environment:
+      LANGCHAIN_PROVIDER: ${LANGCHAIN_PROVIDER:-deepseek}
+      LANGCHAIN_MODEL_NAME: ${LANGCHAIN_MODEL_NAME:-deepseek-chat}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}
+      API_AUTH_KEY: ${VIBE_API_AUTH_KEY:-}
+      VIBE_TRADING_ENABLE_SCHEDULER: ${VIBE_TRADING_ENABLE_SCHEDULER:-1}
+    volumes:
+      - vibe-trading-data:/root/.vibe-trading
+    command: >
+      sh -c "pip install -q vibe-trading-ai &&
+      vibe-trading serve --host 0.0.0.0 --port 8899"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8899/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+volumes:
+  vibe-trading-data:

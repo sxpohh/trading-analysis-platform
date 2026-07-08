@@ -113,6 +113,24 @@ describe('dashboard-metrics', () => {
     )
   })
 
+  it('routes failed watchlist job to run page', () => {
+    const data: DashboardResponse = {
+      ...sample,
+      watchlist: [
+        {
+          id: 2,
+          ticker: 'FAIL.SZ',
+          created_at: '2026-06-01T00:00:00Z',
+          last_job_id: 'fail-1',
+          last_job_status: 'failed',
+        },
+      ],
+    }
+    const row = buildResearchTableRows(data).find((r) => r.ticker === 'FAIL.SZ')
+    expect(row?.href).toBe('/run/fail-1')
+    expect(row?.statusKey).toBe('failed')
+  })
+
   it('maps card filter to tab', () => {
     expect(cardFilterToTab('active')).toBe('active')
     expect(cardFilterToTab('completion')).toBe('recent')

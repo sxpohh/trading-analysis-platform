@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { fetchDashboard } from '@/api/client'
 import { ChartAreaInteractive } from '@/components/chart-area-interactive'
 import { DashboardResearchTable } from '@/components/dashboard-research-table'
@@ -31,6 +31,10 @@ export function DashboardPage() {
       .catch(() => {
         setApiOffline(true)
       })
+
+  useEffect(() => {
+    void reload()
+  }, [])
 
   useIntervalWhenVisible(reload, 8000)
 
@@ -73,6 +77,7 @@ export function DashboardPage() {
             data={activitySeries}
             selectedDate={dateFilter}
             onDateSelect={setDateFilter}
+            loading={data === null && !apiOffline}
           />
         </div>
 

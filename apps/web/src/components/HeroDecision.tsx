@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { signalAccentClass, signalVariant } from '@/lib/signals'
+import { formatPrice } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 type HeroDecisionProps = {
@@ -60,8 +61,8 @@ export function HeroDecision({
           </div>
         )}
         <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-          {decision.target_price != null && <span>目标 {decision.target_price}</span>}
-          {decision.stop_loss != null && <span>止损 {decision.stop_loss}</span>}
+          {decision.target_price != null && <span>目标 {formatPrice(decision.target_price)}</span>}
+          {decision.stop_loss != null && <span>止损 {formatPrice(decision.stop_loss)}</span>}
           {decision.size_fraction != null && (
             <span>仓位 {Math.round(decision.size_fraction * 100)}%</span>
           )}

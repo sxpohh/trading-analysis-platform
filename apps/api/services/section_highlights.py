@@ -55,6 +55,27 @@ def _parse_news_items(markdown: str, limit: int = 3) -> list[dict[str, str]]:
     return items
 
 
+def _round_metric_value(value: str) -> str:
+    cleaned = value.strip().replace(",", "")
+    if cleaned.endswith("%"):
+        num_part = cleaned[:-1]
+        if "." not in num_part or len(num_part.split(".")[-1]) < 5:
+            return value
+        try:
+            return f"{float(num_part):.2f}%"
+        except ValueError:
+            return value
+    if "." not in cleaned or len(cleaned.split(".")[-1]) < 5:
+        return value
+    try:
+        n = float(cleaned)
+        if abs(n) >= 1000:
+            return f"{n:,.2f}"
+        return f"{n:.2f}" if abs(n) >= 1 else f"{n:.4f}"
+    except ValueError:
+        return value
+
+
 def _parse_fundamentals_metrics(markdown: str) -> list[dict[str, Any]]:
     metrics: list[dict[str, Any]] = []
     for key, label, patterns in _METRIC_SPECS:
@@ -62,7 +83,7 @@ def _parse_fundamentals_metrics(markdown: str) -> list[dict[str, Any]]:
         for pattern in patterns:
             match = re.search(pattern, markdown, re.IGNORECASE)
             if match:
-                value = match.group(1).strip()
+                value = _round_metric_value(match.group(1).strip())
                 break
         metrics.append(
             {

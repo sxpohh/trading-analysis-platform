@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DEFAULT_TICKER, TICKER_HINT } from '@/constants'
 import type { AnalysisPreset, WatchlistItem } from '@/types/api'
+import { getStoredPreset, storePreset } from '@/lib/analysis-preset'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,9 +18,9 @@ import { cn } from '@/lib/utils'
 import { todayLocal } from '@/utils/date'
 
 const PRESETS: { id: AnalysisPreset; label: string; hint: string }[] = [
-  { id: 'quick', label: '快速', hint: '少轮辩论，约 2–5 分钟' },
+  { id: 'quick', label: '快速', hint: '跳过辩论轮次，使用轻量模型，约 3–8 分钟' },
   { id: 'standard', label: '标准', hint: '完整流程，约 8–15 分钟' },
-  { id: 'deep', label: '深度', hint: '全阶段辩论，约 15–25 分钟' },
+  { id: 'deep', label: '深度', hint: '多轮辩论与深度推理，约 15–30 分钟' },
 ]
 
 type HomeProps = {
@@ -32,24 +33,31 @@ type HomeProps = {
 export function Home({ onStart, loading, watchlist = [], initialTicker }: HomeProps) {
   const [ticker, setTicker] = useState(initialTicker?.trim().toUpperCase() || DEFAULT_TICKER)
   const [date, setDate] = useState(todayLocal)
-  const [preset, setPreset] = useState<AnalysisPreset>('standard')
+  const [preset, setPreset] = useState<AnalysisPreset>(() => getStoredPreset())
+
+  useEffect(() => {
+    if (initialTicker?.trim()) {
+      setTicker(initialTicker.trim().toUpperCase())
+    }
+  }, [initialTicker])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!ticker.trim()) return
+    storePreset(preset)
     onStart(ticker.trim().toUpperCase(), date, preset)
   }
 
   return (
     <Card className="bg-card">
       <CardHeader>
-        <p className="spotify-label text-muted-foreground">Multi-Agent Research</p>
+        <p className="spotify-label text-muted-foreground">多智能体投研</p>
         <CardTitle className="text-lg">智能投研分析</CardTitle>
         <CardDescription className="text-[0.875rem]">
           输入代码，获取结构化研报与决策摘要。
         </CardDescription>
         <div className="flex flex-wrap gap-2 pt-1">
-          {['10 Agents', 'CN · HK · US', 'Structured'].map((tag) => (
+          {['10 位分析师', 'A 股 · 港股 · 美股', '结构化报告'].map((tag) => (
             <Badge key={tag} variant="secondary">
               {tag}
             </Badge>

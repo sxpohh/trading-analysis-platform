@@ -169,7 +169,12 @@ export function BacktestsPage() {
       <Card className="min-h-[20rem]">
         <CardContent className="py-6">
           {!backtestId && (
-            <p className="text-sm text-muted-foreground">选择左侧回测记录查看详情</p>
+            <div className="flex min-h-[16rem] flex-col items-center justify-center gap-3 px-4 text-center">
+              <p className="text-sm font-medium text-foreground">开始你的第一次回测</p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                在左侧填写标的与日期范围后点击「开始回测」。完成后可在此查看收益曲线与交易明细。
+              </p>
+            </div>
           )}
           {backtestId && !detail && (
             <p className="text-sm text-muted-foreground">加载详情…</p>

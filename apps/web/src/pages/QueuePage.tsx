@@ -76,9 +76,13 @@ export function QueuePage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Badge variant="outline">{statusLabel(job.status)}</Badge>
-                  {(job.status === 'running' || job.status === 'pending') && (
-                    <Button variant="link" size="sm" render={<Link to={`/run/${job.id}`} />}>
-                      查看
+                  {(job.status === 'running' ||
+                    job.status === 'pending' ||
+                    job.status === 'queued' ||
+                    job.status === 'failed' ||
+                    job.status === 'completed') && (
+                    <Button variant="link" size="sm" render={<Link to={job.status === 'completed' ? `/report/${job.id}` : `/run/${job.id}`} />}>
+                      {job.status === 'completed' ? '查看报告' : job.status === 'failed' ? '查看原因' : '查看进度'}
                     </Button>
                   )}
                 </div>

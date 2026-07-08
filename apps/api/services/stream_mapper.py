@@ -23,6 +23,8 @@ class PhaseTracker:
         self._done: set[str] = set()
         self._debate_len = 0
         self._risk_len = 0
+        self._debate_completed = False
+        self._risk_completed = False
 
     def phases_from_state(self, state: Any) -> list[dict]:
         events: list[dict] = []
@@ -34,16 +36,24 @@ class PhaseTracker:
                 self._done.add(phase_id)
                 completed += 1
                 events.append(_phase_event(phase_id, "completed", label, completed))
+                if phase_id == "research_manager" and not self._debate_completed:
+                    self._debate_completed = True
+                    events.append(_phase_event("debate", "completed", "多空辩论", completed))
+                if phase_id == "decision" and not self._risk_completed:
+                    self._risk_completed = True
+                    events.append(_phase_event("risk_debate", "completed", "风控辩论", completed))
 
         invest = state.investment_debate_state
         if invest and invest.history and len(invest.history) != self._debate_len:
             self._debate_len = len(invest.history)
-            events.append(_phase_event("debate", "running", "多空辩论", completed, partial=True))
+            if not self._debate_completed:
+                events.append(_phase_event("debate", "running", "多空辩论", completed, partial=True))
 
         risk = state.risk_debate_state
         if risk and risk.history and len(risk.history) != self._risk_len:
             self._risk_len = len(risk.history)
-            events.append(_phase_event("risk_debate", "running", "风控辩论", completed, partial=True))
+            if not self._risk_completed:
+                events.append(_phase_event("risk_debate", "running", "风控辩论", completed, partial=True))
 
         if state.final_trade_recommendation is not None and "decision_struct" not in self._done:
             self._done.add("decision_struct")
@@ -76,24 +86,38 @@ def _phase_event(
 def message_to_event(msg: AnyMessage) -> dict | None:
     if isinstance(msg, ToolMessage):
         content = _content_str(msg.content)
-        return {
+        full = content or "工具返回"
+        truncated = len(full) > 800
+        event = {
             "type": "message",
             "agent": "Tool",
-            "message": content[:800] if content else "工具返回",
+            "message": full[:800] if truncated else full,
             "role": "tool",
+            "truncated": truncated,
+            "full_length": len(full) if truncated else None,
         }
+        if truncated:
+            event["full_message"] = full
+        return event
 
     content = _content_str(getattr(msg, "content", ""))
     if not content and not getattr(msg, "tool_calls", None):
         return None
 
     agent = getattr(msg, "name", None) or _role_label(msg)
+    full = content or "调用工具中…"
+    truncated = len(full) > 800
     event: dict = {
         "type": "message",
         "agent": agent,
-        "message": (content[:800] if content else "调用工具中…"),
+        "message": full[:800] if truncated else full,
         "role": getattr(msg, "type", "assistant"),
+        "truncated": truncated,
+        "full_length": len(full) if truncated else None,
     }
+
+    if truncated:
+        event["full_message"] = full
 
     tool_calls = getattr(msg, "tool_calls", None) or []
     if tool_calls:

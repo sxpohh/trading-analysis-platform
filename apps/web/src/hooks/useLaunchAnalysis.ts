@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchApiHealth, startAnalysis } from '../api/client'
+import { storePreset } from '@/lib/analysis-preset'
 import { acknowledgeEthics, needsEthicsDisclaimer } from '../utils/ethics'
 import { prefetchNotificationPermission } from '../utils/notifications'
 import type { AnalysisPreset } from '../types/api'
@@ -30,6 +31,7 @@ export function useLaunchAnalysis() {
   }
 
   const launch = async (ticker: string, date: string, preset: AnalysisPreset) => {
+    storePreset(preset)
     await runGated(async () => {
       const res = await startAnalysis(ticker, date, preset)
       void prefetchNotificationPermission()

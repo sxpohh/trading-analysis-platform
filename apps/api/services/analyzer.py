@@ -8,12 +8,15 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from services.akshare_dataflows import data_sources_for_ticker
+from services.akshare_injection import install_akshare_routing
 from services.llm_config import build_trading_config, get_analysis_mode, get_llm_display_info, has_llm_key
 from services import db as job_db
 from services.memory_context import build_memory_context, build_mock_memory_context
 from services.report_builder import build_report_payload
 from services.stream_mapper import PhaseTracker, message_to_event
 from services.presets import DEFAULT_PRESET, PRESET_SLEEP_SEC, normalize_preset
+from services.ticker import normalize_trade_date
 
 logger = logging.getLogger(__name__)
 
@@ -143,6 +146,7 @@ def _mock_events(ticker: str, preset: str = DEFAULT_PRESET) -> list[dict]:
             {"type": "phase", "phase_id": "fundamentals", "status": "completed", "label": "基本面分析", "progress_pct": 30, "agent": "Fundamentals Analyst", "message": "基本面完成"},
             {"type": "phase", "phase_id": "news", "status": "completed", "label": "新闻分析", "progress_pct": 45, "agent": "News Analyst", "message": "新闻归纳完成"},
             {"type": "phase", "phase_id": "debate", "status": "running", "label": "多空辩论", "progress_pct": 65, "agent": "Research Manager", "message": "多空辩论中…"},
+            {"type": "phase", "phase_id": "debate", "status": "completed", "label": "多空辩论", "progress_pct": 70, "agent": "Research Manager", "message": "多空辩论完成"},
             {"type": "phase", "phase_id": "risk_debate", "status": "completed", "label": "风控辩论", "progress_pct": 85, "agent": "Risk Manager", "message": "风控合议完成"},
             {"type": "phase", "phase_id": "decision", "status": "completed", "label": "最终决策", "progress_pct": 100, "agent": "Risk Judge", "message": "深度分析完成"},
             {"type": "complete", "agent": "System", "message": "分析完成，报告已就绪"},
@@ -152,15 +156,35 @@ def _mock_events(ticker: str, preset: str = DEFAULT_PRESET) -> list[dict]:
         {"type": "message", "agent": "Market Analyst", "message": "拉取 OHLCV 与成交量…", "role": "assistant"},
         {"type": "phase", "phase_id": "market", "status": "completed", "label": "市场分析", "progress_pct": 20, "agent": "Market Analyst", "message": "市场分析完成"},
         {"type": "phase", "phase_id": "debate", "status": "running", "label": "多空辩论", "progress_pct": 60, "agent": "Research Manager", "message": "多空辩论中…"},
+        {"type": "phase", "phase_id": "debate", "status": "completed", "label": "多空辩论", "progress_pct": 75, "agent": "Research Manager", "message": "多空辩论完成"},
         {"type": "phase", "phase_id": "decision", "status": "completed", "label": "最终决策", "progress_pct": 100, "agent": "Risk Judge", "message": "分析完成"},
         {"type": "complete", "agent": "System", "message": "分析完成，报告已就绪"},
     ]
 
 
+def _classify_error(msg: str) -> str:
+    if "401" in msg or "Authentication" in msg or "api key" in msg.lower():
+        return (
+            "[ERR_LLM_AUTH] DeepSeek API Key 无效或被系统环境变量覆盖。"
+            "请确认 apps/api/.env 中的 DEEPSEEK_API_KEY 正确，并重启 API。"
+        )
+    if "timeout" in msg.lower() or "timed out" in msg.lower():
+        return f"[ERR_TIMEOUT] 分析超时：{msg}"
+    if "rate limit" in msg.lower() or "429" in msg:
+        return f"[ERR_RATE_LIMIT] LLM 请求频率受限，请稍后重试：{msg}"
+    return f"[ERR_ANALYSIS] {msg}"
+
+
+def _flush_events(job: AnalysisJob) -> None:
+    if job.events:
+        job_db.save_job_events(job.job_id, job.events)
+
+
 def _run_propagate(job: AnalysisJob) -> None:
     assert TradingAgentsGraph is not None
 
-    config = build_trading_config(job.job_id)
+    install_akshare_routing()
+    config = build_trading_config(job.job_id, preset=job.preset)
     graph = TradingAgentsGraph(config=config)
     tracker = PhaseTracker()
     started = time.monotonic()
@@ -181,10 +205,13 @@ def _run_propagate(job: AnalysisJob) -> None:
         event = message_to_event(msg)
         if event:
             job.events.append(event)
+            if len(job.events) % 5 == 0:
+                _flush_events(job)
 
     def on_state(state: Any) -> None:
         for event in tracker.phases_from_state(state):
             job.events.append(event)
+        _flush_events(job)
 
     trade_date = normalize_trade_date(job.date)
     final_state, recommendation = graph.propagate(
@@ -207,6 +234,7 @@ def _run_propagate(job: AnalysisJob) -> None:
         duration_sec=round(duration, 1),
         llm_info=get_llm_display_info(),
         memory_context=memory_context,
+        data_sources=data_sources_for_ticker(job.ticker),
     )
     job.events.append(
         {
@@ -252,6 +280,8 @@ class AnalyzerService:
                 job.error = row.get("error")
                 if row.get("batch_id") is not None:
                     job.batch_id = row.get("batch_id")
+            if not job.events:
+                job.events = job_db.get_job_events(job_id)
             return job
         row = job_db.get_job_row(job_id)
         if row is None:
@@ -266,6 +296,7 @@ class AnalyzerService:
             batch_id=row.get("batch_id"),
             report=row.get("report"),
             error=row.get("error"),
+            events=job_db.get_job_events(job_id),
         )
         self._jobs[job_id] = job
         return job
@@ -281,6 +312,7 @@ class AnalyzerService:
             report=job.report,
             duration_sec=duration,
         )
+        _flush_events(job)
 
     async def run_analysis(self, job: AnalysisJob) -> None:
         job.status = "running"
@@ -295,12 +327,8 @@ class AnalyzerService:
                 return
             except Exception as exc:
                 logger.exception("TradingAgents propagate failed")
-                msg = str(exc)
-                if "401" in msg or "Authentication" in msg or "api key" in msg.lower():
-                    msg = (
-                        "DeepSeek API Key 无效或被系统环境变量覆盖。"
-                        "请确认 apps/api/.env 中的 DEEPSEEK_API_KEY 正确，并重启 API。"
-                    )
+                msg = _classify_error(str(exc))
+                job.events.append({"type": "phase", "phase_id": "start", "status": "failed", "label": "启动引擎", "progress_pct": 0, "agent": "System", "message": f"分析失败: {msg}"})
                 job.events.append({"type": "error", "agent": "System", "message": f"分析失败: {msg}"})
                 job.error = msg
                 job.status = "failed"
@@ -310,6 +338,7 @@ class AnalyzerService:
         sleep_sec = PRESET_SLEEP_SEC.get(job.preset, PRESET_SLEEP_SEC[DEFAULT_PRESET])
         for event in _mock_events(job.ticker, job.preset):
             job.events.append(event)
+            _flush_events(job)
             await asyncio.sleep(sleep_sec)
         job.report = _mock_report(job.ticker, job.date, job.preset)
         job.status = "completed"

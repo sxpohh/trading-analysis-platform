@@ -12,6 +12,8 @@ const POLARITY_SURFACE: Record<string, string> = {
   positive: 'bg-card shadow-[inset_4px_0_0_0_#ffffff]',
   negative: 'bg-destructive/5 shadow-[inset_4px_0_0_0_#f3727f]',
   neutral: 'bg-secondary shadow-[inset_4px_0_0_0_#4d4d4d]',
+  support: 'bg-card shadow-[inset_4px_0_0_0_#ffffff]',
+  risk: 'bg-destructive/5 shadow-[inset_4px_0_0_0_#f3727f]',
 }
 
 export function EvidenceCards({ items, onJump }: EvidenceCardsProps) {

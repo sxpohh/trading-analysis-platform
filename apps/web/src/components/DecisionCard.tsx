@@ -2,6 +2,7 @@ import type { TradeDecision } from '@/types/api'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { diffHighlightClass, signalAccentClass, signalVariant } from '@/lib/signals'
+import { formatPrice } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 type DecisionCardProps = {
@@ -37,11 +38,11 @@ export function DecisionCard({ decision, highlightDiff, compact }: DecisionCardP
           </div>
           <div className={cn('space-y-0.5', diff('target_price'))}>
             <p className="text-xs text-muted-foreground">目标价</p>
-            <p className="font-bold">{decision.target_price ?? '—'}</p>
+            <p className="font-bold">{formatPrice(decision.target_price)}</p>
           </div>
           <div className={cn('space-y-0.5', diff('stop_loss'))}>
             <p className="text-xs text-muted-foreground">止损</p>
-            <p className="font-bold">{decision.stop_loss ?? '—'}</p>
+            <p className="font-bold">{formatPrice(decision.stop_loss)}</p>
           </div>
         </div>
 

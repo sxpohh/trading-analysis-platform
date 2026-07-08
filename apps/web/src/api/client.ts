@@ -16,13 +16,19 @@ import type {
   TickerTimelineResponse,
   WatchlistResponse,
 } from '../types/api'
+import { getAuthToken } from './auth'
 
 const API_BASE = '/api'
 const API_KEY = (import.meta.env.VITE_API_KEY as string | undefined)?.trim() ?? ''
 
 function apiHeaders(extra: Record<string, string> = {}): HeadersInit {
   const headers: Record<string, string> = { ...extra }
-  if (API_KEY) headers['X-API-Key'] = API_KEY
+  const token = getAuthToken()
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  } else if (API_KEY) {
+    headers['X-API-Key'] = API_KEY
+  }
   return headers
 }
 
@@ -35,17 +41,6 @@ function apiInit(init: RequestInit = {}): RequestInit {
   return { ...init, headers }
 }
 
-/** SSE 自定义 event 类型（须与后端 event.get("type") 一致） */
-const SSE_EVENT_TYPES = [
-  'message',
-  'phase',
-  'complete',
-  'error',
-  'agent_start',
-  'agent_thinking',
-  'agent_done',
-  'debate',
-] as const
 
 async function parseError(res: Response): Promise<string> {
   try {
@@ -114,7 +109,13 @@ export async function fetchJobs(ticker?: string): Promise<JobsResponse> {
 
 export async function fetchJob(jobId: string): Promise<JobSummary> {
   const res = await fetch(`${API_BASE}/jobs/${jobId}`, apiInit())
-  if (!res.ok) throw new Error(`获取任务失败: ${res.status}`)
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}
+
+export async function fetchJobEvents(jobId: string): Promise<{ events: AgentEvent[] }> {
+  const res = await fetch(`${API_BASE}/jobs/${jobId}/events`, apiInit())
+  if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
 
@@ -152,11 +153,12 @@ export async function removeFromWatchlist(ticker: string): Promise<void> {
 export async function startBatchAnalysis(
   tickers: string[],
   date: string,
+  preset: string = 'standard',
 ): Promise<BatchAnalyzeResponse> {
   const res = await fetch(`${API_BASE}/analyze/batch`, apiInit({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tickers, date }),
+    body: JSON.stringify({ tickers, date, preset }),
   }))
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
@@ -245,43 +247,127 @@ export function subscribeToStream(
   onComplete: () => void,
   onError: (err: Error) => void,
 ): () => void {
-  const source = new EventSource(`${API_BASE}/stream/${jobId}`)
   let finished = false
+  let reconnectAttempt = 0
+  let parseFailures = 0
+  let eventCount = 0
+  const maxReconnect = 5
+  const maxParseFailures = 3
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  const controller = new AbortController()
 
-  const handlePayload = (raw: string) => {
+  const streamUrl = () => {
+    const params = new URLSearchParams()
+    if (eventCount > 0) params.set('after', String(eventCount))
+    const qs = params.toString()
+    return `${API_BASE}/stream/${jobId}${qs ? `?${qs}` : ''}`
+  }
+
+  const cleanup = () => {
+    if (reconnectTimer) clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+
+  const handlePayload = (raw: string, eventType: string) => {
     try {
       const data = JSON.parse(raw) as AgentEvent
-      onEvent(data)
-      if (data.type === 'complete') {
+      parseFailures = 0
+      if (eventType !== 'comment') {
+        eventCount += 1
+        onEvent(data)
+      }
+      if (data.type === 'complete' && !finished) {
         finished = true
         onComplete()
-        source.close()
+        cleanup()
+        controller.abort()
       }
-      if (data.type === 'error') {
+      if (data.type === 'error' && !finished) {
         finished = true
         onError(new Error(data.message || '分析失败'))
-        source.close()
+        cleanup()
+        controller.abort()
       }
     } catch {
-      /* ignore parse errors */
+      parseFailures += 1
+      if (parseFailures >= maxParseFailures && !finished) {
+        finished = true
+        onError(new Error('SSE 数据解析失败，请刷新页面重试'))
+        cleanup()
+        controller.abort()
+      } else if (import.meta.env.DEV) {
+        console.warn('SSE parse failed')
+      }
     }
   }
 
-  const onSseEvent = (e: Event) => {
-    const msg = e as MessageEvent
-    if (typeof msg.data === 'string') handlePayload(msg.data)
+  const scheduleReconnect = () => {
+    if (finished || controller.signal.aborted) return
+    if (reconnectAttempt >= maxReconnect) {
+      finished = true
+      onError(new Error('SSE 连接中断，请稍后重试'))
+      cleanup()
+      return
+    }
+    reconnectAttempt += 1
+    reconnectTimer = setTimeout(() => void connect(), Math.min(1000 * 2 ** reconnectAttempt, 8000))
   }
 
-  for (const type of SSE_EVENT_TYPES) {
-    source.addEventListener(type, onSseEvent)
-  }
-  // 勿再设 source.onmessage —— 与 addEventListener('message') 重复触发
+  async function connect() {
+    if (finished || controller.signal.aborted) return
+    try {
+      const res = await fetch(streamUrl(), {
+        headers: apiHeaders({ Accept: 'text/event-stream' }),
+        signal: controller.signal,
+      })
+      if (!res.ok || !res.body) {
+        throw new Error(await parseError(res))
+      }
+      reconnectAttempt = 0
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let currentEvent = 'message'
+      let dataLines: string[] = []
 
-  source.onerror = () => {
-    if (finished || source.readyState === EventSource.CONNECTING) return
-    onError(new Error('SSE 连接中断，请稍后重试'))
-    source.close()
+      const flush = () => {
+        if (dataLines.length === 0) return
+        const raw = dataLines.join('\n')
+        dataLines = []
+        handlePayload(raw, currentEvent)
+      }
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() ?? ''
+        for (const line of lines) {
+          if (line.startsWith('event:')) {
+            flush()
+            currentEvent = line.slice(6).trim() || 'message'
+          } else if (line.startsWith('data:')) {
+            dataLines.push(line.slice(5).trim())
+          } else if (line === '') {
+            flush()
+            currentEvent = 'message'
+          }
+        }
+      }
+      flush()
+      scheduleReconnect()
+    } catch (err) {
+      if (controller.signal.aborted || finished) return
+      scheduleReconnect()
+    }
   }
 
-  return () => source.close()
+  void connect()
+
+  return () => {
+    finished = true
+    cleanup()
+    controller.abort()
+  }
 }

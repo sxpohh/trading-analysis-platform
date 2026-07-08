@@ -17,7 +17,7 @@ from starlette.responses import JSONResponse
 
 logger = logging.getLogger(__name__)
 
-PUBLIC_PATHS = frozenset({"/health", "/docs", "/openapi.json", "/redoc"})
+PUBLIC_PATHS = frozenset({"/health", "/docs", "/openapi.json", "/redoc", "/auth/register", "/auth/login"})
 MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 SENSITIVE_READ_PREFIXES = (
@@ -38,6 +38,8 @@ RATE_LIMITED = (
     (re.compile(r"^/backtests$"), "POST"),
     (re.compile(r"^/reports/[^/]+/share$"), "POST"),
     (re.compile(r"^/backtests/[^/]+/share$"), "POST"),
+    (re.compile(r"^/auth/register$"), "POST"),
+    (re.compile(r"^/auth/login$"), "POST"),
 )
 
 _rate_lock = Lock()
@@ -69,6 +71,12 @@ def _is_market_public(path: str, method: str) -> bool:
 def route_requires_auth(method: str, path: str) -> bool:
     if path in PUBLIC_PATHS:
         return False
+    if path.startswith("/auth/register") or path.startswith("/auth/login"):
+        return False
+    if path.startswith("/research/"):
+        return False
+    if path.startswith("/vibe/"):
+        return False
     if _is_share_public(path, method) or _is_market_public(path, method):
         return False
     if method in MUTATING_METHODS:
@@ -76,6 +84,28 @@ def route_requires_auth(method: str, path: str) -> bool:
     if method != "GET":
         return False
     return any(path == prefix.rstrip("/") or path.startswith(prefix) for prefix in SENSITIVE_READ_PREFIXES)
+
+
+def _provided_api_key(request: Request) -> str:
+    provided = request.headers.get("x-api-key", "").strip()
+    if not provided:
+        provided = request.query_params.get("api_key", "").strip()
+    return provided
+
+
+def _jwt_user_from_request(request: Request) -> dict[str, str] | None:
+    from services.auth import user_from_token
+
+    auth = request.headers.get("authorization", "").strip()
+    if not auth.lower().startswith("bearer "):
+        return None
+    token = auth[7:].strip()
+    if not token:
+        return None
+    try:
+        return user_from_token(token)
+    except HTTPException:
+        return None
 
 
 def route_is_rate_limited(method: str, path: str) -> bool:
@@ -133,7 +163,10 @@ def _check_api_key(request: Request) -> JSONResponse | None:
                 _warned_no_api_key = True
         return None
 
-    provided = request.headers.get("x-api-key", "").strip()
+    if _jwt_user_from_request(request) is not None:
+        return None
+
+    provided = _provided_api_key(request)
     if provided != configured:
         return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
     return None
@@ -164,12 +197,20 @@ def derive_owner_key(api_key: str) -> str:
     return f"key:{digest[:32]}"
 
 
+def user_owner_key(user_id: str) -> str:
+    return f"user:{user_id}"
+
+
 def owner_key_from_request(request: Request) -> str | None:
     """Owner key for the authenticated caller, or None when auth is disabled."""
+    user = _jwt_user_from_request(request)
+    if user:
+        return user_owner_key(user["id"])
+
     configured = get_configured_api_key()
     if configured is None:
         return None
-    provided = request.headers.get("x-api-key", "").strip()
+    provided = _provided_api_key(request)
     if provided != configured:
         return None
     return derive_owner_key(provided)
@@ -181,11 +222,13 @@ def creation_owner_key(request: Request) -> str | None:
 
 
 def check_resource_access(request: Request, resource_owner_key: str | None) -> None:
-    """Deny cross-owner access when a resource has an owner_key and API_KEY is set."""
+    """Deny cross-owner access when a resource has an owner_key."""
     if not resource_owner_key:
         return
-    if get_configured_api_key() is None:
-        return
     caller = owner_key_from_request(request)
+    if caller is None:
+        if get_configured_api_key() is None:
+            return
+        raise HTTPException(status_code=401, detail="Authentication required")
     if caller != resource_owner_key:
         raise HTTPException(status_code=403, detail="Access denied")

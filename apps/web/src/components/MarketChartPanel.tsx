@@ -43,6 +43,11 @@ export function MarketChartPanel({ ticker, tradeDate, targetPrice, stopLoss }: M
           )}
         </div>
         <div className="flex flex-wrap justify-end gap-1.5">
+          {data?.source && (
+            <Badge variant="outline">
+              {data.source === 'akshare' ? '行情 AKShare' : `行情 ${data.source}`}
+            </Badge>
+          )}
           {data?.as_of && <Badge variant="outline">行情 {data.as_of}</Badge>}
           {tradeDate && <Badge variant="secondary">分析日 {tradeDate}</Badge>}
         </div>

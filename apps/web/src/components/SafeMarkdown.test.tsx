@@ -29,4 +29,24 @@ describe('SafeMarkdown', () => {
     render(<SafeMarkdown content="   " />)
     expect(screen.getByText('暂无内容')).toBeInTheDocument()
   })
+
+  it('renders GFM tables', () => {
+    const table = `| A | B |
+| --- | --- |
+| 1 | 2 |`
+    const { container } = render(<SafeMarkdown content={table} />)
+    expect(container.querySelector('table')).not.toBeNull()
+    expect(container.querySelector('th')).toHaveTextContent('A')
+    expect(container.querySelector('td')).toHaveTextContent('1')
+  })
+
+  it('renders line breaks with remark-breaks', () => {
+    const { container } = render(<SafeMarkdown content={'line one\nline two'} />)
+    expect(container.querySelector('br')).not.toBeNull()
+  })
+
+  it('rounds long decimal numbers in prose', () => {
+    render(<SafeMarkdown content="price 12.345678901" />)
+    expect(screen.getByText(/12\.35/)).toBeInTheDocument()
+  })
 })

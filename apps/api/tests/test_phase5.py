@@ -41,6 +41,21 @@ def test_dashboard_watchlist_snapshot(api_client):
     assert item["last_job_id"] == "snap-job"
 
 
+def test_dashboard_watchlist_failed_job_links_to_run(api_client):
+    from services import db as job_db
+
+    job_db.add_watchlist("FAIL.SZ", "失败样例")
+    job_db.insert_job("fail-job", "FAIL.SZ", "2026-07-04", "live", "standard")
+    job_db.update_job("fail-job", status="failed", error="mock failure")
+
+    r = api_client.get("/dashboard")
+    assert r.status_code == 200
+    item = next(x for x in r.json()["watchlist"] if x["ticker"] == "FAIL.SZ")
+    assert item["last_job_id"] == "fail-job"
+    assert item["last_job_status"] == "failed"
+    assert item.get("last_signal") is None
+
+
 def test_ticker_timeline(api_client):
     from services import db as job_db
     from services.analyzer import analyzer_service

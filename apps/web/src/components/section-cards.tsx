@@ -130,7 +130,7 @@ export function SectionCards({ metrics, activeCard, onCardClick }: SectionCardsP
           <div className="line-clamp-1 flex gap-2 font-medium">
             {metrics.adoptCount} 条结论已采纳
           </div>
-          <div className="text-muted-foreground">点击查看任务完成详情</div>
+          <div className="text-muted-foreground">点击查看最近结论</div>
         </CardFooter>
       </Card>
     </div>

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { isNavActive, NAV_ITEMS } from '@/config/nav'
+import { isNavActive, MOBILE_NAV_ITEMS } from '@/config/nav'
 import { cn } from '@/lib/utils'
 
 export function MobileNav() {
@@ -10,7 +10,7 @@ export function MobileNav() {
       className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around bg-background px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.5)] xl:hidden"
       aria-label="主导航"
     >
-      {NAV_ITEMS.map((item) => {
+      {MOBILE_NAV_ITEMS.map((item) => {
         const active = isNavActive(location.pathname, item.to)
         return (
           <Link

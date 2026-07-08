@@ -7,6 +7,10 @@ export type AgentEvent = {
   progress_pct?: number
   label?: string
   role?: string
+  truncated?: boolean
+  full_length?: number
+  full_message?: string
+  tool_calls?: { name: string; args: Record<string, unknown> }[]
 }
 
 export type AnalyzeResponse = {
@@ -31,6 +35,7 @@ export type ReportMeta = {
   quick_think_llm?: string
   deep_think_llm?: string
   response_language?: string
+  data_sources?: string[]
   usage?: {
     estimated_tokens?: number
     estimated_cost_cny?: number
@@ -155,7 +160,17 @@ export type ReportResponse = {
   verdict?: UserVerdict | null
 }
 
-export type ReportTab = 'summary' | 'market' | 'sentiment' | 'news' | 'fundamentals' | 'debate' | 'full'
+export type ReportTab =
+  | 'summary'
+  | 'market'
+  | 'sentiment'
+  | 'news'
+  | 'fundamentals'
+  | 'situation_summary'
+  | 'trader_plan'
+  | 'final_decision'
+  | 'debate'
+  | 'full'
 
 export type JobSummary = {
   id: string
@@ -167,6 +182,7 @@ export type JobSummary = {
   completed_at?: string | null
   duration_sec?: number | null
   signal?: string | null
+  error?: string | null
 }
 
 export type JobsResponse = {
@@ -199,6 +215,7 @@ export type WatchlistItem = {
   created_at: string
   last_analyzed_at?: string | null
   last_job_id?: string | null
+  last_job_status?: string | null
   last_signal?: string | null
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Share2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { createBacktestShare, createReportShare } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -25,6 +26,7 @@ export function ShareLinkButton({ resourceType, resourceId, disabled }: ShareLin
       const url = `${window.location.origin}/s/${res.token}`
       await navigator.clipboard.writeText(url)
       setMessage('只读链接已复制')
+      toast.success('分享链接已复制到剪贴板')
     } catch (err) {
       setMessage(err instanceof Error ? err.message : '生成分享链接失败')
     } finally {

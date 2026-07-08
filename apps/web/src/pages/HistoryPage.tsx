@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { fetchJobs } from '@/api/client'
+import { analyzeRetryHref } from '@/lib/job-routes'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -85,8 +87,12 @@ export function HistoryPage() {
           <CardTitle>分析历史</CardTitle>
           <CardDescription>最近 {jobs.length} 条 · 勾选 2 条可对比</CardDescription>
         </div>
-        <Button disabled={selected.length !== 2} onClick={handleCompare}>
-          对比选中
+        <Button
+          disabled={selected.length !== 2}
+          title={selected.length !== 2 ? '请勾选 2 条已完成记录' : undefined}
+          onClick={handleCompare}
+        >
+          对比选中 {selected.length > 0 ? `(${selected.length}/2)` : ''}
         </Button>
       </CardHeader>
 
@@ -126,7 +132,13 @@ export function HistoryPage() {
         )}
 
         {!loading && !error && filtered.length === 0 && (
-          <p className="text-sm text-muted-foreground">暂无历史记录，去首页发起第一次分析吧。</p>
+          <p className="text-sm text-muted-foreground">
+            暂无历史记录，去
+            <Button variant="link" size="sm" className="h-auto px-1" render={<Link to="/analyze" />}>
+              发起分析
+            </Button>
+            创建第一条记录吧。
+          </p>
         )}
 
         {!loading && !error && filtered.length > 0 && (
@@ -148,13 +160,22 @@ export function HistoryPage() {
                 {filtered.map((job) => (
                   <tr key={job.id}>
                     <td className="px-3 py-2">
-                      {job.status === 'completed' && (
+                      {job.status === 'completed' ? (
                         <Checkbox
                           checked={selected.includes(job.id)}
                           onCheckedChange={() => toggleSelect(job.id)}
                           aria-label={`选择 ${job.ticker} ${job.trade_date}`}
                         />
-                      )}
+                      ) : job.status === 'failed' ? (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <span className="inline-block size-4 rounded border border-dashed border-muted-foreground/40" />
+                            }
+                          />
+                          <TooltipContent>仅已完成报告可对比</TooltipContent>
+                        </Tooltip>
+                      ) : null}
                     </td>
                     <td className="px-3 py-2 font-mono">{job.ticker}</td>
                     <td className="px-3 py-2">{job.trade_date}</td>
@@ -173,12 +194,25 @@ export function HistoryPage() {
                     <td className="px-3 py-2">
                       {job.status === 'completed' ? (
                         <Button variant="link" size="sm" render={<Link to={`/report/${job.id}`} />}>
-                          查看
+                          查看报告
                         </Button>
-                      ) : job.status === 'running' || job.status === 'pending' ? (
+                      ) : job.status === 'running' || job.status === 'pending' || job.status === 'queued' ? (
                         <Button variant="link" size="sm" render={<Link to={`/run/${job.id}`} />}>
-                          继续
+                          查看进度
                         </Button>
+                      ) : job.status === 'failed' ? (
+                        <div className="flex flex-wrap gap-1">
+                          <Button variant="link" size="sm" render={<Link to={`/run/${job.id}`} />}>
+                            查看原因
+                          </Button>
+                          <Button
+                            variant="link"
+                            size="sm"
+                            render={<Link to={analyzeRetryHref(job.ticker, job.trade_date)} />}
+                          >
+                            重新分析
+                          </Button>
+                        </div>
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}

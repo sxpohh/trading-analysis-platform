@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import type { ReportSection } from '@/types/api'
+import { SafeMarkdown } from '@/components/SafeMarkdown'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buildDebateExportBubbles, hasDebateExportContent } from '@/utils/debateExport'
 
@@ -7,14 +10,27 @@ type DebateTimelineProps = {
   risk?: ReportSection
 }
 
+const PREVIEW_LEN = 280
+
 function DebateBubble({ role, text }: { role: string; text: string }) {
+  const [expanded, setExpanded] = useState(false)
+  const needsExpand = text.length > PREVIEW_LEN
+  const shown = expanded || !needsExpand ? text : `${text.slice(0, PREVIEW_LEN)}…`
+
   return (
     <Card size="sm" className="bg-card hover:bg-popover">
       <CardHeader className="pb-1">
         <CardTitle className="text-xs font-bold">{role}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <p className="text-sm leading-snug text-muted-foreground">{text}</p>
+      <CardContent className="space-y-2">
+        <div className="report-prose text-sm">
+          <SafeMarkdown content={shown} />
+        </div>
+        {needsExpand && (
+          <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? '收起' : '展开全文'}
+          </Button>
+        )}
       </CardContent>
     </Card>
   )
@@ -24,6 +40,7 @@ export function DebateTimeline({ investment, risk }: DebateTimelineProps) {
   const { investment: investmentBubbles, risk: riskBubbles } = buildDebateExportBubbles(
     investment,
     risk,
+    { clip: false },
   )
 
   if (!hasDebateExportContent(investment, risk)) {

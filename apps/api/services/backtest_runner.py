@@ -8,6 +8,7 @@ import time
 from datetime import datetime
 from typing import Any
 
+from services.akshare_injection import install_akshare_routing
 from services.llm_config import build_trading_config, has_llm_key
 
 logger = logging.getLogger(__name__)
@@ -62,6 +63,7 @@ def run_backtest(
         raise ValueError("frequency 须为 weekly 或 daily")
 
     started = time.monotonic()
+    install_akshare_routing()
     cfg = BacktestConfig(
         tickers=tickers,
         start_date=start_date,

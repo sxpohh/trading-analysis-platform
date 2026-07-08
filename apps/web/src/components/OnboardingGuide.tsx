@@ -15,7 +15,7 @@ import { hasSeenOnboarding, markOnboardingSeen } from '@/utils/onboarding'
 const STEPS = [
   {
     title: '发起分析',
-    body: '在工作台输入股票代码、选择日期与分析深度，一键启动多智能体研究。',
+    body: '在「发起分析」页输入股票代码、选择日期与分析深度，一键启动多智能体研究。',
   },
   {
     title: '观看剧场',

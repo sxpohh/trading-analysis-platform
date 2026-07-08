@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { checkApiHealth, fetchQueue } from '@/api/client'
+import { AuthSidebarFooter } from '@/components/AuthSidebarFooter'
 import { SearchForm } from '@/components/search-form'
 import { VersionSwitcher } from '@/components/version-switcher'
 import { Badge } from '@/components/ui/badge'
@@ -24,7 +25,7 @@ import { cn } from '@/lib/utils'
 
 const NAV_GROUPS: { label: string; paths: string[] }[] = [
   { label: '工作台', paths: ['/'] },
-  { label: '研究', paths: ['/analyze', '/queue', '/history', '/backtests'] },
+  { label: '研究', paths: ['/analyze', '/research/agent', '/queue', '/history', '/backtests'] },
   { label: '自选', paths: ['/watchlist'] },
 ]
 
@@ -88,7 +89,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         })}
       </SidebarContent>
 
-      <SidebarFooter className="px-2 pb-4">
+      <SidebarFooter className="space-y-3 px-2 pb-4">
+        <AuthSidebarFooter />
         <Badge
           variant={apiReady === false ? 'destructive' : apiReady === true ? 'outline' : 'secondary'}
           className="w-full justify-center font-bold capitalize"

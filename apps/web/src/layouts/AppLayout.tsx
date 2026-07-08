@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { AppSidebar } from '@/components/app-sidebar'
 import { MobileNav } from '@/components/MobileNav'
@@ -18,28 +18,40 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { getRunPageTitle } from '@/lib/run-page-meta'
 import { cn } from '@/lib/utils'
 
 const PAGE_TITLES: Record<string, string> = {
   '/': '投研工作台',
   '/analyze': '发起分析',
+  '/research/agent': '研究台 · 对话',
   '/watchlist': '自选股',
   '/queue': '任务队列',
   '/backtests': '回测',
   '/history': '历史记录',
+  '/settings/research': '研究引擎设置',
 }
 
 function pageTitle(pathname: string): string {
   if (pathname.startsWith('/report/')) return '研究报告'
-  if (pathname.startsWith('/run/')) return '分析进行中'
+  if (pathname.startsWith('/run/')) return getRunPageTitle()
+  if (pathname.includes('/history/compare')) return '报告对比'
+  if (pathname.startsWith('/research/')) {
+    if (pathname.includes('/scheduled')) return '研究台 · 定时任务'
+    if (pathname.includes('/swarm')) return '研究台 · 联队'
+    if (pathname.includes('/alpha')) return '研究台 · 因子库'
+    if (pathname.includes('/shadow')) return '研究台 · 交易复盘'
+    if (pathname.startsWith('/research/runs')) return '研究台 · 运行记录'
+    return '研究台'
+  }
   return PAGE_TITLES[pathname] ?? 'TradingAgents'
 }
 
 function mainMaxWidth(pathname: string): string {
   if (pathname === '/') return 'max-w-none'
-  if (pathname.startsWith('/report/') || pathname.startsWith('/run/')) {
-    return 'max-w-3xl'
-  }
+  if (pathname.startsWith('/report/')) return 'max-w-3xl'
+  if (pathname.startsWith('/run/')) return 'max-w-5xl'
+  if (pathname.startsWith('/research/')) return 'max-w-7xl'
   if (pathname.includes('compare') || pathname.startsWith('/backtests')) {
     return 'max-w-7xl'
   }
@@ -48,13 +60,20 @@ function mainMaxWidth(pathname: string): string {
 
 export function AppLayout() {
   const location = useLocation()
-  const title = useMemo(() => pageTitle(location.pathname), [location.pathname])
+  const [, bump] = useState(0)
+  const title = useMemo(() => pageTitle(location.pathname), [location.pathname, bump])
   const maxWidth = useMemo(() => mainMaxWidth(location.pathname), [location.pathname])
   const isHome = location.pathname === '/'
 
   useEffect(() => {
     document.title = `${title} · TradingAgents`
   }, [title])
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/run/')) return
+    const id = window.setInterval(() => bump((n) => n + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [location.pathname])
 
   return (
     <TooltipProvider>

@@ -47,6 +47,7 @@ def init_db() -> None:
         _ensure_jobs_batch_column(conn)
         _ensure_jobs_preset_column(conn)
         _ensure_jobs_owner_key_column(conn)
+        _ensure_jobs_events_column(conn)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS user_verdicts (
@@ -91,7 +92,75 @@ def init_db() -> None:
         )
         _ensure_share_links_lifecycle(conn)
         _ensure_backtests_owner_key_column(conn)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                display_name TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS research_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                vibe_session_id TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_research_sessions_user ON research_sessions(user_id)"
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS research_swarm_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                swarm_run_id TEXT NOT NULL UNIQUE,
+                preset_name TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_research_swarm_runs_user ON research_swarm_runs(user_id)"
+        )
         conn.commit()
+
+
+def _ensure_jobs_events_column(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+    if "events_json" not in cols:
+        conn.execute("ALTER TABLE jobs ADD COLUMN events_json TEXT")
+
+
+def save_job_events(job_id: str, events: list[dict[str, Any]]) -> None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.execute(
+            "UPDATE jobs SET events_json = ? WHERE id = ?",
+            (json.dumps(events, ensure_ascii=False), job_id),
+        )
+        conn.commit()
+
+
+def get_job_events(job_id: str) -> list[dict[str, Any]]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        row = conn.execute("SELECT events_json FROM jobs WHERE id = ?", (job_id,)).fetchone()
+    if not row or not row[0]:
+        return []
+    try:
+        data = json.loads(row[0])
+        return data if isinstance(data, list) else []
+    except json.JSONDecodeError:
+        return []
 
 
 def _ensure_jobs_batch_column(conn: sqlite3.Connection) -> None:
@@ -315,10 +384,17 @@ def list_watchlist(owner_key: str | None = None) -> list[dict[str, Any]]:
                    (
                      SELECT j.id
                      FROM jobs j
-                     WHERE j.ticker = w.ticker AND j.status = 'completed'
-                     ORDER BY j.completed_at DESC, j.created_at DESC
+                     WHERE j.ticker = w.ticker
+                     ORDER BY j.created_at DESC
                      LIMIT 1
                    ) AS last_job_id,
+                   (
+                     SELECT j.status
+                     FROM jobs j
+                     WHERE j.ticker = w.ticker
+                     ORDER BY j.created_at DESC
+                     LIMIT 1
+                   ) AS last_job_status,
                    (
                      SELECT j.report_json
                      FROM jobs j
@@ -445,6 +521,37 @@ def list_active_jobs(limit: int = 50, owner_key: str | None = None) -> list[dict
             [*owner_params, limit],
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def fail_stale_running_jobs(error: str) -> int:
+    """Mark orphaned running/pending jobs as failed (e.g. after API restart)."""
+    with sqlite3.connect(_DB_PATH) as conn:
+        cur = conn.execute(
+            """
+            UPDATE jobs
+            SET status = 'failed',
+                error = ?,
+                completed_at = datetime('now')
+            WHERE status IN ('running', 'pending')
+            """,
+            (error,),
+        )
+        conn.commit()
+        return cur.rowcount
+
+
+def list_queued_job_ids(limit: int = 500) -> list[str]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        rows = conn.execute(
+            """
+            SELECT id FROM jobs
+            WHERE status = 'queued'
+            ORDER BY created_at ASC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return [str(row[0]) for row in rows]
 
 
 def list_jobs_by_batch(batch_id: str) -> list[dict[str, Any]]:
@@ -732,4 +839,134 @@ def get_share_link(token: str) -> dict[str, Any] | None:
     with sqlite3.connect(_DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute("SELECT * FROM share_links WHERE token = ?", (token,)).fetchone()
+    return dict(row) if row else None
+
+
+def insert_user(user_id: str, email: str, password_hash: str, display_name: str) -> None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.execute(
+            """
+            INSERT INTO users (id, email, password_hash, display_name, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (user_id, email, password_hash, display_name, _now_iso()),
+        )
+        conn.commit()
+
+
+def get_user_by_email(email: str) -> dict[str, Any] | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    return dict(row) if row else None
+
+
+def get_user_by_id(user_id: str) -> dict[str, Any] | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def insert_research_session(user_id: str, vibe_session_id: str, title: str = "") -> int:
+    with sqlite3.connect(_DB_PATH) as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO research_sessions (user_id, vibe_session_id, title, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (user_id, vibe_session_id, title, _now_iso()),
+        )
+        conn.commit()
+        return int(cur.lastrowid)
+
+
+def get_research_session_owner(vibe_session_id: str) -> str | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT user_id FROM research_sessions WHERE vibe_session_id = ?",
+            (vibe_session_id,),
+        ).fetchone()
+    return str(row[0]) if row else None
+
+
+def list_research_sessions(user_id: str, limit: int = 50) -> list[dict[str, Any]]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT * FROM research_sessions
+            WHERE user_id = ?
+            ORDER BY created_at DESC
+            LIMIT ?
+            """,
+            (user_id, limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_research_session(user_id: str, vibe_session_id: str) -> dict[str, Any] | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            """
+            SELECT * FROM research_sessions
+            WHERE user_id = ? AND vibe_session_id = ?
+            """,
+            (user_id, vibe_session_id),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def list_user_vibe_session_ids(user_id: str, limit: int = 200) -> list[str]:
+    rows = list_research_sessions(user_id, limit=limit)
+    return [str(row["vibe_session_id"]) for row in rows if row.get("vibe_session_id")]
+
+
+def insert_research_swarm_run(user_id: str, swarm_run_id: str, preset_name: str = "") -> int:
+    with sqlite3.connect(_DB_PATH) as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO research_swarm_runs (user_id, swarm_run_id, preset_name, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (user_id, swarm_run_id, preset_name, _now_iso()),
+        )
+        conn.commit()
+        return int(cur.lastrowid)
+
+
+def get_research_swarm_run_owner(swarm_run_id: str) -> str | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT user_id FROM research_swarm_runs WHERE swarm_run_id = ?",
+            (swarm_run_id,),
+        ).fetchone()
+    return str(row[0]) if row else None
+
+
+def list_user_swarm_run_ids(user_id: str, limit: int = 200) -> list[str]:
+    with sqlite3.connect(_DB_PATH) as conn:
+        rows = conn.execute(
+            """
+            SELECT swarm_run_id FROM research_swarm_runs
+            WHERE user_id = ?
+            ORDER BY created_at DESC
+            LIMIT ?
+            """,
+            (user_id, limit),
+        ).fetchall()
+    return [str(row[0]) for row in rows if row[0]]
+
+
+def get_research_swarm_run(user_id: str, swarm_run_id: str) -> dict[str, Any] | None:
+    with sqlite3.connect(_DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            """
+            SELECT * FROM research_swarm_runs
+            WHERE user_id = ? AND swarm_run_id = ?
+            """,
+            (user_id, swarm_run_id),
+        ).fetchone()
     return dict(row) if row else None

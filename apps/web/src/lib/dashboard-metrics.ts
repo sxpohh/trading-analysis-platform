@@ -4,6 +4,7 @@ import type {
   QueueJob,
   WatchlistItem,
 } from '@/types/api'
+import { jobHref } from '@/lib/job-routes'
 
 export const EMPTY_DASHBOARD: DashboardResponse = {
   active_jobs: [],
@@ -178,7 +179,7 @@ function recentRow(job: DashboardRecentJob): ResearchTableRow {
     tradeDate: job.trade_date,
     sortDate: toDateKey(job.completed_at ?? job.created_at),
     jobId: job.id,
-    href: `/report/${job.id}`,
+    href: jobHref(job),
     canVerdict: job.status === 'completed',
     tab,
   }
@@ -186,24 +187,26 @@ function recentRow(job: DashboardRecentJob): ResearchTableRow {
 
 function watchlistRow(item: WatchlistItem): ResearchTableRow {
   const stale = isStaleWatchlist(item)
+  const lastStatus = item.last_job_status ?? (item.last_job_id ? 'completed' : '')
+  const failedLast = lastStatus === 'failed'
   return {
     id: `wl-${item.id}`,
     ticker: item.ticker,
     label: item.note ? `${item.ticker} · ${item.note}` : item.ticker,
     preset: '—',
-    status: stale ? '待更新' : statusLabel('tracked'),
-    statusKey: stale ? 'pending' : 'tracked',
+    status: failedLast ? statusLabel('failed') : stale ? '待更新' : statusLabel('tracked'),
+    statusKey: failedLast ? 'failed' : stale ? 'pending' : 'tracked',
     signal: item.last_signal ?? null,
     verdict: null,
     tradeDate: '—',
     sortDate: toDateKey(item.last_analyzed_at ?? item.created_at),
     jobId: item.last_job_id ?? null,
     href: item.last_job_id
-      ? `/report/${item.last_job_id}`
+      ? jobHref({ id: item.last_job_id, status: lastStatus || 'completed' })
       : `/analyze?ticker=${encodeURIComponent(item.ticker)}`,
     canVerdict: false,
     tab: 'watchlist',
-    isStale: stale,
+    isStale: stale && !failedLast,
   }
 }
 

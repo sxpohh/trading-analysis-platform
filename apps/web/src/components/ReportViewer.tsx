@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { BookOpen, LayoutList } from 'lucide-react'
 import { CostPanel } from './CostPanel'
 import { DebateTimeline } from './DebateTimeline'
@@ -14,8 +15,17 @@ import { ReportExportMenu } from './ReportExportMenu'
 import { ShareLinkButton } from './ShareLinkButton'
 import { SafeMarkdown } from './SafeMarkdown'
 import { VerdictBar } from './VerdictBar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import type { ReportData, ReportMeta, ReportTab, UserVerdict } from '@/types/api'
 
@@ -38,6 +48,9 @@ const TABS: { id: ReportTab; label: string }[] = [
   { id: 'sentiment', label: '情绪' },
   { id: 'news', label: '新闻' },
   { id: 'fundamentals', label: '基本面' },
+  { id: 'situation_summary', label: '情境摘要' },
+  { id: 'trader_plan', label: '交易方案' },
+  { id: 'final_decision', label: '终审' },
   { id: 'debate', label: '辩论' },
   { id: 'full', label: '全文' },
 ]
@@ -62,10 +75,13 @@ export function ReportViewer({
   onAddWatchlist,
   onSaveVerdict,
 }: ReportViewerProps) {
-  const [detailMode, setDetailMode] = useState(false)
+  const [detailMode, setDetailMode] = useState(true)
   const [readingFocus, setReadingFocus] = useState(false)
   const [tab, setTab] = useState<ReportTab>('market')
   const [watchMsg, setWatchMsg] = useState<string | null>(null)
+  const [showNewsMd, setShowNewsMd] = useState(false)
+  const [showFundMd, setShowFundMd] = useState(false)
+  const isMobile = useIsMobile()
 
   const sections = data?.sections ?? {}
   const decision = data?.decision
@@ -98,7 +114,7 @@ export function ReportViewer({
   return (
     <article className="report-page report-panel-v2 w-full">
       <header className="report-masthead">
-        <p className="eyebrow">Research Report</p>
+        <p className="eyebrow">研究报告</p>
         <h1>
           {ticker}
           <span className="report-masthead-meta"> · {analysisDate ?? '—'}</span>
@@ -107,6 +123,15 @@ export function ReportViewer({
           {insights?.thesis?.trim() ||
             `多智能体协作结论 — ${isLive ? '真实分析模式' : '演示模式'}，请先阅读决策摘要再查看证据。`}
         </p>
+        {meta?.data_sources && meta.data_sources.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {meta.data_sources.map((source) => (
+              <Badge key={source} variant="outline" className="text-xs">
+                数据 {source.replace('akshare:', 'AKShare · ').replace('yfinance', 'Yahoo')}
+              </Badge>
+            ))}
+          </div>
+        )}
       </header>
 
       <div className="report-toolbar">
@@ -159,6 +184,15 @@ export function ReportViewer({
               新分析
             </Button>
           )}
+          {!readOnly && ticker && ticker !== '—' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              render={<Link to={`/research/agent?ticker=${encodeURIComponent(ticker)}`} />}
+            >
+              继续研究
+            </Button>
+          )}
         </div>
       </div>
 
@@ -205,13 +239,28 @@ export function ReportViewer({
 
           {detailMode && (
             <Tabs value={tab} onValueChange={(v) => setTab(v as ReportTab)} className="gap-4">
-              <TabsList className="w-full flex-wrap h-auto">
-                {TABS.map((t) => (
-                  <TabsTrigger key={t.id} value={t.id}>
-                    {t.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+              {isMobile ? (
+                <Select value={tab} onValueChange={(v) => setTab(v as ReportTab)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue>{TABS.find((t) => t.id === tab)?.label ?? '章节'}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TABS.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <TabsList className="w-full flex-wrap h-auto">
+                  {TABS.map((t) => (
+                    <TabsTrigger key={t.id} value={t.id}>
+                      {t.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              )}
 
               <TabsContent value="market" className="report-content report-prose">
                 <SafeMarkdown content={sectionMd('market')} />
@@ -221,11 +270,38 @@ export function ReportViewer({
               </TabsContent>
               <TabsContent value="news" className="report-content report-prose space-y-4">
                 <NewsSummaryCards items={highlights?.news ?? []} />
-                <SafeMarkdown content={sectionMd('news')} />
+                {(highlights?.news?.length ?? 0) > 0 ? (
+                  <>
+                    <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setShowNewsMd((v) => !v)}>
+                      {showNewsMd ? '收起原文' : '查看新闻原文'}
+                    </Button>
+                    {showNewsMd && <SafeMarkdown content={sectionMd('news')} />}
+                  </>
+                ) : (
+                  <SafeMarkdown content={sectionMd('news')} />
+                )}
               </TabsContent>
               <TabsContent value="fundamentals" className="report-content report-prose space-y-4">
                 <FundamentalsMetricsCard metrics={highlights?.fundamentals ?? []} />
-                <SafeMarkdown content={sectionMd('fundamentals')} />
+                {(highlights?.fundamentals?.length ?? 0) > 0 ? (
+                  <>
+                    <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setShowFundMd((v) => !v)}>
+                      {showFundMd ? '收起原文' : '查看基本面原文'}
+                    </Button>
+                    {showFundMd && <SafeMarkdown content={sectionMd('fundamentals')} />}
+                  </>
+                ) : (
+                  <SafeMarkdown content={sectionMd('fundamentals')} />
+                )}
+              </TabsContent>
+              <TabsContent value="situation_summary" className="report-content report-prose">
+                <SafeMarkdown content={sectionMd('situation_summary')} />
+              </TabsContent>
+              <TabsContent value="trader_plan" className="report-content report-prose">
+                <SafeMarkdown content={sectionMd('trader_plan')} />
+              </TabsContent>
+              <TabsContent value="final_decision" className="report-content report-prose">
+                <SafeMarkdown content={sectionMd('final_decision')} />
               </TabsContent>
               <TabsContent value="debate">
                 <DebateTimeline investment={sections.investment_debate} risk={sections.risk_debate} />

@@ -20,10 +20,11 @@ export function estimateEtaMinutes(progressPct: number): string {
   return `约 ${remaining} 分钟`
 }
 
-export type PhaseStatus = 'pending' | 'running' | 'completed'
+export type PhaseStatus = 'pending' | 'running' | 'completed' | 'failed'
 
 export function derivePhaseStates(
   events: { type: string; phase_id?: string; status?: string }[],
+  options?: { failed?: boolean },
 ): Record<string, PhaseStatus> {
   const states: Record<string, PhaseStatus> = {}
   for (const p of ANALYSIS_PHASES) {
@@ -34,7 +35,19 @@ export function derivePhaseStates(
     const id = ev.phase_id
     if (!(id in states)) continue
     if (ev.status === 'completed') states[id] = 'completed'
+    else if (ev.status === 'failed') states[id] = 'failed'
     else if (ev.status === 'running') states[id] = 'running'
+  }
+  if (options?.failed) {
+    let marked = false
+    for (const p of ANALYSIS_PHASES) {
+      if (states[p.id] === 'running') {
+        states[p.id] = 'failed'
+        marked = true
+      } else if (!marked && states[p.id] === 'pending') {
+        break
+      }
+    }
   }
   return states
 }

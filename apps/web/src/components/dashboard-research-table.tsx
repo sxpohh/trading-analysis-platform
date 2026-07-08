@@ -25,7 +25,6 @@ import {
 import { saveVerdict } from '@/api/client'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -79,6 +78,13 @@ const VERDICT_OPTIONS = [
   { value: 'doubt', label: '存疑' },
   { value: 'ignore', label: '忽略' },
 ] as const
+
+function rowActionLabel(row: ResearchTableRow): string {
+  if (row.tab === 'active') return '查看进度'
+  if (row.statusKey === 'failed') return '查看原因'
+  if (row.tab === 'watchlist' && !row.jobId) return '发起分析'
+  return '查看报告'
+}
 
 type DashboardResearchTableProps = {
   rows: ResearchTableRow[]
@@ -145,33 +151,10 @@ function ResearchTableView({
   data: ResearchTableRow[]
   onVerdictSaved?: () => void
 }) {
-  const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
 
   const columns = React.useMemo<ColumnDef<ResearchTableRow>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
-              table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
-            }
-            onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
-            aria-label="全选"
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(v) => row.toggleSelected(!!v)}
-            aria-label="选择行"
-          />
-        ),
-        enableSorting: false,
-        enableHiding: false,
-      },
       {
         accessorKey: 'label',
         header: '标的',
@@ -229,7 +212,7 @@ function ResearchTableView({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
               <DropdownMenuItem render={<Link to={row.original.href} />}>
-                {row.original.tab === 'active' ? '查看进度' : '查看报告'}
+                {rowActionLabel(row.original)}
               </DropdownMenuItem>
               <DropdownMenuItem
                 render={
@@ -251,9 +234,7 @@ function ResearchTableView({
   const table = useReactTable({
     data,
     columns,
-    state: { rowSelection, columnVisibility },
-    enableRowSelection: true,
-    onRowSelectionChange: setRowSelection,
+    state: { columnVisibility },
     onColumnVisibilityChange: setColumnVisibility,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),

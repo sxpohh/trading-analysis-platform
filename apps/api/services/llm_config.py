@@ -63,7 +63,7 @@ def get_llm_display_info() -> dict[str, str]:
     }
 
 
-def build_trading_config(job_id: str) -> TradingAgentsConfig:
+def build_trading_config(job_id: str, preset: str = "standard") -> TradingAgentsConfig:
     setup_llm_env()
 
     # openai provider + DeepSeek base URL 比 litellm 路由更稳定
@@ -73,6 +73,21 @@ def build_trading_config(job_id: str) -> TradingAgentsConfig:
 
     deep_model = _strip_model_prefix(os.getenv("DEEP_THINK_MODEL", "deepseek-reasoner"))
     quick_model = _strip_model_prefix(os.getenv("QUICK_THINK_MODEL", "deepseek-chat"))
+
+    normalized = preset.strip().lower() if preset else "standard"
+    if normalized == "quick":
+        deep_model = quick_model
+        debate_rounds = 1
+        risk_rounds = 0
+        reasoning = "low"
+    elif normalized == "deep":
+        debate_rounds = max(2, _env_int("MAX_DEBATE_ROUNDS", 2))
+        risk_rounds = max(2, _env_int("MAX_RISK_DISCUSS_ROUNDS", 2))
+        reasoning = "high"
+    else:
+        debate_rounds = _env_int("MAX_DEBATE_ROUNDS", 1)
+        risk_rounds = _env_int("MAX_RISK_DISCUSS_ROUNDS", 1)
+        reasoning = "medium"
 
     language = os.getenv("RESPONSE_LANGUAGE", "zh-CN")
     if language not in ("zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR", "de-DE"):
@@ -87,8 +102,8 @@ def build_trading_config(job_id: str) -> TradingAgentsConfig:
         deep_think_llm=deep_model,
         quick_think_llm=quick_model,
         response_language=language,  # type: ignore[arg-type]
-        max_debate_rounds=_env_int("MAX_DEBATE_ROUNDS", 1),
-        max_risk_discuss_rounds=_env_int("MAX_RISK_DISCUSS_ROUNDS", 1),
+        max_debate_rounds=debate_rounds,
+        max_risk_discuss_rounds=risk_rounds,
         max_recur_limit=_env_int("MAX_RECUR_LIMIT", 50),
-        reasoning_effort=os.getenv("REASONING_EFFORT", "medium"),  # type: ignore[arg-type]
+        reasoning_effort=reasoning,  # type: ignore[arg-type]
     )

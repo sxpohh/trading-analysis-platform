@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import {
   addToWatchlist,
   fetchWatchlist,
@@ -14,6 +15,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useLaunchAnalysis } from '@/hooks/useLaunchAnalysis'
+import { getStoredPreset } from '@/lib/analysis-preset'
+import { jobHref } from '@/lib/job-routes'
 import { todayLocal } from '@/utils/date'
 import type { WatchlistItem } from '@/types/api'
 
@@ -75,8 +78,8 @@ export function WatchlistPage() {
     setError(null)
     try {
       await runGated(async () => {
-        const res = await startAnalysis(symbol, todayLocal())
-        navigate(`/run/${res.job_id}`)
+        const res = await startAnalysis(symbol, todayLocal(), getStoredPreset())
+        navigate(`/run/${res.job_id}`, { state: { ticker: symbol, date: todayLocal() } })
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : '启动分析失败')
@@ -91,10 +94,16 @@ export function WatchlistPage() {
     setError(null)
     try {
       await runGated(async () => {
-        const res = await startBatchAnalysis(selected, todayLocal())
-        const first = res.jobs[0]
-        if (first) {
-          navigate(`/run/${first.job_id}`)
+        const res = await startBatchAnalysis(selected, todayLocal(), getStoredPreset())
+        const count = res.jobs.length
+        if (count > 1) {
+          toast.success(`已排队 ${count} 个分析任务`)
+          navigate('/queue')
+        } else if (res.jobs[0]) {
+          const first = res.jobs[0]
+          navigate(`/run/${first.job_id}`, {
+            state: { ticker: first.ticker, date: todayLocal() },
+          })
         } else {
           navigate('/queue')
         }
@@ -182,6 +191,23 @@ export function WatchlistPage() {
                     )}
                   </label>
                   <div className="flex items-center gap-2 pl-7 sm:pl-0">
+                    {item.last_job_id && (
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="h-auto px-1"
+                        render={
+                          <Link
+                            to={jobHref({
+                              id: item.last_job_id,
+                              status: item.last_job_status ?? 'completed',
+                            })}
+                          />
+                        }
+                      >
+                        {item.last_job_status === 'failed' ? '查看原因' : '上次报告'}
+                      </Button>
+                    )}
                     <Button
                       variant="outline"
                       size="sm"
